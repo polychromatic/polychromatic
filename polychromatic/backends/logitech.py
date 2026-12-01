@@ -40,6 +40,20 @@ RATBAG_PATH = "/org/freedesktop/ratbag1"
 
 DEFAULT_COLOURS = ["#00FF00", "#00FF00", "#00FF00"]
 
+# Polychromatic effect ID -> OpenRGB mode with its own brightness setting
+HARDWARE_MODES = {
+    "spectrum": "cycle",
+    "wave": "wave"
+}
+
+
+def _dim_colour(colour, brightness):
+    """
+    Scale a "#RRGGBB" string by a brightness percentage.
+    """
+    channels = (int(colour.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    return "#" + "".join("{0:02X}".format(round(channel * brightness / 100)) for channel in channels)
+
 
 class OpenRGBClient(object):
     """
@@ -51,16 +65,20 @@ class OpenRGBClient(object):
     def is_available(self):
         return self.path is not None
 
-    def set_mode(self, mode, colours=None):
+    def set_mode(self, mode, colours=None, brightness=None):
         """
         Set the mouse to an OpenRGB mode. Raises RuntimeError on failure.
 
         colours     (list)  Optional "#RRGGBB" strings. One colour applies to
                             all LEDs. Three apply to left, centre and right.
+        brightness  (int)   Optional percentage, only honoured by hardware
+                            effects. OpenRGB assumes 100 when omitted.
         """
         args = [self.path, "--device", OPENRGB_DEVICE_NAME, "--mode", mode]
         if colours:
             args += ["--color", ",".join(colour.lstrip("#").upper() for colour in colours)]
+        if brightness is not None:
+            args += ["--brightness", str(brightness)]
 
         result = subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=OPENRGB_TIMEOUT)
         output = result.stdout + result.stderr
@@ -144,6 +162,7 @@ class LightingState(object):
         self.effect = None
         self.variant = "single"
         self.colours = list(DEFAULT_COLOURS)
+        self.brightness = 100
 
     def load(self):
         try:
@@ -152,13 +171,19 @@ class LightingState(object):
             self.effect = data["effect"]
             self.variant = data["variant"]
             self.colours = self.pad_colours(data["colours"])
+            self.brightness = int(data.get("brightness", 100))
         except (OSError, ValueError, KeyError, TypeError):
             # Nothing saved yet, or the file is damaged
             pass
 
     def save(self):
         with open(self.path, "w") as f:
-            json.dump({"effect": self.effect, "variant": self.variant, "colours": self.colours}, f)
+            json.dump({
+                "effect": self.effect,
+                "variant": self.variant,
+                "colours": self.colours,
+                "brightness": self.brightness
+            }, f)
 
     def pad_colours(self, colours):
         """
@@ -264,7 +289,7 @@ class LogitechBackend(Backend):
         device.zones = [zone]
 
         if self.openrgb.is_available():
-            zone.options += self._get_effect_options(device.serial)
+            zone.options += self._get_lighting_options(device.serial)
 
         dpi = self._get_dpi_option(mouse["pid"])
         if dpi:
@@ -272,23 +297,71 @@ class LogitechBackend(Backend):
 
         return device
 
-    def _get_effect_options(self, serial):
-        openrgb = self.openrgb
+    def _send_lighting(self, effect, variant, colours, brightness):
+        """
+        Show an effect on the mouse at a brightness percentage.
+        """
+        if effect == "none" or brightness == 0:
+            # Hardware effects stay faintly lit at 0%, so turn the LEDs off
+            self.openrgb.set_mode("off")
+
+        elif effect == "static":
+            # Direct mode has no brightness setting, so dim the colours instead
+            count = 3 if variant == "triple" else 1
+            self.openrgb.set_mode("direct", [_dim_colour(colour, brightness) for colour in colours[:count]])
+
+        else:
+            self.openrgb.set_mode(HARDWARE_MODES[effect], brightness=brightness)
+
+    def _get_lighting_options(self, serial):
+        """
+        Return the brightness slider followed by the effects.
+        """
+        backend = self
         state = LightingState(os.path.join(self.get_backend_storage_path(), f"{serial}.json"))
         state.load()
 
+        class BrightnessOption(Backend.SliderOption):
+            def __init__(self):
+                super().__init__()
+                self.uid = "brightness"
+                self.min = 0
+                self.max = 100
+                self.step = 5
+                self.suffix = "%"
+                self.suffix_plural = "%"
+
+            def refresh(self):
+                state.load()
+                self.value = state.brightness
+
+            def apply(self, value=100):
+                value = max(self.min, min(self.max, int(value)))
+                state.load()
+
+                # While lighting is off, only remember the value for later.
+                # If no effect has been chosen yet, show the static colour.
+                effect = state.effect or "static"
+                if effect != "none":
+                    backend._send_lighting(effect, state.variant, state.colours, value)
+
+                self.value = value
+                state.effect = effect
+                state.brightness = value
+                state.save()
+
         class HardwareEffect(Backend.EffectOption):
-            def __init__(self, uid, mode):
+            def __init__(self, uid):
                 super().__init__()
                 self.uid = uid
-                self._mode = mode
 
             def refresh(self):
                 state.load()
                 self.active = state.effect == self.uid
 
             def apply(self, param=None):
-                openrgb.set_mode(self._mode)
+                state.load()
+                backend._send_lighting(self.uid, state.variant, state.colours, state.brightness)
                 state.effect = self.uid
                 state.save()
 
@@ -307,17 +380,20 @@ class LogitechBackend(Backend):
                     param.active = param.data == state.variant
 
             def apply(self, param="single"):
+                state.load()
                 colours = state.pad_colours(self.colours)
-                count = 3 if param == "triple" else 1
-
-                # OpenRGB's 'static' mode rejects colours for this mouse
-                openrgb.set_mode("direct", colours[:count])
+                backend._send_lighting(self.uid, param, colours, state.brightness)
 
                 self.colours = colours
                 state.effect = self.uid
                 state.variant = param
                 state.colours = list(colours)
                 state.save()
+
+        brightness = BrightnessOption()
+        brightness.label = self._("Brightness")
+        brightness.icon = self.get_icon("options", "brightness")
+        brightness.refresh()
 
         static = StaticEffect()
         for data, label, count in [
@@ -333,9 +409,9 @@ class LogitechBackend(Backend):
             static.parameters.append(param)
 
         options = [
-            (HardwareEffect("none", "off"), self._("None"), "none"),
-            (HardwareEffect("spectrum", "cycle"), self._("Spectrum"), "spectrum"),
-            (HardwareEffect("wave", "wave"), self._("Wave"), "wave"),
+            (HardwareEffect("none"), self._("None"), "none"),
+            (HardwareEffect("spectrum"), self._("Spectrum"), "spectrum"),
+            (HardwareEffect("wave"), self._("Wave"), "wave"),
             (static, self._("Static"), "static"),
         ]
 
@@ -345,7 +421,7 @@ class LogitechBackend(Backend):
             option.icon = self.get_icon("options", icon)
             option.refresh()
 
-        return [option for option, label, icon in options]
+        return [brightness] + [option for option, label, icon in options]
 
     def _get_dpi_option(self, pid):
         """
