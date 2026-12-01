@@ -6,7 +6,9 @@ import polychromatic.common as common
 from polychromatic.backends._backend import Backend
 
 import os
+import socket
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
@@ -34,6 +36,49 @@ class FakeRatbag(object):
         self.active = int(stage_path.split("/")[-1])
 
 
+class FakeMouse(object):
+    """
+    Answers HID++ reports over a socket pair that keeps packet boundaries.
+    """
+    def __init__(self):
+        self.reports = []
+        self.mode = "ok"
+        self.threads = []
+
+    def open(self):
+        ours, theirs = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+
+        def _serve():
+            with theirs:
+                while True:
+                    report = theirs.recv(64)
+                    if not report:
+                        return
+                    self.reports.append(report)
+                    if self.mode == "silent":
+                        continue
+                    # Unrelated input arrives on the same node
+                    theirs.send(b"\x02\x00\x01\x00")
+                    if self.mode == "error":
+                        theirs.send((b"\x11\xff\xff" + report[2:4] + b"\x05").ljust(20, b"\x00"))
+                    else:
+                        theirs.send(report)
+
+        thread = threading.Thread(target=_serve, daemon=True)
+        thread.start()
+        self.threads.append(thread)
+        return ours.detach()
+
+
+# Captured from OpenRGB's LogitechG203LController.cpp
+TAKE_CONTROL = "11ff0e5001030700000000000000000000000000"
+OFF = "11ff0e1000000000000000000000000001000000"
+CYCLE_100 = "11ff0e1000020000000000601064000001000000"
+WAVE_40 = "11ff0e1000030000000000001006286001000000"
+FRAME = "11ff121001ff80000200ff00030000ffff000000"
+COMMIT = "11ff127000000000000000000000000000000000"
+
+
 class TestLogitechBackend(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -41,15 +86,43 @@ class TestLogitechBackend(unittest.TestCase):
         common.paths = mock.Mock(data_dir=os.path.join(os.path.dirname(__file__), "..", "data"))
 
         self._add_usb("1-1", "046d", "c092", "SERIAL1")
+        self._add_hidraw("hidraw4", "C092", b"\x05\x01\x09\x02")
+        self._add_hidraw("hidraw5", "C092", b"\x06\x00\xff\x09\x02\xa1\x01")
 
         self.backend = logitech.LogitechBackend(FakeBase(self.temp.name))
         self.backend.sysfs_usb_path = os.path.join(self.temp.name, "usb")
-        self.backend.openrgb.path = "/usr/bin/openrgb"
+        self.backend.sysfs_hidraw_path = os.path.join(self.temp.name, "hidraw")
         self.backend.ratbag = FakeRatbag()
 
-        patcher = mock.patch.object(logitech.subprocess, "run", return_value=mock.Mock(returncode=0, stdout="", stderr=""))
-        self.run = patcher.start()
+        self.mouse = FakeMouse()
+        patcher = mock.patch.object(logitech.MouseLighting, "_open", lambda lighting: self.mouse.open())
+        patcher.start()
         self.addCleanup(patcher.stop)
+
+    def _add_hidraw(self, name, pid, descriptor):
+        directory = os.path.join(self.temp.name, "hidraw", name, "device")
+        os.makedirs(directory)
+        with open(os.path.join(directory, "uevent"), "w") as f:
+            f.write(f"DRIVER=hid-generic\nHID_ID=0003:0000046D:0000{pid}\nHID_NAME=Logitech G102\n")
+        with open(os.path.join(directory, "report_descriptor"), "wb") as f:
+            f.write(descriptor)
+
+    def _sent(self):
+        """
+        Reports from the last request, without the take control report.
+        """
+        for thread in self.mouse.threads:
+            thread.join(1)
+        reports = [report.hex() for report in self.mouse.reports]
+        start = len(reports) - 1 - reports[::-1].index(TAKE_CONTROL)
+        return reports[start + 1:]
+
+    def _colour_frames(self):
+        """
+        The left, centre and right colours of the last frame sent.
+        """
+        frame = self._sent()[0]
+        return [frame[10:16], frame[18:24], frame[26:32]]
 
     def _add_usb(self, name, vid, pid, serial):
         directory = os.path.join(self.temp.name, "usb", name)
@@ -75,31 +148,32 @@ class TestLogitechBackend(unittest.TestCase):
         self.assertIsNone(self.backend.get_device_by_serial("NOPE"))
         self.assertIsNone(self.backend.get_device_by_name("NOPE"))
 
+    def test_lighting_interface_is_selected(self):
+        self.assertEqual(self.backend._find_hidraw("C092"), "/dev/hidraw5")
+        self.assertIsNone(self.backend._find_hidraw("C09D"))
+
     def test_effects(self):
-        for uid, mode in [("none", "off"), ("spectrum", "cycle"), ("wave", "wave")]:
+        for uid, report in [("none", OFF), ("spectrum", CYCLE_100)]:
             self._option(uid).apply()
-            expected = ["--device", "Logitech G203 Lightsync", "--mode", mode]
-            if mode != "off":
-                expected += ["--brightness", "100"]
-            self.assertEqual(self.run.call_args[0][0][1:], expected)
+            self.assertEqual(self._sent(), [report])
             self.assertTrue(self._option(uid).active)
 
-    def test_static_single_uses_direct_mode(self):
+    def test_static_triple_matches_openrgb(self):
         option = self._option("static")
-        option.colours = ["#ff0000"]
-        option.apply("single")
-        self.assertEqual(self.run.call_args[0][0][-3:], ["direct", "--color", "FF0000"])
-        self.assertEqual(self._option("static").colours, ["#ff0000", "#00FF00", "#00FF00"])
-
-    def test_static_triple_is_remembered(self):
-        option = self._option("static")
-        option.colours = ["#FF0000", "#00FF00", "#0000FF"]
+        option.colours = ["#FF8000", "#00FF00", "#0000FF"]
         option.apply("triple")
-        self.assertEqual(self.run.call_args[0][0][-1], "FF0000,00FF00,0000FF")
+        self.assertEqual(self._sent(), [FRAME, COMMIT, FRAME, COMMIT])
 
         option = self._option("static")
         self.assertEqual([param.data for param in option.parameters if param.active], ["triple"])
         self.assertEqual(option.colours[2], "#0000FF")
+
+    def test_static_single_fills_all_leds(self):
+        option = self._option("static")
+        option.colours = ["#ff0000"]
+        option.apply("single")
+        self.assertEqual(self._colour_frames(), ["ff0000"] * 3)
+        self.assertEqual(self._option("static").colours, ["#ff0000", "#00FF00", "#00FF00"])
 
     def test_hardware_effect_keeps_static_colours(self):
         option = self._option("static")
@@ -110,15 +184,18 @@ class TestLogitechBackend(unittest.TestCase):
         wave.apply()
         self.assertEqual(self._option("static").colours[0], "#123456")
 
-    def test_rejection_with_zero_exit_code(self):
-        self.run.return_value.stdout = "Wrong number of colors specified for mode Static"
-        with self.assertRaises(RuntimeError):
+    def test_error_reply(self):
+        self.mouse.mode = "error"
+        with self.assertRaisesRegex(RuntimeError, "HID\\+\\+ error 5"):
             self._option("wave").apply()
         self.assertFalse(self._option("wave").active)
 
-    def test_unrelated_warnings_are_ignored(self):
-        self.run.return_value.stdout = "Connection attempt failed\n[i2c_smbus_linux] Failed to read i2c device PCI device ID"
-        self._option("wave").apply()
+    def test_no_reply(self):
+        self.mouse.mode = "silent"
+        with mock.patch.object(logitech, "REPLY_TIMEOUT", 0.05):
+            with self.assertRaises(TimeoutError):
+                self._option("wave").apply()
+        self.assertFalse(self._option("wave").active)
 
     def test_dpi_stage(self):
         self._option("dpi_stage").apply(3200)
@@ -134,23 +211,20 @@ class TestLogitechBackend(unittest.TestCase):
         options = self.backend.get_devices()[0].zones[0].options
         self.assertEqual([option.uid for option in options], ["brightness", "none", "spectrum", "wave", "static"])
 
-    def test_dpi_works_without_openrgb(self):
-        self.backend.openrgb.path = None
+    def test_dpi_works_without_hidraw(self):
+        self.backend.sysfs_hidraw_path = os.path.join(self.temp.name, "empty")
         options = self.backend.get_devices()[0].zones[0].options
         self.assertEqual([option.uid for option in options], ["dpi_stage"])
         self.assertIsInstance(options[0], Backend.MultipleChoiceOption)
 
-    def _sent(self):
-        return self.run.call_args[0][0][3:]
-
     def test_brightness_of_hardware_effect(self):
         self._option("wave").apply()
         self._option("brightness").apply(40)
-        self.assertEqual(self._sent(), ["--mode", "wave", "--brightness", "40"])
+        self.assertEqual(self._sent(), [WAVE_40])
 
         # Kept when switching to another effect
         self._option("spectrum").apply()
-        self.assertEqual(self._sent(), ["--mode", "cycle", "--brightness", "40"])
+        self.assertEqual(self._sent()[0][26:28], "28")
         self.assertEqual(self._option("brightness").value, 40)
 
     def test_brightness_dims_static_without_losing_colour(self):
@@ -158,41 +232,42 @@ class TestLogitechBackend(unittest.TestCase):
         option.colours = ["#FF8000", "#00FF00", "#0000FF"]
         option.apply("triple")
         self._option("brightness").apply(50)
-        self.assertEqual(self._sent(), ["--mode", "direct", "--color", "804000,008000,000080"])
+        self.assertEqual(self._colour_frames(), ["804000", "008000", "000080"])
 
         self._option("brightness").apply(100)
-        self.assertEqual(self._sent()[-1], "FF8000,00FF00,0000FF")
+        self.assertEqual(self._sent()[0], FRAME)
 
     def test_zero_brightness_turns_off_and_keeps_effect(self):
         self._option("wave").apply()
         self._option("brightness").apply(0)
-        self.assertEqual(self._sent(), ["--mode", "off"])
+        self.assertEqual(self._sent(), [OFF])
         self.assertTrue(self._option("wave").active)
 
     def test_brightness_does_not_wake_lighting_set_to_none(self):
         self._option("none").apply()
-        self.run.reset_mock()
+        self._sent()
+        count = len(self.mouse.reports)
         self._option("brightness").apply(30)
-        self.run.assert_not_called()
+        self.assertEqual(len(self.mouse.reports), count)
         self.assertEqual(self._option("brightness").value, 30)
 
     def test_brightness_before_any_effect_shows_static(self):
         self._option("brightness").apply(20)
-        self.assertEqual(self._sent(), ["--mode", "direct", "--color", "003300"])
+        self.assertEqual(self._colour_frames(), ["003300"] * 3)
         self.assertTrue(self._option("static").active)
 
     def test_failed_brightness_is_not_saved(self):
         self._option("wave").apply()
-        self.run.return_value.returncode = 1
+        self.mouse.mode = "error"
         with self.assertRaises(RuntimeError):
             self._option("brightness").apply(10)
         self.assertEqual(self._option("brightness").value, 100)
 
     def test_stale_device_object_keeps_newer_brightness(self):
         stale = self._option("wave")
-        self._option("brightness").apply(25)
+        self._option("brightness").apply(40)
         stale.apply()
-        self.assertEqual(self._sent(), ["--mode", "wave", "--brightness", "25"])
+        self.assertEqual(self._sent(), [WAVE_40])
 
     def test_state_saved_without_brightness_still_loads(self):
         path = os.path.join(self.backend.get_backend_storage_path(), "SERIAL1.json")

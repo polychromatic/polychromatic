@@ -6,21 +6,26 @@
 Backend for the Logitech G102/G203 LIGHTSYNC mouse.
 
 Each setting has exactly one owner:
-    - Lighting: OpenRGB, through its command line interface.
+    - Lighting: HID++ reports written directly to the mouse's hidraw node.
     - DPI stage: ratbagd (libratbag), through D-Bus.
 
-The mouse is detected through sysfs. If one of the two tools is unavailable,
+The mouse is detected through sysfs. If one of the two paths is unavailable,
 the controls it owns are omitted and the others keep working.
 
-Project URLs:
-    https://openrgb.org
-    https://github.com/libratbag/libratbag
+Writing to the hidraw node needs permission. OpenRGB's udev rules grant it,
+otherwise add a rule such as:
+    KERNEL=="hidraw*", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c092", TAG+="uaccess"
+
+The lighting protocol follows OpenRGB's LogitechG203LController
+(GPL-2.0-or-later): https://openrgb.org
+
+DPI project URL: https://github.com/libratbag/libratbag
 """
 import glob
 import json
 import os
-import shutil
-import subprocess
+import select
+import time
 
 from .. import common
 from ._backend import Backend as Backend
@@ -28,22 +33,25 @@ from ._backend import Backend as Backend
 VENDOR_ID = "046D"
 PRODUCT_IDS = ["C092", "C09D"]
 
-# Both product IDs are registered under this name by OpenRGB
-OPENRGB_DEVICE_NAME = "Logitech G203 Lightsync"
-OPENRGB_TIMEOUT = 30
+# Usage page 0xFF00, usage 2: the HID interface that accepts lighting reports
+HIDPP_DESCRIPTOR = bytes([0x06, 0x00, 0xFF, 0x09, 0x02])
 
-# OpenRGB can exit successfully after rejecting a request, so check its output too
-OPENRGB_FAILURES = ["Error:", "Wrong number of colors"]
+# Long HID++ report: ID, device index, feature index, function, 16 data bytes
+REPORT_LENGTH = 20
+REPLY_TIMEOUT = 0.5
+
+# Cycle and wave period, the same value the OpenRGB CLI sends by default
+EFFECT_SPEED = 0x6010
 
 RATBAG_BUS = "org.freedesktop.ratbag1"
 RATBAG_PATH = "/org/freedesktop/ratbag1"
 
 DEFAULT_COLOURS = ["#00FF00", "#00FF00", "#00FF00"]
 
-# Polychromatic effect ID -> OpenRGB mode with its own brightness setting
+# Polychromatic effect ID -> the mouse's effect number
 HARDWARE_MODES = {
-    "spectrum": "cycle",
-    "wave": "wave"
+    "spectrum": 0x02,
+    "wave": 0x03
 }
 
 
@@ -55,36 +63,95 @@ def _dim_colour(colour, brightness):
     return "#" + "".join("{0:02X}".format(round(channel * brightness / 100)) for channel in channels)
 
 
-class OpenRGBClient(object):
+class MouseLighting(object):
     """
-    Sends lighting requests using the 'openrgb' executable.
+    Controls the LEDs by writing HID++ reports to a hidraw node.
     """
-    def __init__(self):
-        self.path = shutil.which("openrgb")
+    def __init__(self, node):
+        self.node = node
 
-    def is_available(self):
-        return self.path is not None
+    def set_off(self):
+        self._run([self._effect_report(0x00)])
 
-    def set_mode(self, mode, colours=None, brightness=None):
+    def set_effect(self, mode, brightness):
         """
-        Set the mouse to an OpenRGB mode. Raises RuntimeError on failure.
-
-        colours     (list)  Optional "#RRGGBB" strings. One colour applies to
-                            all LEDs. Three apply to left, centre and right.
-        brightness  (int)   Optional percentage, only honoured by hardware
-                            effects. OpenRGB assumes 100 when omitted.
+        Start a hardware effect. "mode" is a value from HARDWARE_MODES.
         """
-        args = [self.path, "--device", OPENRGB_DEVICE_NAME, "--mode", mode]
-        if colours:
-            args += ["--color", ",".join(colour.lstrip("#").upper() for colour in colours)]
-        if brightness is not None:
-            args += ["--brightness", str(brightness)]
+        self._run([self._effect_report(mode, brightness)])
 
-        result = subprocess.run(args, capture_output=True, text=True, errors="replace", timeout=OPENRGB_TIMEOUT)
-        output = result.stdout + result.stderr
+    def set_colours(self, colours):
+        """
+        Set the left, centre and right LEDs from a list of "#RRGGBB" strings.
+        One colour applies to all of them.
+        """
+        if len(colours) == 1:
+            colours = colours * 3
 
-        if result.returncode != 0 or any(text in output for text in OPENRGB_FAILURES):
-            raise RuntimeError("OpenRGB rejected the request (exit code {0}):\n{1}".format(result.returncode, output.strip()))
+        data = []
+        for led, colour in enumerate(colours[:3], start=1):
+            data += [led] + list(bytes.fromhex(colour.lstrip("#")))
+
+        frame = self._report(0x12, 0x10, data + [0xFF])
+        commit = self._report(0x12, 0x70)
+
+        # Sent twice, as OpenRGB does to work around the colours lagging
+        self._run([frame, commit] * 2)
+
+    def _effect_report(self, mode, brightness=0):
+        data = [0] * 13
+        data[1] = mode
+        high, low = EFFECT_SPEED >> 8, EFFECT_SPEED & 0xFF
+
+        # The mouse takes 1-100, in steps of 5
+        level = max(1, brightness * 20 // 100 * 5)
+
+        if mode == HARDWARE_MODES["spectrum"]:
+            data[7:10] = [high, low, level]
+        elif mode == HARDWARE_MODES["wave"]:
+            data[8:12] = [low, 0x06, level, high]
+
+        data[12] = 0x01
+        return self._report(0x0E, 0x10, data)
+
+    def _report(self, feature, function, data=()):
+        report = bytes([0x11, 0xFF, feature, function]) + bytes(data)
+        return report.ljust(REPORT_LENGTH, b"\x00")
+
+    def _open(self):
+        return os.open(self.node, os.O_RDWR)
+
+    def _run(self, reports):
+        """
+        Take software control of the LEDs, then send each report and wait for
+        the mouse to acknowledge it. Raises on failure.
+        """
+        take_control = self._report(0x0E, 0x50, [0x01, 0x03, 0x07])
+
+        fd = self._open()
+        try:
+            for report in [take_control] + reports:
+                os.write(fd, report)
+                self._wait_for_reply(fd, report)
+        finally:
+            os.close(fd)
+
+    def _wait_for_reply(self, fd, report):
+        """
+        The node also delivers unrelated input, so skip until the matching reply.
+        """
+        deadline = time.monotonic() + REPLY_TIMEOUT
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not select.select([fd], [], [], remaining)[0]:
+                raise TimeoutError(f"The mouse did not reply to: {report.hex()}")
+
+            reply = os.read(fd, 64)
+            if reply[:4] == report[:4]:
+                return
+
+            # HID++ error: 11 FF FF <feature> <function> <code>
+            if len(reply) > 5 and reply[:3] == b"\x11\xff\xff" and reply[3:5] == report[2:4]:
+                raise RuntimeError(f"The mouse returned HID++ error {reply[5]} for: {report.hex()}")
 
 
 class RatbagClient(object):
@@ -154,7 +221,7 @@ class RatbagClient(object):
 
 class LightingState(object):
     """
-    OpenRGB's CLI cannot report the current effect, so remember what was last
+    The mouse's current effect is not read back, so remember what was last
     applied by this application.
     """
     def __init__(self, path):
@@ -195,22 +262,22 @@ class LightingState(object):
 
 class LogitechBackend(Backend):
     """
-    Integration for Logitech mice through OpenRGB and ratbagd.
+    Integration for Logitech mice through HID++ and ratbagd.
     """
     sysfs_usb_path = "/sys/bus/usb/devices"
+    sysfs_hidraw_path = "/sys/class/hidraw"
 
     def __init__(self, *args):
         super().__init__(*args)
         self.backend_id = "logitech"
-        self.name = "OpenRGB + libratbag"
+        self.name = "Logitech HID++ + libratbag"
         self.logo = "polychromatic.svg"
-        self.version = "0.1.0"
-        self.project_url = "https://openrgb.org"
-        self.bug_url = "https://gitlab.com/CalcProgrammer1/OpenRGB/-/issues"
-        self.releases_url = "https://openrgb.org/releases.html"
-        self.license = "GPLv2"
+        self.version = "0.2.0"
+        self.project_url = "https://github.com/libratbag/libratbag"
+        self.bug_url = "https://github.com/libratbag/libratbag/issues"
+        self.releases_url = "https://github.com/libratbag/libratbag/releases"
+        self.license = "GPLv3"
 
-        self.openrgb = OpenRGBClient()
         self.ratbag = None
 
     def init(self):
@@ -218,7 +285,8 @@ class LogitechBackend(Backend):
         Only load when a supported mouse is connected and can be controlled, so
         systems without one behave exactly as before.
         """
-        if not self._find_mice():
+        mice = self._find_mice()
+        if not mice:
             return False
 
         try:
@@ -226,7 +294,8 @@ class LogitechBackend(Backend):
         except Exception as e:
             self.debug(f"DPI control unavailable: {e}")
 
-        return self.openrgb.is_available() or self.ratbag is not None
+        has_lighting = any(self._find_hidraw(mouse["pid"]) for mouse in mice)
+        return has_lighting or self.ratbag is not None
 
     def _find_mice(self):
         """
@@ -248,6 +317,23 @@ class LogitechBackend(Backend):
             serial = _read(directory, "serial") or f"LOGITECH{VENDOR_ID}{pid}"
             mice.append({"pid": pid, "serial": serial})
         return mice
+
+    def _find_hidraw(self, pid):
+        """
+        Return the /dev path of the mouse's lighting interface, or None.
+        """
+        hid_id = f"HID_ID=0003:0000{VENDOR_ID}:0000{pid}"
+        for directory in sorted(glob.glob(os.path.join(self.sysfs_hidraw_path, "hidraw*"))):
+            try:
+                with open(os.path.join(directory, "device", "uevent"), "r") as f:
+                    if hid_id not in f.read().upper().split():
+                        continue
+                with open(os.path.join(directory, "device", "report_descriptor"), "rb") as f:
+                    if HIDPP_DESCRIPTOR in f.read():
+                        return os.path.join("/dev", os.path.basename(directory))
+            except OSError:
+                continue
+        return None
 
     def get_devices(self):
         """
@@ -288,8 +374,9 @@ class LogitechBackend(Backend):
         zone.icon = device.form_factor["icon"]
         device.zones = [zone]
 
-        if self.openrgb.is_available():
-            zone.options += self._get_lighting_options(device.serial)
+        node = self._find_hidraw(mouse["pid"])
+        if node:
+            zone.options += self._get_lighting_options(device.serial, MouseLighting(node))
 
         dpi = self._get_dpi_option(mouse["pid"])
         if dpi:
@@ -297,23 +384,23 @@ class LogitechBackend(Backend):
 
         return device
 
-    def _send_lighting(self, effect, variant, colours, brightness):
+    def _send_lighting(self, lighting, effect, variant, colours, brightness):
         """
         Show an effect on the mouse at a brightness percentage.
         """
         if effect == "none" or brightness == 0:
             # Hardware effects stay faintly lit at 0%, so turn the LEDs off
-            self.openrgb.set_mode("off")
+            lighting.set_off()
 
         elif effect == "static":
-            # Direct mode has no brightness setting, so dim the colours instead
+            # Static colours have no brightness setting, so dim the colours
             count = 3 if variant == "triple" else 1
-            self.openrgb.set_mode("direct", [_dim_colour(colour, brightness) for colour in colours[:count]])
+            lighting.set_colours([_dim_colour(colour, brightness) for colour in colours[:count]])
 
         else:
-            self.openrgb.set_mode(HARDWARE_MODES[effect], brightness=brightness)
+            lighting.set_effect(HARDWARE_MODES[effect], brightness)
 
-    def _get_lighting_options(self, serial):
+    def _get_lighting_options(self, serial, lighting):
         """
         Return the brightness slider followed by the effects.
         """
@@ -343,7 +430,7 @@ class LogitechBackend(Backend):
                 # If no effect has been chosen yet, show the static colour.
                 effect = state.effect or "static"
                 if effect != "none":
-                    backend._send_lighting(effect, state.variant, state.colours, value)
+                    backend._send_lighting(lighting, effect, state.variant, state.colours, value)
 
                 self.value = value
                 state.effect = effect
@@ -361,7 +448,7 @@ class LogitechBackend(Backend):
 
             def apply(self, param=None):
                 state.load()
-                backend._send_lighting(self.uid, state.variant, state.colours, state.brightness)
+                backend._send_lighting(lighting, self.uid, state.variant, state.colours, state.brightness)
                 state.effect = self.uid
                 state.save()
 
@@ -382,7 +469,7 @@ class LogitechBackend(Backend):
             def apply(self, param="single"):
                 state.load()
                 colours = state.pad_colours(self.colours)
-                backend._send_lighting(self.uid, param, colours, state.brightness)
+                backend._send_lighting(lighting, self.uid, param, colours, state.brightness)
 
                 self.colours = colours
                 state.effect = self.uid
@@ -415,7 +502,7 @@ class LogitechBackend(Backend):
             (static, self._("Static"), "static"),
         ]
 
-        # Breathing is omitted: OpenRGB cannot set its colour on this mouse
+        # Breathing has not worked on this mouse during testing, so it is omitted
         for option, label, icon in options:
             option.label = label
             option.icon = self.get_icon("options", icon)
