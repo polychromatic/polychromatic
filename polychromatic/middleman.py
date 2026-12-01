@@ -56,7 +56,14 @@ class Middleman(object):
         is ready. Note that this thread may potentially be blocked if the backend
         hangs while it initialises.
         """
-        # Just OpenRazer for now.
+        try:
+            import polychromatic.backends.logitech as logitech_backend
+            backend = logitech_backend.LogitechBackend(self._base)
+            if backend.init():
+                self.backends.append(backend)
+        except Exception as e:
+            self.import_errors["logitech"] = common.get_exception_as_string(e)
+
         try:
             import polychromatic.backends.openrazer as openrazer_backend
             backend = openrazer_backend.OpenRazerBackend(self._base)
