@@ -10,12 +10,12 @@ import webbrowser
 
 from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtGui import QAction, QIcon
-from PyQt6.QtWidgets import (QButtonGroup, QDialog, QLabel, QListWidget,
-                             QListWidgetItem, QMenuBar, QMessageBox,
+from PyQt6.QtWidgets import (QDialog, QLabel, QListWidget,
+                             QListWidgetItem, QMenu, QMessageBox,
                              QPushButton, QTextEdit, QTreeWidget,
                              QTreeWidgetItem, QWidget)
 
-from .. import common, preferences, procpid
+from .. import common, procpid
 from ..base import PolychromaticBase
 from . import procviewer, shared, troubleshooter
 
@@ -28,7 +28,6 @@ class MenuBar(PolychromaticBase):
         self.appdata = appdata
         self._ = appdata._
         self.mainwindow = self.appdata.main_window
-        self.menubar = self.mainwindow.findChild(QMenuBar)
         self.widgets = shared.PolychromaticWidgets(appdata)
 
         # Classes per backend
@@ -43,8 +42,6 @@ class MenuBar(PolychromaticBase):
         self._bind_item("actionNewPresetNow", self.new_preset_now)
 
         # -- View
-        self._bind_item("actionHideMenuBar", self.hide_menu_bar)
-        self._bind_item("actionReinstateMenuBar", self.reinstate_menu_bar)
         self._bind_item("actionForceRefresh", self.force_refresh)
         self._bind_item("actionPreferences", self.open_preferences)
 
@@ -73,15 +70,51 @@ class MenuBar(PolychromaticBase):
         self._bind_item("actionDonate", self.polychromatic_donate)
         self._bind_item("actionAbout", self.about_polychromatic)
 
-        self._load_icons()
+        # Without a menu bar, the window must own the actions for shortcuts to work
+        self.mainwindow.addActions(self.mainwindow.findChildren(QAction))
 
-    def _load_icons(self):
-        """
-        Load icons for the menu bar if Polychromatic's theme is used.
-        """
-        if self.appdata.system_qt_theme:
-            return
+        self.load_icons()
 
+    def build_help_menu(self):
+        """
+        Returns the "Help and tools" menu shown from the sidebar.
+        """
+        def _action(name):
+            return self.mainwindow.findChild(QAction, name)
+
+        def _fill(menu, names):
+            for name in names:
+                if name:
+                    menu.addAction(_action(name))
+                else:
+                    menu.addSeparator()
+
+        _action("actionTroubleshootOpenRazer").setText(self._("Troubleshoot OpenRazer"))
+        _action("actionOpenRazerRestartDaemon").setText(self._("Restart Daemon"))
+
+        menu = QMenu(self.mainwindow)
+        _fill(menu, ["actionTroubleshootOpenRazer", "actionOpenRazerRestartDaemon",
+                     "actionOnlineHelp", "actionAbout", None])
+
+        more = menu.addMenu(self._("More"))
+        _fill(more, ["actionRefreshTab", "actionForceRefresh", None,
+                     "actionRestartTrayApplet", "actionProcessViewer", None,
+                     "actionWebsite", "actionReleaseNotes", "actionReportBug",
+                     "actionTranslate", "actionDonate", None])
+
+        openrazer = more.addMenu("OpenRazer")
+        _fill(openrazer, ["actionOpenRazerConfigure", "actionOpenRazerOpenLog", None,
+                          "actionOpenRazerWebsite", "actionOpenRazerReleaseNotes",
+                          "actionOpenRazerReportBug", "actionOpenRazerAbout"])
+
+        menu.addSeparator()
+        menu.addAction(_action("actionQuitApp"))
+        return menu
+
+    def load_icons(self):
+        """
+        Load the menu icons in the colours of the current theme.
+        """
         def _set_icon(object_name, icon_dir, icon_name, object_type=QAction):
             self.mainwindow.findChild(object_type, object_name).setIcon(self.widgets.get_icon_qt(icon_dir, icon_name))
 
@@ -104,8 +137,6 @@ class MenuBar(PolychromaticBase):
         _set_icon("actionEffects", "general", "effects")
         _set_icon("actionPresets", "general", "presets")
         _set_icon("actionTriggers", "general", "triggers")
-        _set_icon("actionReinstateMenuBar", "general", "pin")
-        _set_icon("actionHideMenuBar", "general", "pin")
 
         # -- Tools
         _set_icon("actionTroubleshootOpenRazer", "emblems", "utility")
@@ -139,26 +170,6 @@ class MenuBar(PolychromaticBase):
 
     def new_preset_now(self):
         print("stub:menubar.new_preset_now")
-
-    def hide_menu_bar(self):
-        """
-        Hide the menu bar for this session until further notice.
-        """
-        self.menubar.hide()
-        self.mainwindow.findChild(QAction, "actionReinstateMenuBar").setVisible(True)
-        self.preferences["controller"]["show_menu_bar"] = False
-        preferences.save_file(self.paths.preferences, self.preferences)
-        self.widgets.open_dialog(self.widgets.dialog_generic,
-                                 self._("Hide Menu Bar"),
-                                 self._("The menu bar is now hidden. To temporarily reveal, press Alt."))
-
-    def reinstate_menu_bar(self):
-        """
-        Keep the menu bar between sessions
-        """
-        self.mainwindow.findChild(QAction, "actionReinstateMenuBar").setVisible(False)
-        self.preferences["controller"]["show_menu_bar"] = True
-        preferences.save_file(self.paths.preferences, self.preferences)
 
     def _is_editor_running(self):
         """
@@ -213,11 +224,9 @@ class MenuBar(PolychromaticBase):
             current_tab = tabs.currentIndex()
             indexes = {
                 0: "/controller/devices/",
-                1: "/controller/effects/",
-                2: "/controller/presets/",
-                3: "/controller/triggers/"
+                1: "/controller/effects/"
             }
-            context = indexes[current_tab]
+            context = indexes.get(current_tab, "/")
 
         webbrowser.open("https://docs.polychromatic.app" + context)
 
@@ -269,11 +278,6 @@ class MenuBar(PolychromaticBase):
             webbrowser.open(homepage_url)
         url.mousePressEvent = _link
         url.setText(homepage_url)
-
-        # Set text colour if using Polychromatic Qt theme
-        if not self.appdata.system_qt_theme:
-            name.setStyleSheet("QLabel { color: lime }")
-            url.setStyleSheet("QLabel { color: lime }")
 
         # List versions & dependencies
         tree = about.findChild(QTreeWidget, "VersionTree")

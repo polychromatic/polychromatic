@@ -7,82 +7,132 @@ This module controls the 'Effects' tab of the Controller GUI.
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QGroupBox,
-                             QLabel, QLineEdit, QMessageBox, QPushButton,
-                             QRadioButton, QSizePolicy, QTextEdit, QToolButton)
+from PyQt6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFrame,
+                             QGroupBox, QLabel, QLineEdit, QMenu,
+                             QRadioButton, QTextEdit, QToolButton,
+                             QVBoxLayout)
 
 from .. import common, effects, procpid
-from . import editor, shared
+from . import components, editor, shared
+
+CARD_WIDTH = 270
 
 
 class EffectsTab(shared.CommonFileTab):
     """
     Allows the user to manage software effects for lighting up their devices.
     """
+    TAB_INDEX = 1
+
     def __init__(self, appdata):
-        super().__init__(appdata, effects.EffectFileManagement, "EffectContents", "EffectSidebarTree")
+        super().__init__(appdata, effects.EffectFileManagement, "EffectContents")
         self.feature = "effects"
         self.tab_title = self._("Effects")
-
-        # Populate tasks
-        self.tasks = {
-            "new": self.new_file,
-            "import": self.import_effect
-        }
-
-        self._add_tree_item(self.TasksBranch, self._("New Effect"), common.get_icon("general", "new"), "tasks", "new")
-        # FIXME: Not yet implemented: Import Effect
-        #self._add_tree_item(self.TasksBranch, self._("Import Effect"), common.get_icon("general", "import"), "tasks", "import")
+        self.tab_subtitle = self._("Your custom effects")
 
         # Keep track of editor windows so garbage collection doesn't destroy them
         self.editors = {}
 
-    def show_no_file_screen(self, message_id):
+    def show_items(self, items):
         """
-        Effect cannot be opened for viewing - inform the user.
-
-        Params:
-            message_id  (int)   0   Empty file list
-                                1   File corrupt
+        Show each effect as a card.
         """
         layout = self.Contents.layout()
 
-        titles = {
-            0: self._("It's empty here!"),
-            1: self._("Error loading effect")
-        }
+        # FIXME: Not yet implemented: Import Effect
+        layout.addWidget(components.row([components.button(self._("New effect"), "primary", self.new_file)]))
 
-        subtitles = {
-            0: self._("Your own software effects appear here. Try creating one!"),
-            1: self._("There's invalid data in this file. The file might be corrupt.")
-        }
+        cards = components.flow([self._create_card(item) for item in items])
+        cards.layout().setSpacing(16)
+        layout.addWidget(cards)
 
-        icons = {
-            0: None,
-            1: None
-        }
+        layout.addWidget(components.label(self._("Custom effects need individually addressable lighting."), "small"))
+        layout.addStretch()
 
-        buttons = {
-            0: [
-                {
-                    "label": self._("New Effect"),
-                    "icon_folder": "general",
-                    "icon_name": "new",
-                    "action": self.new_file
-                }
-                # FIXME: Not yet implemented: Import Effect
-                #{
-                    #"label": self._("Import Effect"),
-                    #"icon_folder": "general",
-                    #"icon_name": "import",
-                    #"action": self.import_effect
-                #}
-            ],
-            1: []
-        }
+    def _create_card(self, item):
+        """
+        Returns a card describing an effect, with its actions.
+        """
+        path = item["path"]
+        data = self.fileman.get_item(path)
+        valid = type(data) != int
 
-        shared.clear_layout(layout)
-        self.widgets.populate_empty_state(layout, icons[message_id], titles[message_id], subtitles[message_id], buttons[message_id])
+        card = components.Card()
+        card.setFixedWidth(CARD_WIDTH)
+
+        art = QFrame()
+        art.setProperty("role", "art")
+        art.setFixedHeight(96)
+        art_layout = QVBoxLayout(art)
+        icon = QLabel()
+        shared.set_pixmap_for_label(icon, item["icon"], 48)
+        art_layout.addWidget(icon, 0, Qt.AlignmentFlag.AlignCenter)
+        card.add(art)
+
+        card.add(components.label(item["name"], "heading"))
+
+        if valid:
+            card.add(components.label(self._describe(data), "small"))
+            if data["summary"]:
+                card.add(components.label(data["summary"], "muted"))
+        else:
+            card.add(components.label(self._("There's invalid data in this file. The file might be corrupt."), "error"))
+
+        def _run(action):
+            if self.open_file(path):
+                action()
+
+        play = components.button(self._("Play"), on_click=lambda: _run(self.play_effect))
+        edit = components.button(self._("Edit"), on_click=lambda: _run(self.edit_file))
+        for widget in [play, edit]:
+            widget.setEnabled(valid)
+
+        more = components.button(self._("More"))
+        more.setProperty("hasMenu", True)
+        more.setAccessibleName(self._("More actions for []").replace("[]", item["name"]))
+        menu = QMenu(more)
+
+        def _add_action(label, icon_name, function, enabled=True):
+            action = menu.addAction(self.widgets.get_icon_qt("general", icon_name), label)
+            action.setEnabled(enabled)
+            action.triggered.connect(lambda *args: function())
+
+        def _delete():
+            # Damaged files can still be removed
+            self.current_file_path = path
+            self.current_file_data = data if valid else {"name": item["name"]}
+            self.delete_file()
+
+        _add_action(self._("Edit Metadata"), "properties", lambda: _run(self.edit_metadata), valid)
+        _add_action(self._("Clone"), "clone", lambda: _run(self.clone_file), valid)
+        _add_action(self._("Delete"), "delete", _delete)
+        more.setMenu(menu)
+
+        card.body.addStretch()
+        card.add(components.row([play, edit, more]))
+        return card
+
+    def _describe(self, data):
+        """
+        A line summarising the effect's type, device and author.
+        """
+        type_names = {
+            effects.TYPE_LAYERED: self._("Layered"),
+            effects.TYPE_SCRIPTED: self._("Script"),
+            effects.TYPE_SEQUENCE: self._("Sequence"),
+        }
+        parts = [type_names.get(data["type"], ""), data["map_device"], data["author"]]
+        return " · ".join(part for part in parts if part)
+
+    def show_no_file_screen(self, message_id):
+        """
+        There are no effects yet - invite the user to make one.
+        """
+        # FIXME: Not yet implemented: Import Effect
+        self.widgets.populate_empty_state(self.Contents.layout(),
+                                          self._("It's empty here!"),
+                                          self._("Your own software effects appear here. Try creating one!"),
+                                          [{"label": self._("New effect"), "action": self.new_file}])
 
     def _check_for_device_new_file(self):
         """
@@ -181,8 +231,7 @@ class EffectsTab(shared.CommonFileTab):
             success, path = self.fileman.save_item(newdata)
 
             if not success:
-                self.show_error_message(path, self._show_file_error())
-                self.new_file_stage_2(metadata_editor, effect_type)
+                self._show_file_error()
                 return
 
             # Open the editor
@@ -191,133 +240,32 @@ class EffectsTab(shared.CommonFileTab):
             self.edit_file()
 
             # Refresh the UI for when the user returns
-            self.set_tab()
-            self.open_file(path)
+            self.refresh()
 
-        metadata_editor = EffectMetadataEditor(self.appdata, data, _save_metadata)
+        self.metadata_editor = EffectMetadataEditor(self.appdata, data, _save_metadata)
 
-    def open_file(self, effect_path):
+    def edit_metadata(self):
         """
-        Opens the specified file in the interface, providing an overview of the
-        effect and buttons to modify the file.
+        Change the name, icon and other details of the selected effect.
         """
-        self.current_file_path = effect_path
-        self.current_file_data = self.fileman.get_item(effect_path)
-        data = self.current_file_data
+        effect_path = self.current_file_path
 
-        if type(data) == int:
-            self.show_error_message(effect_path, data)
-            self.show_no_file_screen(1)
+        # To prevent data loss, don't edit metadata here if the editor is open
+        if effect_path in self.editors.keys() and self.editors[effect_path].alive:
+            self.widgets.open_dialog(self.widgets.dialog_warning,
+                                     self._("File In Use"),
+                                     self._("This file is being edited in another window. Please switch to that window to make changes."))
             return
 
-        layout = self.Contents.layout()
-        shared.clear_layout(layout)
+        def _metadata_changed(newdata):
+            success, new_path = self.fileman.save_item(newdata, effect_path)
+            if not success:
+                self._show_file_error()
+                return
+            self.refresh()
+            self.show_status(self._("[] saved.").replace("[]", newdata["name"]))
 
-        # Summary
-        icon_path = data["parsed"]["icon"]
-        buttons = [
-            {
-                "id": "play",
-                "icon": self.widgets.get_icon_qt("effects", "play"),
-                "label": self._("Play"),
-                "disabled": False,
-                "action": self.play_effect
-            },
-            {
-                "id": "edit",
-                "icon": self.widgets.get_icon_qt("general", "edit"),
-                "label": self._("Edit"),
-                "disabled": False,
-                "action": self.edit_file
-            },
-            {
-                "id": "clone",
-                "icon": self.widgets.get_icon_qt("general", "clone"),
-                "label": self._("Clone"),
-                "disabled": False,
-                "action": self.clone_file
-            },
-            {
-                "id": "delete",
-                "icon": self.widgets.get_icon_qt("general", "delete"),
-                "label": self._("Delete"),
-                "disabled": False,
-                "action": self.delete_file
-            }
-        ]
-
-        # Populate indicators
-        indicators = []
-
-        # -- Author
-        if data["author"]:
-            indicators.append({"icon": common.get_icon("effects", "author"), "label": data["author"]})
-
-        # -- Effect Type
-        effect_type = data["type"]
-        effect_type_name = {
-            effects.TYPE_LAYERED: self._("Layered"),
-            effects.TYPE_SCRIPTED: self._("Script"),
-            effects.TYPE_SEQUENCE: self._("Sequence"),
-        }
-        effect_type_icon = {
-            effects.TYPE_LAYERED: "layered",
-            effects.TYPE_SCRIPTED: "scripted-small",
-            effects.TYPE_SEQUENCE: "sequence",
-        }
-        indicators.append({"icon": common.get_icon("effects", effect_type_icon[effect_type]), "label": effect_type_name[effect_type]})
-
-        # -- Device
-        if data["map_device"]:
-            device_icon = common.get_icon("devices", data["map_device_icon"])
-            if not device_icon:
-                device_icon = common.get_icon("devices", "accessory")
-            indicators.append({"icon": device_icon, "label": data["map_device"]})
-
-        # Create the summary widget
-        summary = self.widgets.create_summary_widget(icon_path, data["parsed"]["name"], indicators, buttons)
-        summary.setMaximumHeight(170)
-        layout.addWidget(summary)
-
-        # Show the file's summary text (if any)
-        summary_text = data["summary"]
-        if len(summary_text) > 0:
-            summary_label = QLabel()
-            summary_label.setText(summary_text)
-            summary_label.setWordWrap(True)
-            summary_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-            summary_label.setAlignment(Qt.AlignmentFlag.AlignTop)
-            layout.addWidget(self.widgets.create_row_widget(self._("Summary"), [summary_label]))
-
-        # Show other actions for this effect
-        def _edit_metadata():
-            # To prevent data loss, don't edit metadata here if the editor is open
-            if effect_path in self.editors.keys():
-                if self.editors[effect_path].alive:
-                    self.widgets.open_dialog(self.widgets.dialog_warning,
-                                             self._("File In Use"),
-                                             self._("This file is being edited in another window. Please switch to that window to make changes."))
-                    return
-
-            def _metadata_changed(newdata):
-                result, new_path = self.fileman.save_item(newdata, effect_path)
-                self.open_file(new_path)
-                if len(self.Sidebar.selectedItems()) > 0:
-                    self.Sidebar.selectedItems()[0].setText(0, newdata["name"])
-                    self.Sidebar.selectedItems()[0].setIcon(0, QIcon(common.get_full_path_for_save_data_icon(newdata["icon"])))
-
-            self.metadata_editor = EffectMetadataEditor(self.appdata, self.current_file_data, _metadata_changed)
-
-        btn_edit_meta = QPushButton()
-        btn_edit_meta.setText(self._("Edit Metadata"))
-        btn_edit_meta.setIcon(self.widgets.get_icon_qt("general", "properties"))
-        btn_edit_meta.clicked.connect(_edit_metadata)
-        widget_edit_meta = self.create_widget_wrapper_for_control([btn_edit_meta])
-
-        other_actions = self.widgets.create_row_widget(self._("Other Actions"), [widget_edit_meta], vertical=True)
-        other_actions.findChild(QLabel).setContentsMargins(0, 4, 0, 4)
-        layout.addWidget(other_actions)
-        layout.addStretch()
+        self.metadata_editor = EffectMetadataEditor(self.appdata, self.current_file_data, _metadata_changed)
 
     def edit_file(self):
         """
@@ -356,6 +304,9 @@ class EffectsTab(shared.CommonFileTab):
 
         procmgr = procpid.ProcessManager("helper")
         procmgr.start_component(["--run-fx", self.current_file_path, "--device-name", device_name])
+
+        name = self.current_file_data["name"]
+        self.show_status(self._("Playing [] on {}.").replace("[]", name).replace("{}", device_name))
 
 
 class EffectMetadataEditor(shared.TabData):

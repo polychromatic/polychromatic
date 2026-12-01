@@ -1,15 +1,15 @@
 # Polychromatic is licensed under the GPLv3.
 # Copyright (C) 2020-2024 Luke Horwell <code@horwell.me>
 """
-This module controls the 'Preferences' window of the Controller GUI.
+This module controls the 'Preferences' page of the Controller GUI.
 """
 
 import configparser
 import os
 import unicodedata
 
-from PyQt6.QtCore import QLocale
-from PyQt6.QtGui import QAction, QIcon
+from PyQt6.QtCore import QLocale, Qt
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                              QDoubleSpinBox, QLabel, QMessageBox, QPushButton,
                              QSpinBox, QTabWidget, QWidget)
@@ -19,14 +19,15 @@ from polychromatic import common
 from .. import preferences as pref
 from .. import procpid
 from ..base import PolychromaticBase
-from . import shared
+from . import shared, theme
 
 
 class PreferencesWindow(shared.TabData):
     """
-    A window for adjusting the options of the application, viewing background
-    processes and getting more information about backends in use.
+    The preferences page for adjusting the options of the application.
     """
+    TAB_INDEX = 2
+
     def __init__(self, appdata):
         super().__init__(appdata)
         self.openrazer = OpenRazerPreferences(appdata)
@@ -34,61 +35,82 @@ class PreferencesWindow(shared.TabData):
         self.pref_data = None
         self.prompt_restart = False
         self.restart_applet = False
+        self.section = 0
 
         self.options = [
             # [group, item, <Qt object>, Qt object name, Inverted?]
             # -- General
             ["controller", "download_device_images", QCheckBox, "DownloadDeviceImages", False],
-            ["controller", "system_qt_theme", QCheckBox, "UseSystemQtTheme", False],
-            ["controller", "show_menu_bar", QCheckBox, "AlwaysHideMenuBar", True],
             ["controller", "landing_tab", QComboBox, "LandingTabCombo", False],
-            ["controller", "window_behaviour", QComboBox, "WindowBehaviourCombo", False],
-            ["controller", "toolbar_style", QComboBox, "ToolbarStyle", False],
 
             # -- Tray
             ["tray", "autostart", QCheckBox, "TrayAutoStart", False],
-            ["tray", "mode", QComboBox, "TrayModeCombo", False],
             ["tray", "autostart_delay", QSpinBox, "TrayDelaySpinner", 0],
 
             # -- Editor
             ["editor", "live_preview", QCheckBox, "LivePreview", False],
             ["editor", "hide_key_labels", QCheckBox, "HideKeyLabels", False],
-            ["editor", "system_cursors", QCheckBox, "UseSystemCursors", False],
             ["editor", "suppress_confirm_dialog", QCheckBox, "SuppressConfirmDialog", False],
             ["editor", "show_saved_colour_shades", QCheckBox, "ShowSavedColourShades", False],
         ]
 
     def open_window(self, open_tab=None):
         """
-        Opens the Preferences window to change Polychromatic's options.
+        Show the preferences page in the main window.
 
         Parameters:
-            open_tab    (int)   Optionally jump to this specific tab index.
+            open_tab    (int)   Optionally jump to this section.
         """
+        if open_tab is not None:
+            self.section = open_tab
+
+        tabs = self.main_window.findChild(QTabWidget, "MainTabWidget")
+        if tabs.currentIndex() == self.TAB_INDEX:
+            self.set_tab()
+        else:
+            tabs.setCurrentIndex(self.TAB_INDEX)
+
+        # The request may come from an editor window
+        if self.main_window.isHidden():
+            self.main_window.show()
+        self.main_window.raise_()
+        self.main_window.activateWindow()
+
+    def set_tab(self):
+        """
+        Build the page from the saved preferences.
+        """
+        self.set_title(self._("Preferences"), self._("Application, tray applet and editor"))
         self.pref_data = pref.load_file(self.paths.preferences)
         self.prompt_restart = False
         self.restart_applet = False
 
+        page = self.main_window.findChild(QWidget, "TabPreferences").layout()
+        shared.clear_layout(page)
+
+        # The form is a dialog, embedded here as an ordinary widget
         self.dialog = shared.get_ui_widget(self.appdata, "preferences", QDialog)
-        self.dialog.findChild(QDialogButtonBox, "DialogButtons").accepted.connect(self._save_changes)
+        self.dialog.setWindowFlags(Qt.WindowType.Widget)
+        self.dialog.keyPressEvent = lambda event: event.ignore()
 
-        # Set icons for tabs
+        buttons = self.dialog.findChild(QDialogButtonBox, "DialogButtons")
+        save = buttons.button(QDialogButtonBox.StandardButton.Save)
+        reset = buttons.button(QDialogButtonBox.StandardButton.Reset)
+        save.setIcon(QIcon())
+        reset.setIcon(QIcon())
+        reset.setText(self._("Discard changes"))
+        shared.set_role(save, "primary")
+        shared.set_role(reset, "pill")
+        save.clicked.connect(self._save_changes)
+        reset.clicked.connect(self.set_tab)
+
         tabs = self.dialog.findChild(QTabWidget, "PreferencesTabs")
-        tabs.setTabIcon(0, self.widgets.get_icon_qt("general", "controller"))
-        tabs.setTabIcon(1, self.widgets.get_icon_qt("general", "tray-applet"))
-        tabs.setTabIcon(2, self.widgets.get_icon_qt("effects", "paint"))
-        tabs.setTabIcon(3, self.widgets.get_icon_qt("general", "matrix"))
-        tabs.setTabIcon(4, self.widgets.get_icon_qt("emblems", "software"))
-
-        # Set icons for controls
-        if not self.appdata.system_qt_theme:
-            self.dialog.findChild(QPushButton, "SavedColoursButton").setIcon(self.widgets.get_icon_qt("general", "edit"))
-            self.dialog.findChild(QPushButton, "SavedColoursReset").setIcon(self.widgets.get_icon_qt("general", "reset"))
 
         # Options
         for option in self.options:
             self._load_option(option[0], option[1], option[2], option[3], option[4])
 
+        self._load_theme()
         self._load_languages()
 
         self.dialog.findChild(QPushButton, "SavedColoursButton").clicked.connect(self.modify_colours)
@@ -103,29 +125,13 @@ class PreferencesWindow(shared.TabData):
         tray_icon_picker = self.widgets.create_icon_picker_control(_set_new_tray_icon, common.get_tray_icon(self.dbg, self.pref_data["tray"]["icon"]), self._("Choose Tray Applet Icon"), shared.IconPicker.PURPOSE_TRAY_ONLY)
         tray_icon_widget = self.dialog.findChild(QLabel, "TrayIconPickerPlaceholder")
         tray_icon_widget.parentWidget().layout().replaceWidget(tray_icon_widget, tray_icon_picker)
-
-        # Drop custom icons when using native themes
-        if self.appdata.system_qt_theme:
-            combo = self.dialog.findChild(QComboBox, "LandingTabCombo")
-            for i in range(0, combo.count()):
-                combo.setItemIcon(i, QIcon())
+        tray_icon_widget.deleteLater()
 
         # Prompt for a restart after changing these options
         def _cb_set_restart_flag():
             self.prompt_restart = True
 
-        self.dialog.findChild(QCheckBox, "UseSystemQtTheme").stateChanged.connect(_cb_set_restart_flag)
         self.dialog.findChild(QComboBox, "LanguageCombo").currentIndexChanged.connect(_cb_set_restart_flag)
-
-        # Restart the tray applet after changing these options
-        def _cb_set_applet_flag(i):
-            self.restart_applet = True
-
-        self.dialog.findChild(QComboBox, "TrayModeCombo").currentIndexChanged.connect(_cb_set_applet_flag)
-
-        # FIXME: Hide incomplete features
-        self.dialog.findChild(QComboBox, "LandingTabCombo").removeItem(3)
-        self.dialog.findChild(QComboBox, "LandingTabCombo").removeItem(2)
 
         # Disable tray applet tab if not installed
         if not procpid.ProcessManager().is_component_installed("tray-applet"):
@@ -134,30 +140,42 @@ class PreferencesWindow(shared.TabData):
         tray_hint = self.dialog.findChild(QLabel, "TrayAutoStartTip")
         tray_hint.hide()
 
-        # Show/hide hints depending on current environment
-        try:
-            current_desktop = os.environ["XDG_CURRENT_DESKTOP"]
-
-            # Hide native Qt theme hint on Qt desktops.
-            if current_desktop in ["KDE", "LXQt"]:
-                self.dialog.findChild(QLabel, "UseSystemQtThemeTip").hide()
-
-            # Some environments deprecated the tray.
-            for desktop in ["GNOME", "Pantheon"]:
-                if current_desktop.lower().find(desktop.lower()) >= 0:
-                    tray_hint.show()
-        except KeyError:
-            pass
+        # Some environments deprecated the tray.
+        current_desktop = os.environ.get("XDG_CURRENT_DESKTOP", "")
+        for desktop in ["GNOME", "Pantheon"]:
+            if desktop.lower() in current_desktop.lower():
+                tray_hint.show()
 
         # Tray applet not available under Flatpak
         if self.appdata.flatpak_mode:
-            self.dialog.findChild(QTabWidget, "PreferencesTabs").setTabEnabled(1, False)
-            self.dialog.findChild(QTabWidget, "PreferencesTabs").setTabToolTip(1, self._("Not available under Flatpak"))
+            tabs.setTabEnabled(1, False)
+            tabs.setTabToolTip(1, self._("Not available under Flatpak"))
             self.dialog.findChild(QWidget, "tray").setEnabled(False)
 
         # Show time!
-        self.dialog.findChild(QTabWidget, "PreferencesTabs").setCurrentIndex(open_tab if open_tab else 0)
-        self.dialog.open()
+        tabs.setCurrentIndex(self.section)
+
+        def _remember_section(index):
+            self.section = index
+        tabs.currentChanged.connect(_remember_section)
+
+        page.addWidget(self.dialog)
+        self.dialog.show()
+
+    def sync_theme(self):
+        """
+        The theme was changed outside this page. Show it, so saving keeps it.
+        """
+        if self.dialog:
+            self._load_theme()
+
+    def _load_theme(self):
+        combo = self.dialog.findChild(QComboBox, "ThemeCombo")
+        labels = [self._("Follow system"), self._("Light"), self._("Dark")]
+        for index, value in enumerate(theme.PREFERENCES):
+            combo.setItemText(index, labels[index])
+            combo.setItemData(index, value)
+        combo.setCurrentIndex(theme.PREFERENCES.index(self.appdata.theme.preference))
 
     def _load_languages(self):
         """
@@ -247,6 +265,10 @@ class PreferencesWindow(shared.TabData):
         for option in self.options:
             self._set_option(option[0], option[1], option[2], option[3], option[4])
 
+        chosen_theme = self.dialog.findChild(QComboBox, "ThemeCombo").currentData()
+        self.pref_data["controller"]["theme"] = chosen_theme
+        self.appdata.preferences["controller"]["theme"] = chosen_theme
+
         language = self.dialog.findChild(QComboBox, "LanguageCombo").currentData()
         self.pref_data["controller"]["language"] = language
         self.appdata.preferences["controller"]["language"] = language
@@ -264,14 +286,8 @@ class PreferencesWindow(shared.TabData):
         # Update memory for the rest of the application
         PolychromaticBase.preferences = self.pref_data
 
-        # Instant reload
-        if self.pref_data["controller"]["show_menu_bar"] == True:
-            self.menubar.reinstate_menu_bar()
-        else:
-            self.menubar.hide_menu_bar()
-
-        # Force refresh of current tab
-        self.appdata.main_window.findChild(QAction, "actionRefreshTab").trigger()
+        self.show_status(self._("Preferences saved."))
+        self.appdata.theme.apply()
 
         # Some options require a restart
         if self.prompt_restart:

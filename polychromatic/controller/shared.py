@@ -11,18 +11,15 @@ import shutil
 
 import requests
 from PyQt6 import uic
-from PyQt6.QtCore import QMargins, QSize, Qt
-from PyQt6.QtGui import (QAction, QColor, QFont, QIcon, QImage, QMovie,
-                         QPainter, QPalette, QPixmap)
-from PyQt6.QtSvg import QSvgRenderer
+from PyQt6.QtCore import QSize, Qt
+from PyQt6.QtGui import QAction, QColor, QIcon, QMovie, QPixmap
 from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox,
                              QDialog, QDialogButtonBox, QDockWidget,
-                             QDoubleSpinBox, QFileDialog, QFormLayout,
-                             QGridLayout, QGroupBox, QHBoxLayout, QLabel,
-                             QLineEdit, QMainWindow, QMenu, QMenuBar,
-                             QMessageBox, QPushButton, QRadioButton,
-                             QSizePolicy, QSpinBox, QTabWidget, QTextEdit,
-                             QToolBar, QToolButton, QTreeWidget,
+                             QDoubleSpinBox, QFileDialog, QFrame, QGroupBox,
+                             QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+                             QMenu, QMenuBar, QMessageBox, QPushButton,
+                             QRadioButton, QSizePolicy, QSpinBox, QTabWidget,
+                             QTextEdit, QToolBar, QToolButton, QTreeWidget,
                              QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from .. import common, fileman
@@ -32,59 +29,13 @@ from ..base import PolychromaticBase
 from ..qt.flowlayout import FlowLayout as QFlowLayout
 
 
-def load_qt_theme(appdata, window):
+def set_role(widget, role):
     """
-    Apply the Polychromatic Qt theme for the main window if enabled by the user.
-
-    Params:
-        appdata         ApplicationData() object
-        window          QMainWindow() or QDialog() object
+    Set the stylesheet role of a widget that may already be styled.
     """
-    if appdata.system_qt_theme:
-        return
-
-    # Load "Play" font
-    font = QFont("Play", 10)
-    window.setFont(font)
-
-    menu_bar = window.findChild(QMenuBar)
-    if menu_bar:
-        menu_bar.setFont(font)
-
-    custom_tabs = window.findChild(QWidget, "MainTabCustom")
-    if custom_tabs:
-        custom_tabs.setFont(font)
-
-    # Load basic colour palettes
-    window.setPalette(get_palette(appdata))
-
-    # Load QSS (essentially CSS) with Polychromatic's design
-    with open(os.path.join(common.paths.data_dir, "qt", "style.qss"), "r") as f:
-        window.setStyleSheet(f.read().replace("[data]", common.paths.data_dir))
-
-
-def get_palette(app):
-    """
-    Returns a QPalette with Polychromatic's colours.
-    """
-    palette = QPalette()
-    QColor(0, 0, 0)
-    white = QColor(255, 255, 255)
-    primary = QColor(0, 255, 0)
-    secondary = QColor(0, 128, 0)
-    palette.setColor(QPalette.ColorRole.Window, QColor(0, 0, 0))
-    palette.setColor(QPalette.ColorRole.WindowText, white)
-    palette.setColor(QPalette.ColorRole.Base, QColor(25, 25, 25))
-    palette.setColor(QPalette.ColorRole.AlternateBase, QColor(53, 53, 53))
-    palette.setColor(QPalette.ColorRole.ToolTipBase, white)
-    palette.setColor(QPalette.ColorRole.ToolTipText, white)
-    palette.setColor(QPalette.ColorRole.Text, white)
-    palette.setColor(QPalette.ColorRole.Button, QColor(50, 50, 50))
-    palette.setColor(QPalette.ColorRole.ButtonText, white)
-    palette.setColor(QPalette.ColorRole.Link, primary)
-    palette.setColor(QPalette.ColorRole.Highlight, secondary)
-    palette.setColor(QPalette.ColorRole.HighlightedText, white)
-    return palette
+    widget.setProperty("role", role)
+    widget.style().unpolish(widget)
+    widget.style().polish(widget)
 
 
 def get_ui_widget(appdata, name, q_toplevel=QWidget) -> QWidget:
@@ -103,18 +54,8 @@ def get_ui_widget(appdata, name, q_toplevel=QWidget) -> QWidget:
 
     widget = uic.loadUi(ui_file, q_toplevel())
 
-    # Apply the styles for dialogs/windows
-    if q_toplevel in [QDialog, QMainWindow]:
-        load_qt_theme(appdata, widget)
-
     # Process i18n strings for existing widgets
     translate_ui(appdata, widget)
-
-    # Combo boxes render a light line at the top/bottom under light themes
-    # Does not happen when combo boxes are created during runtime
-    if not appdata.system_qt_theme:
-        for combobox in widget.findChildren(QComboBox):
-            combobox.view().parentWidget().setStyleSheet('background: transparent')
 
     # Theme icons inside a QDialogButtonBox widget
     dialog_buttons = widget.findChild(QDialogButtonBox)
@@ -287,6 +228,9 @@ class TabData(PolychromaticBase):
         self.main_window: QMainWindow = appdata.main_window
         self.menubar: QMenuBar = appdata.menubar
         self.header_title: QLabel = appdata.main_window.findChild(QLabel, "HeaderText")
+        self.header_subtitle: QLabel = appdata.main_window.findChild(QLabel, "HeaderSubtitle")
+        self.header_action: QPushButton = appdata.main_window.findChild(QPushButton, "HeaderAction")
+        self.status_line: QLabel = appdata.main_window.findChild(QLabel, "GlobalStatus")
 
     def set_tab(self):
         """
@@ -301,11 +245,38 @@ class TabData(PolychromaticBase):
     def set_cursor_busy(self):
         self.main_window.setCursor(Qt.CursorShape.BusyCursor)
 
-    def set_title(self, title):
+    def set_title(self, title, subtitle="", action=None):
         """
-        Change the title on the header that's just below the menu bar.
+        Change the header above the page, and clear the status line.
+
+        Params:
+            title       (str)   Page title
+            subtitle    (str)   (Optional) Line shown under the title
+            action      (tuple) (Optional) (label, function) for a header button
         """
         self.header_title.setText(title)
+        self.header_subtitle.setText(subtitle)
+        self.header_subtitle.setVisible(bool(subtitle))
+
+        try:
+            self.header_action.clicked.disconnect()
+        except TypeError:
+            # Nothing was connected
+            pass
+
+        if action:
+            label, function = action
+            self.header_action.setText(label)
+            self.header_action.clicked.connect(lambda *args: function())
+        self.header_action.setVisible(bool(action))
+
+        self.show_status("")
+
+    def show_status(self, text):
+        """
+        Report the result of the last change at the bottom of the window.
+        """
+        self.status_line.setText(text)
 
     def create_widget_wrapper_for_control(self, widgets=[]):
         """
@@ -432,141 +403,9 @@ class PolychromaticWidgets(PolychromaticBase):
                     # None specified. Strip icon (to avoid native theme mixing)
                     button.setIcon(QIcon())
 
-    def create_summary_widget(self, icon_path, title, indicators=[], buttons=[]):
-        """
-        Returns a summary widget presenting an overview of the selected device,
-        effect or preset.
-
-        Params:
-            icon_path           (str)   Absolute path to the icon to use.
-            icon_path_fallback  (str)   Absolute path when icon cannot be found.
-            title               (str)   Summary title, e.g. device or effect name
-            indicators          (list)  See indicators below.
-            buttons             (list)  See buttons below.
-
-        Indicators list:
-        [
-            {
-                "icon": (str)       (Absolute path)
-                "label": (str)
-            },
-            {..}
-        ]
-
-        Buttons list:
-        [
-            {
-                "id": (str)
-                "icon": (QIcon)
-                "label": (str)
-                "disabled": (bool)
-                "action": (obj)     (Function to run when clicked)
-            },
-            {..}
-        ]
-
-        Returns: QWidget()
-        """
-        summary = get_ui_widget(self.appdata, "widget-summary")
-        container_widget = summary.findChild(QWidget, "SummaryContainer")
-        image_widget = summary.findChild(QLabel, "SummaryImage")
-        title_widget = summary.findChild(QLabel, "SummaryTitle")
-        indicators_widget = summary.findChild(QWidget, "SummaryIcons")
-        buttons_widget = summary.findChild(QWidget, "SummaryButtons")
-
-        title_widget.setText(title)
-        title_widget.setStyleSheet("QLabel {{ font-size: 17px; {0} }}".format("color: lime;" if not self.appdata.system_qt_theme else ""))
-
-        if self.appdata.system_qt_theme:
-            summary.setStyleSheet("#Summary {{ background: {0} }}".format(summary.palette().alternateBase().color().name()))
-
-        # Populate Image
-        if os.path.exists(icon_path):
-            if icon_path.endswith(".svg"):
-                # Replace summary icon with SVG renderer for better quality/scaling
-                if icon_path.endswith(".svg"):
-                    summary.findChild(QLabel, "SummaryImage").deleteLater()
-
-                    renderer = QSvgRenderer(icon_path)
-
-                    image = QImage(QSize(90, 90), QImage.Format.Format_ARGB32)
-                    image.fill(QColor(255, 255, 255, 0))
-
-                    painter = QPainter(image)
-                    renderer.render(painter)
-                    painter.end()
-
-                    label = QLabel()
-                    label.setPixmap(QPixmap.fromImage(image))
-
-                    summary.setContentsMargins(8 + 6, 8, 8, 8)
-
-                    # Appends to the end - restructure
-                    summary.layout().addWidget(label)
-                    summary.layout().addWidget(container_widget)
-                    summary.layout().addWidget(buttons_widget)
-            else:
-                set_pixmap_for_label(image_widget, icon_path, 115)
-        else:
-            image_widget.deleteLater()
-
-        # Populate Indicators
-        for indicator in indicators:
-            widget = QWidget()
-            widget.setLayout(QHBoxLayout())
-            layout = widget.layout()
-            layout.setContentsMargins(0, 0, 10, 0)
-
-            # Create image
-            if indicator["icon"]:
-                label = QLabel()
-                set_pixmap_for_label(label, indicator["icon"], 22)
-                layout.addWidget(label)
-
-            # Create text
-            label = QLabel()
-            label.setText(indicator["label"])
-            layout.addWidget(label)
-
-            indicators_widget.layout().addWidget(widget)
-        indicators_widget.layout().addStretch()
-
-        # Populate Buttons
-        for btn in buttons:
-            button = QPushButton()
-            button.setObjectName(btn["id"])
-            if btn["icon"]:
-                button.setIcon(btn["icon"])
-            button.setText(btn["label"])
-
-            if btn["disabled"]:
-                button.setDisabled(True)
-
-            button.clicked.connect(btn["action"])
-            buttons_widget.layout().addWidget(button)
-        buttons_widget.layout().addStretch()
-
-        return summary
-
-    def create_group_widget(self, title):
-        """
-        Returns a group widget containing controls for a specific device zone.
-
-        Params:
-            title           (str)   Group title
-
-        Returns: QGroupBox()
-        """
-        group = QGroupBox()
-        group.setTitle(title)
-        group.setLayout(QGridLayout())
-        group.layout().setAlignment(Qt.AlignmentFlag.AlignTop)
-        group.layout().setContentsMargins(QMargins(0, 6, 0, 6))
-        return group
-
     def create_row_widget(self, label_text, widgets=[], vertical=False, wrap=False):
         """
-        Returns a widget for use when presenting controls for a particular option.
+        Returns a labelled group of controls for a particular option.
 
         Params:
             label_text      (str)   Human readable control label
@@ -577,19 +416,17 @@ class PolychromaticWidgets(PolychromaticBase):
         Returns: QWidget()
         """
         widget = QWidget()
-        widget.setLayout(QHBoxLayout() if wrap else QFormLayout())
-        layout = widget.layout()
-        layout.setContentsMargins(QMargins(30, 5, 30, 5))
+        layout = QVBoxLayout(widget)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(6)
 
-        # Left - Add label
-        label = QLabel()
-        label.setText(label_text)
-        label.setAlignment(Qt.AlignmentFlag.AlignTop)
-        label.setWordWrap(True)
-        label.setMinimumWidth(120)
-        label.setMaximumWidth(120)
+        if label_text:
+            label = QLabel()
+            label.setText(label_text)
+            label.setProperty("role", "muted")
+            label.setWordWrap(True)
+            layout.addWidget(label)
 
-        # Right - Add controls
         inner_widget = QWidget()
         if wrap:
             inner_widget.setLayout(QFlowLayout())
@@ -600,69 +437,54 @@ class PolychromaticWidgets(PolychromaticBase):
         for w in widgets:
             inner_widget.layout().addWidget(w)
 
-        if wrap:
-            layout.addWidget(label)
-            layout.addWidget(inner_widget)
-        else:
-            layout.addRow(label, inner_widget)
-
+        layout.addWidget(inner_widget)
         return widget
 
-    def populate_empty_state(self, layout, icon_path, title, subtitle, buttons=[]):
+    def populate_empty_state(self, layout, title, subtitle, buttons=[]):
         """
-        Creates a 'watermark' like background when a page or section is empty.
-        For example, this may be used when the device list is empty.
+        Fills a page that has nothing to show, such as an empty device list or
+        a backend that is not working.
 
         Params:
-            layout          QWidget     QWidget() to apply the layout on. Should be empty.
-            icon_path       (str)       Path to the background graphic. Should be 750x500.
+            layout          QLayout     Layout to fill. Should be empty.
             title           (str)       Larger text to display.
             subtitle        (str)       Smaller text to display.
-            buttons         (list)      (Optional) In format: [{icon_folder, icon_name, label, action}, {..}]
+            buttons         (list)      (Optional) In format: [{label, action}, {..}]
+                                        The first is shown as the main action.
 
         Returns nothing - the layout is directly applied.
         """
-        # Center graphic
-        image = QLabel()
-        pixmap_src = QPixmap(icon_path)
-        pixmap = pixmap_src.scaled(int(750 / 2), int(500 / 2), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
-        image.setPixmap(pixmap)
-        image.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
-        image.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        card = QFrame()
+        card.setProperty("role", "card")
+        contents = QVBoxLayout(card)
+        contents.setContentsMargins(32, 32, 32, 32)
+        contents.setSpacing(12)
+        contents.addStretch()
 
-        # Text & buttons
-        text1 = QLabel()
-        text1.setFont(QFont("Play", 14))
-        text1.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        text1.setText(title)
-        text1.setMargin(10)
+        for text, role in [[title, "heading"], [subtitle, "muted"]]:
+            label = QLabel()
+            label.setTextFormat(Qt.TextFormat.PlainText)
+            label.setText(text)
+            label.setProperty("role", role)
+            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            label.setWordWrap(True)
+            contents.addWidget(label)
 
-        text2 = QLabel()
-        text2.setFont(QFont("Play", 11))
-        text2.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        text2.setText(subtitle)
-        text2.setMargin(10)
-        text2.setWordWrap(True)
-
-        button_container = None
         if buttons:
             button_container = QWidget()
-            button_container.setLayout(QHBoxLayout())
-            button_container.layout().addStretch()
-            for spec in buttons:
+            button_layout = QHBoxLayout(button_container)
+            button_layout.addStretch()
+            for position, spec in enumerate(buttons):
                 button = QPushButton()
                 button.setText(spec["label"])
-                button.setIcon(self.get_icon_qt(spec["icon_folder"], spec["icon_name"]))
-                button.clicked.connect(spec["action"])
-                button_container.layout().addWidget(button)
-            button_container.layout().addStretch()
+                button.setProperty("role", "primary" if position == 0 else "pill")
+                button.clicked.connect(lambda *args, action=spec["action"]: action())
+                button_layout.addWidget(button)
+            button_layout.addStretch()
+            contents.addWidget(button_container)
 
-        # Putting it together
-        layout.addStretch()
-        for widget in [image, text1, text2, button_container]:
-            if widget:
-                layout.addWidget(widget)
-        layout.addStretch()
+        contents.addStretch()
+        layout.addWidget(card, 1)
 
     def create_colour_control(self, current_hex, callback_fn, callback_data, title, monoscale=False):
         """
@@ -778,10 +600,6 @@ class PolychromaticWidgets(PolychromaticBase):
         msgbox.setText(text)
         msgbox.setIcon(dialog_type)
 
-        if not self.appdata.system_qt_theme:
-            msgbox.setPalette(get_palette(self.appdata))
-            load_qt_theme(self.appdata, msgbox)
-
         if info_text:
             msgbox.setInformativeText(info_text);
 
@@ -800,13 +618,13 @@ class PolychromaticWidgets(PolychromaticBase):
             msgbox.findChild(QTextEdit).setMinimumWidth(600)
 
         if not self.appdata.system_qt_theme:
-            icon_path = common.get_icon("dialog", "info")
+            icon_name = "info"
             if dialog_type == self.dialog_error:
-                icon_path = common.get_icon("dialog", "error")
+                icon_name = "error"
             elif dialog_type == self.dialog_warning:
-                icon_path = common.get_icon("dialog", "warning")
+                icon_name = "warning"
 
-            msgbox.setIconPixmap(QPixmap(icon_path))
+            msgbox.setIconPixmap(self.get_icon_qt("dialog", icon_name).pixmap(48, 48))
 
         if self.appdata.system_qt_theme:
             msgbox.setStyleSheet("QTextEdit { font-family: monospace; }")
@@ -958,7 +776,8 @@ class ColourPicker(PolychromaticBase):
         """
         dbg = self.appdata.dbg
         self._save_colour_list_to_file()
-        self.preview.setStyleSheet("QWidget {{ background-color: {0} }}".format(self.current_hex))
+        if self.preview:
+            self.preview.setStyleSheet("QWidget {{ background-color: {0} }}".format(self.current_hex))
         dbg.stdout("Colour set to: " + self.current_hex, dbg.success, 1)
         self.callback_fn(self.current_hex, self.callback_data)
 
@@ -993,11 +812,6 @@ class ColourPicker(PolychromaticBase):
         include the ability to choose a pixel on the screen (dependent on OS)
         """
         dialog = QColorDialog()
-
-        # TODO: Nice to have: Use Polychromatic styling for the dialog
-        # QColorDialog() is private, so this may be tricky.
-        # This does not work!
-        load_qt_theme(self.appdata, dialog)
 
         output = dialog.getColor(title=self.title, initial=QColor(self.current_hex))
 
@@ -1419,7 +1233,6 @@ class IconPicker(PolychromaticBase):
         browser.setFileMode(QFileDialog.FileMode.ExistingFiles)
 
         # TODO: Use Polychromatic styles, if possible.
-        load_qt_theme(self.appdata, browser)
 
         files = browser.getOpenFileNames(caption=self._("Import Custom Icon"), filter=";;".join(self.custom_icon_filters))[0]
 
@@ -1569,7 +1382,10 @@ class CommonFileTab(TabData):
     Each feature (e.g. effects, presets) should re-implement the functions
     where appropriate and specific to different tab interfaces.
     """
-    def __init__(self, appdata, filemgr_class, content_widget_name, tree_widget_name):
+    # Position of the page in the main window
+    TAB_INDEX = 0
+
+    def __init__(self, appdata, filemgr_class, content_widget_name):
         """
         Initialise the tab.
 
@@ -1577,7 +1393,6 @@ class CommonFileTab(TabData):
             appdata                 ApplicationData() object
             filemgr_class           Class to initialise (e.g. effects.EffectFileManagement)
             content_widget_name     Name of QWidget containing the tab data
-            tree_widget_name        Name of QTreeWidget containing tasks/file list.
         """
         super().__init__(appdata)
 
@@ -1589,85 +1404,47 @@ class CommonFileTab(TabData):
         # Specific to feature
         self.feature = "unknown"
         self.tab_title = ""
-        self.tasks = {
-            "example": self._clear_tree
-        }
+        self.tab_subtitle = ""
 
         # Internal codes for UI messages
-        self.INFO_NO_ITEMS = 1
-        self.INFO_BAD_DATA = 2
+        self.INFO_NO_ITEMS = 0
+        self.INFO_BAD_DATA = 1
 
         self.Contents = self.main_window.findChild(QWidget, content_widget_name)
-        self.Sidebar = self.main_window.findChild(QTreeWidget, tree_widget_name)
-        self.TasksBranch = self.Sidebar.invisibleRootItem().child(0)
-        self.FilesBranch = self.Sidebar.invisibleRootItem().child(1)
-
-        for branch in [self.TasksBranch, self.FilesBranch]:
-            branch.action_id = None
-            branch.action_data = None
-
-        self.Sidebar.itemClicked.connect(self._sidebar_changed)
-
-    def _add_tree_item(self, branch, label, icon, action_id, action_data):
-        """
-        Appends a new QTreeWidgetItem() with the specified parameters.
-
-        action_id and action_data are appended into the object so the
-        _sidebar_changed() function knows what to do with the data.
-        """
-        item = QTreeWidgetItem()
-        item.setText(0, label)
-        item.setIcon(0, QIcon(icon))
-        item.action_id = action_id
-        item.action_data = action_data
-        branch.addChild(item)
-
-    def _clear_tree(self, branch):
-        """
-        Clears the contents of a tree branch.
-        """
-        branch.takeChildren()
+        self.tabs = self.main_window.findChild(QTabWidget, "MainTabWidget")
 
     def set_tab(self):
         """
         The feature tab is opened.
         """
-        self.set_title(self.tab_title)
+        self.set_title(self.tab_title, self.tab_subtitle)
+        clear_layout(self.Contents.layout())
 
-        # Open all tree branches
-        self.Sidebar.expandAll()
-
-        # Populate files in sidebar
-        self._clear_tree(self.FilesBranch)
-        file_list = self.fileman.get_item_list()
-        for item in file_list:
-            self._add_tree_item(self.FilesBranch, item["name"], item["icon"], "open", item["path"])
-        self.FilesBranch.sortChildren(0, Qt.SortOrder.AscendingOrder)
-
-        # Show the first item
-        if len(file_list) == 0:
-            self.show_no_file_screen(0)
+        items = sorted(self.fileman.get_item_list(), key=lambda item: item["name"].lower())
+        if items:
+            self.show_items(items)
         else:
-            first_item = self.FilesBranch.child(0)
-            first_item.setSelected(True)
-            self.open_file(first_item.action_data)
+            self.show_no_file_screen(self.INFO_NO_ITEMS)
 
-    def _sidebar_changed(self, item):
+    def refresh(self):
         """
-        A task or file on the sidebar is clicked.
+        Reload the list, if this page is showing.
+        """
+        if self.tabs.currentIndex() == self.TAB_INDEX:
+            self.set_tab()
 
-        For ID "tasks", the data is a key that triggers a function. No parameters.
-        For ID "open", the data will be opened for the user to work with.
+    def show_items(self, items):
         """
-        if item.action_id == "tasks":
-            self.Sidebar.selectedItems()[0].setSelected(False)
-            self.tasks[item.action_data]()
-        elif item.action_id == "open":
-            self.open_file(item.action_data)
+        List the files on the page. This needs to be implemented by the feature.
+
+        Params:
+            items       (list)  From FlatFileManagement.get_item_list()
+        """
+        raise NotImplementedError
 
     def show_no_file_screen(self, message_id):
         """
-        The file cannot be opened for viewing - inform the user.
+        There is nothing to list - inform the user.
         This needs to be implemented by the feature.
 
         Params:
@@ -1718,12 +1495,19 @@ class CommonFileTab(TabData):
 
     def open_file(self, file_path):
         """
-        Opens the specified file in the interface. This should provide an overview
-        of the file, a preview and provide options to work with the data.
+        Load a file, ready to be used by the other functions.
 
-        The inheriting class should implement this accordingly.
+        Returns True on success, otherwise the user is informed.
         """
-        raise NotImplementedError
+        data = self.fileman.get_item(file_path)
+
+        if type(data) == int:
+            self.show_error_message(file_path, data)
+            return False
+
+        self.current_file_path = file_path
+        self.current_file_data = data
+        return True
 
     def edit_file(self):
         """
@@ -1737,34 +1521,19 @@ class CommonFileTab(TabData):
         Confirm the user is sure the selected file should be deleted.
         """
         name = self.current_file_data["name"]
+        path = self.current_file_path
 
         def _file_delete_confirmed():
-            success = self.fileman.delete_item(self.current_file_path)
+            success = self.fileman.delete_item(path)
 
             if success != True:
                 self._show_file_error(success)
                 return
 
-            old_item = self.Sidebar.selectedItems()[0]
-            item_index = self.FilesBranch.indexOfChild(old_item)
-            self.FilesBranch.removeChild(old_item)
-            if self.FilesBranch.childCount() == 0:
-                self.show_no_file_screen(0)
-                return
-
-            if item_index > self.FilesBranch.childCount() - 1:
-                item_index = self.FilesBranch.childCount() - 1
-
-            new_item = self.FilesBranch.child(item_index)
-            new_item.setSelected(True)
-            self.open_file(new_item.action_data)
+            self.refresh()
+            self.show_status(self._("[] deleted.").replace("[]", name))
 
         # FIXME: Incomplete features not ready
-        msgs = {
-            "effects": self._("Permanently delete this effect?\n'[]'\n\nPresets and triggers that use this effect will be unlinked.").replace("[]", name),
-            "presets": self._("Permanently delete this preset?\n'[]'\n\nTriggers that use this preset will no longer function.").replace("[]", name),
-        }
-
         msgs = {
             "effects": self._("Permanently delete this effect? \n'[]'").replace("[]", name),
             "presets": self._("Permanently delete this preset? \n'[]'").replace("[]", name),
@@ -1781,23 +1550,9 @@ class CommonFileTab(TabData):
         """
         Create a new copy of the currently selected effect.
         """
-        new_file_path = self.fileman.clone_item(self.current_file_path)
-
-        if not new_file_path:
+        if not self.fileman.clone_item(self.current_file_path):
             self._show_file_error()
             return
 
-        # Get the index for the current item
-        current_item = self.Sidebar.selectedItems()[0]
-        item_index = self.FilesBranch.indexOfChild(current_item) + 1
-
-        # Add the new item to the list (dynamic, no reloading)
-        item = QTreeWidgetItem()
-        item.setText(0, self._("[] (Copy)").replace("[]", current_item.text(0)))
-        item.setIcon(0, current_item.icon(0))
-        item.action_id = "open"
-        item.action_data = new_file_path
-        self.FilesBranch.insertChild(item_index, item)
-        current_item.setSelected(False)
-        item.setSelected(True)
-        self.open_file(new_file_path)
+        self.refresh()
+        self.show_status(self._("[] copied.").replace("[]", self.current_file_data["name"]))

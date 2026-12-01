@@ -24,14 +24,13 @@ import os
 import signal
 import sys
 import time
-import webbrowser
 
 import setproctitle
 from PyQt6 import QtCore, uic
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QAction, QFont, QFontDatabase, QIcon
-from PyQt6.QtWidgets import (QApplication, QLabel, QMainWindow, QMessageBox,
-                             QPushButton, QTabWidget, QToolButton, QWidget)
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QAction, QIcon
+from PyQt6.QtWidgets import (QApplication, QMainWindow,
+                             QPushButton, QTabWidget)
 
 import polychromatic.common as common
 import polychromatic.controller as controller
@@ -58,13 +57,14 @@ class ApplicationData(PolychromaticBase):
         self.version = VERSION
         self.versions = VERSIONS
 
-        # UI Colours (based on QSS variables)
-        self.normal_colour = "#DED9CB"      # Button text
-        self.disabled_colour = "#575757"    # Disabled text
-        self.active_colour = "#00FF00"      # Primary
-        self.selected_colour = "#00FF00"    # Primary
-        self.secondary_colour_active = "#008000"    # Secondary
-        self.secondary_colour_inactive = "#808080"  # Secondary (desaturated)
+        # Icon colours, assigned by the theme
+        self.theme = None
+        self.normal_colour = None
+        self.disabled_colour = None
+        self.active_colour = None
+        self.selected_colour = None
+        self.secondary_colour_active = None
+        self.secondary_colour_inactive = None
 
         # Assigned in load() later
         self.menubar = None
@@ -82,14 +82,19 @@ class ApplicationData(PolychromaticBase):
 
         # Settings
         self.preferences = pref.load_file(self.paths.preferences)
-        self.system_qt_theme = self.preferences["controller"]["system_qt_theme"]
-        self.show_menu_bar = self.preferences["controller"]["show_menu_bar"]
+        # The light and dark themes replace the optional native Qt theme
+        self.system_qt_theme = False
 
     def load(self):
         """
         Show the main window and spawn a thread to load the rest of the application.
         """
         self.init_base(__file__, sys.argv)
+
+        # Applied first, so icons are generated in the right colours
+        self.theme = controller.theme.ThemeManager(self, self.main_app)
+        self.theme.apply()
+
         self.main_window = MainWindow()
 
         # Menu bar & tabs
@@ -101,8 +106,6 @@ class ApplicationData(PolychromaticBase):
 
         # Subwindows
         self.ui_preferences = controller.preferences.PreferencesWindow(self)
-
-        self.main_window.findChild(QLabel, "GlobalStatus").setHidden(True)
 
         t_start = time.time()
 
@@ -148,25 +151,12 @@ class MainWindow(QMainWindow):
         dbg.stdout("Initialising window...", dbg.action, 1)
         super(MainWindow, self).__init__()
 
-        # Check styles exist
-        qt_style = os.path.join(app.paths.data_dir, "qt", "style.qss")
-        if os.path.exists(qt_style) and os.path.getsize(qt_style) < 100:
-            dbg.stdout("style.qss malformed! Maybe the application wasn't compiled properly?", dbg.error)
-            dbg.stdout("Forcing native theme.", dbg.warning)
-            app.system_qt_theme = True
-
         # Load UI and locales
         widget = uic.loadUi(os.path.join(app.paths.data_dir, "qt", "main.ui"), self)
         shared.translate_ui(app, widget)
 
-        # Show the correct tab widgets
-        if app.system_qt_theme:
-            # User prefers own Qt theme, use native tabs.
-            self.findChild(QWidget, "Header").hide()
-            self.findChild(QWidget, "MainTabCustom").hide()
-        else:
-            # Custom Qt theme uses a different tab design. Hide native tabs.
-            self.findChild(QWidget, "MainTabWidget").tabBar().hide()
+        # The sidebar replaces the tab bar
+        self.findChild(QTabWidget, "MainTabWidget").tabBar().hide()
 
         # Set window attributes
         self.setWindowTitle("Polychromatic")
@@ -176,17 +166,9 @@ class MainWindow(QMainWindow):
         if self.windowIcon().isNull():
             self.setWindowIcon(QIcon(common.get_icon("general", "controller")))
 
-        # Prepare Menu Bar
-        self.findChild(QAction, "actionReinstateMenuBar").setVisible(False)
-        if not app.preferences["controller"]["show_menu_bar"]:
-            self.menuBar().hide()
-            self.findChild(QAction, "actionReinstateMenuBar").setVisible(True)
-
         # CTRL+C'd
         signal.signal(signal.SIGINT, signal.SIG_DFL)
 
-        self.CloseButton = self.findChild(QPushButton, "CloseApp")
-        self.CloseButton.clicked.connect(self.quit_app)
         self.closeEvent = self.quit_app
 
     @staticmethod
@@ -244,13 +226,6 @@ class MainWindow(QMainWindow):
         """
         widgets = shared.PolychromaticWidgets(app)
 
-        # Polychromatic's Qt theme is based on Fusion, uses the "Play" font.
-        if not app.system_qt_theme:
-            qapp.setStyle("Fusion")
-            QFontDatabase.addApplicationFont(os.path.join(app.paths.data_dir, "qt", "fonts", "Play_regular.ttf"))
-            qapp.setFont(QFont("Play", 10))
-            controller.shared.load_qt_theme(app, self)
-
         # Minimal modes
         if args.open:
             if args.open == "troubleshoot":
@@ -259,39 +234,18 @@ class MainWindow(QMainWindow):
             elif args.open == "colours":
                 app.ui_preferences.modify_colours()
                 sys.exit()
-            elif args.open == "preferences":
-                app.ui_preferences.open_window()
-                return
 
-        # Prepare "native" tab widget and custom buttons acting as tabs for the design.
         tabs = self.findChild(QTabWidget, "MainTabWidget")
-        tab_buttons = [
-            self.findChild(QToolButton, "DevicesTabButton"),
-            self.findChild(QToolButton, "EffectsTabButton"),
-            self.findChild(QToolButton, "PresetsTabButton"),
-            self.findChild(QToolButton, "TriggersTabButton")
-        ]
+        effects_nav = self.findChild(QPushButton, "EffectsNav")
+        preferences_nav = self.findChild(QPushButton, "PreferencesNav")
+        theme_button = self.findChild(QPushButton, "ThemeToggle")
+        help_button = self.findChild(QPushButton, "HelpMenuButton")
 
-        # Also in the menu bar's view menu
-        tab_menu_items = [
-            self.findChild(QAction, "actionDevices"),
-            self.findChild(QAction, "actionEffects"),
-            self.findChild(QAction, "actionPresets"),
-            self.findChild(QAction, "actionTriggers")
-        ]
-
-        # Tab icons
-        tab_buttons[0].setIcon(widgets.get_icon_qt("general", "devices"))
-        tab_buttons[1].setIcon(widgets.get_icon_qt("general", "effects"))
-        tab_buttons[2].setIcon(widgets.get_icon_qt("general", "presets"))
-        tab_buttons[3].setIcon(widgets.get_icon_qt("general", "triggers"))
-
-        # Each tab stores its logic in a separate module
+        # Each page stores its logic in a separate module
         tab_objects = [
             app.tab_devices,
             app.tab_effects,
-            # app.tab_presets,
-            # app.tab_triggers
+            app.ui_preferences,
         ]
 
         def _change_tab():
@@ -299,13 +253,11 @@ class MainWindow(QMainWindow):
             dbg.stdout("Opening tab: " + str(index), dbg.debug, 1)
             self.setCursor(Qt.CursorShape.WaitCursor)
 
-            for button in tab_buttons:
-                button.setChecked(False)
-            for item in tab_menu_items:
-                item.setChecked(False)
+            effects_nav.setChecked(index == 1)
+            preferences_nav.setChecked(index == 2)
+            if index != 0:
+                app.tab_devices.clear_nav_selection()
 
-            tab_buttons[index].setChecked(True)
-            tab_menu_items[index].setChecked(True)
             try:
                 tab_objects[index].set_tab()
             except Exception as e:
@@ -318,83 +270,79 @@ class MainWindow(QMainWindow):
                                     details=traceback)
             self.unsetCursor()
 
-        def _refresh_tab():
-            index = tabs.currentIndex()
-            # For device tab, force a reload
-            if index == 0:
-                app.middleman.invalidate_cache()
-            return _change_tab()
-
-        def _change_tab_proxy(button, index):
-            tabs.setCurrentIndex(index)
-
-            # Clicking onto the 'button tab' should reload
-            if button == False:
+        def _open_tab(index):
+            # Choosing the current page again reloads it
+            if tabs.currentIndex() == index:
                 _change_tab()
+            else:
+                tabs.setCurrentIndex(index)
+
+        def _refresh_tab():
+            # For the device page, force a reload
+            if tabs.currentIndex() == 0:
+                app.middleman.invalidate_cache()
+            else:
+                app.tab_devices.refresh_nav()
+            return _change_tab()
 
         tabs.currentChanged.connect(_change_tab)
 
         # Press F5 to refresh tab
         self.findChild(QAction, "actionRefreshTab").triggered.connect(_refresh_tab)
 
-        # Connect custom tab buttons/view menu for tab switching
-        tab_buttons[0].clicked.connect(lambda a: _change_tab_proxy(a, 0))
-        tab_buttons[1].clicked.connect(lambda a: _change_tab_proxy(a, 1))
-        tab_buttons[2].clicked.connect(lambda a: _change_tab_proxy(a, 2))
-        tab_buttons[3].clicked.connect(lambda a: _change_tab_proxy(a, 3))
-        tab_menu_items[0].triggered.connect(lambda a: _change_tab_proxy(a, 0))
-        tab_menu_items[1].triggered.connect(lambda a: _change_tab_proxy(a, 1))
-        tab_menu_items[2].triggered.connect(lambda a: _change_tab_proxy(a, 2))
-        tab_menu_items[3].triggered.connect(lambda a: _change_tab_proxy(a, 3))
+        # Sidebar and keyboard shortcuts
+        effects_nav.clicked.connect(lambda a: _open_tab(1))
+        preferences_nav.clicked.connect(lambda a: _open_tab(2))
+        self.findChild(QAction, "actionDevices").triggered.connect(lambda a: _open_tab(0))
+        self.findChild(QAction, "actionEffects").triggered.connect(lambda a: _open_tab(1))
+        help_button.setMenu(app.menubar.build_help_menu())
 
-        # Reimplement ability to scroll over 'custom' tabs
-        real_tabs = self.findChild(QWidget, "MainTabWidget").tabBar()
-        custom_tabs = self.findChild(QWidget, "MainTabCustom")
-        def _scroll_over_custom_tabs(evt):
-            direction = 1 if evt.angleDelta().y() < 0 else -1
-            real_tabs.setCurrentIndex(real_tabs.currentIndex() + direction)
-        custom_tabs.wheelEvent = _scroll_over_custom_tabs
+        def _set_theme_label():
+            theme_button.setText(app._("Switch to light theme") if app.theme.mode == "dark" else app._("Switch to dark theme"))
 
-        # FIXME: Hide incomplete features
-        tabs.removeTab(3)
-        tabs.removeTab(2)
-        for widget in [
-            tab_buttons[2], tab_buttons[3],
-            tab_menu_items[2], tab_menu_items[3],
-            self.findChild(QAction, "actionImportEffect"),
-            self.findChild(QAction, "actionNewPreset"),
-            self.findChild(QAction, "actionNewPresetNow"),
-            self.findChild(QAction, "actionDuplicate"),
-            self.findChild(QAction, "actionDelete"),
-        ]:
-            widget.setDisabled(True)
-            widget.setVisible(False)
+        def _redraw_for_theme():
+            _set_theme_label()
+            app.menubar.load_icons()
+
+            # The preferences page is restyled by Qt and may hold unsaved changes
+            if tabs.currentIndex() == 2:
+                app.ui_preferences.sync_theme()
+                return
+            if tabs.currentIndex() == 1:
+                app.tab_devices.refresh_nav()
+            _change_tab()
+
+        _set_theme_label()
+        theme_button.clicked.connect(lambda a: app.theme.toggle())
+        app.theme.listeners.append(lambda: QTimer.singleShot(0, _redraw_for_theme))
+
+        # Presets, triggers and importing effects are not implemented yet
+        for name in ["actionPresets", "actionTriggers", "actionImportEffect",
+                     "actionNewPreset", "actionNewPresetNow", "actionDuplicate", "actionDelete"]:
+            action = self.findChild(QAction, name)
+            action.setDisabled(True)
+            action.setVisible(False)
 
         # Determine 'landing' tab to first open
         landing_tab = app.preferences["controller"]["landing_tab"]
 
         if args.open:
-            try:
-                param_to_index = {
-                    "devices": 0,
-                    "effects": 1,
-                    # "presets": 2,
-                    # "triggers": 3,
-                }
-                landing_tab = param_to_index[args.open]
-            except KeyError:
-                # Not applicable
-                pass
+            param_to_index = {
+                "devices": 0,
+                "effects": 1,
+                "preferences": 2,
+                # "presets": ?,
+                # "triggers": ?,
+            }
+            landing_tab = param_to_index.get(args.open, landing_tab)
 
-        if landing_tab in [0, 1]:
-            # Signal triggered upon switching tab in the widget.
-            _change_tab_proxy(None, landing_tab)
+        if landing_tab not in [0, 1, 2]:
+            landing_tab = 0
 
-            # Signal may not trigger if the starting page is already 0.
-            if landing_tab == 0:
-                _change_tab()
-        else:
-            _change_tab()
+        # The sidebar lists devices whichever page opens first
+        if landing_tab != 0:
+            app.tab_devices.refresh_nav()
+        _open_tab(landing_tab)
 
         # Bind actions to menu bar
         self.findChild(QAction, "actionQuitApp").triggered.connect(self.quit_app)
@@ -431,14 +379,6 @@ class MainWindow(QMainWindow):
 
         dbg.stdout("Main window closed, goodbye!", dbg.success, 1)
         self.close()
-
-    def keyPressEvent(self, e):
-        """
-        Pressing 'Alt' will reveal the menu bar.
-        """
-        if e.key() == Qt.Key.Key_Alt:
-            self.menuBar().show()
-
 
 def get_versions():
     """

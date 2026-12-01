@@ -89,21 +89,23 @@
         }
     </style>
     <style id="polychromatic-qt-theme">
+        /* The colours are set by the application to match its theme */
         body {
-            background: linear-gradient(to bottom, rgba(0, 0, 0, 255), rgba(50, 50, 50, 255));
+            background: var(--editor-background, #17243F);
         }
 
         ::-webkit-scrollbar {
-            background: black;
+            background: var(--editor-background, #17243F);
             height: 0.98vw;
             width: 0.98vw;
             z-index: 100;
         }
 
         ::-webkit-scrollbar-thumb {
-            background-color: rgba(255, 255, 255, 0.5);
+            background-color: var(--editor-scrollbar, #6C80A6);
             height: 0.25vw;
             border: 0.1vw solid rgba(0, 0, 0, 0);
+            border-radius: 999px;
             background-clip: padding-box;
             z-index: 100;
         }
@@ -116,7 +118,7 @@
         }
 
         ::-webkit-scrollbar-corner {
-            background: black;
+            background: var(--editor-background, #17243F);
             z-index: 100;
         }
     </style>

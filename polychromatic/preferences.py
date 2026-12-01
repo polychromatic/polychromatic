@@ -90,6 +90,7 @@ def load_file(filepath):
         _validate("controller", "landing_tab", int, 0)
         _validate("controller", "show_menu_bar", bool, True)
         _validate("controller", "system_qt_theme", bool, False)
+        _validate("controller", "theme", str, "system")
         _validate("controller", "window_behaviour", int, 0)
         _validate("controller", "toolbar_style", int, TOOLBAR_STYLE_ALONGSIDE)
         _validate("tray", "autostart", bool, True)

@@ -1,10 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <ui version="4.0">
  <class>PreferencesDialog</class>
  <widget class="QDialog" name="PreferencesDialog">
-  <property name="windowModality">
-   <enum>Qt::ApplicationModal</enum>
-  </property>
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -13,21 +10,8 @@
     <height>464</height>
    </rect>
   </property>
-  <property name="minimumSize">
-   <size>
-    <width>600</width>
-    <height>300</height>
-   </size>
-  </property>
   <property name="windowTitle">
    <string>Preferences</string>
-  </property>
-  <property name="windowIcon">
-   <iconset theme="preferences">
-    <normaloff>.</normaloff>.</iconset>
-  </property>
-  <property name="modal">
-   <bool>true</bool>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
@@ -46,7 +30,7 @@
      </property>
      <widget class="QWidget" name="controller">
       <attribute name="title">
-       <string>Controller</string>
+       <string>General</string>
       </attribute>
       <layout class="QVBoxLayout" name="layoutController">
        <item>
@@ -99,7 +83,7 @@
             </widget>
            </item>
            <item row="0" column="1">
-            <widget class="QComboBox" name="LanguageCombo"/>
+            <widget class="QComboBox" name="LanguageCombo" />
            </item>
            <item row="1" column="0">
             <widget class="QLabel" name="AppearanceLabel">
@@ -110,120 +94,14 @@
               </size>
              </property>
              <property name="text">
-              <string extracomment="Preferences Label">Appearance</string>
+              <string extracomment="Preferences Label">Theme</string>
              </property>
              <property name="alignment">
-              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
              </property>
             </widget>
            </item>
-           <item row="1" column="1">
-            <widget class="QWidget" name="UseSystemQtThemeGroup" native="true">
-             <layout class="QVBoxLayout" name="UseSystemQtThemeGroup_Layout">
-              <property name="spacing">
-               <number>4</number>
-              </property>
-              <property name="leftMargin">
-               <number>0</number>
-              </property>
-              <property name="topMargin">
-               <number>0</number>
-              </property>
-              <property name="rightMargin">
-               <number>0</number>
-              </property>
-              <property name="bottomMargin">
-               <number>0</number>
-              </property>
-              <item>
-               <widget class="QCheckBox" name="UseSystemQtTheme">
-                <property name="text">
-                 <string extracomment="Preferences Checkbox">Use system theme</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QLabel" name="UseSystemQtThemeTip">
-                <property name="enabled">
-                 <bool>false</bool>
-                </property>
-                <property name="sizePolicy">
-                 <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-                  <horstretch>0</horstretch>
-                  <verstretch>0</verstretch>
-                 </sizepolicy>
-                </property>
-                <property name="text">
-                 <string extracomment="Text appears underneath a checkbox in the preferences dialog">Not all distros support this option out of the box. Additional steps may be required before your theme displays in Qt apps on a GTK desktop.</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
-                </property>
-                <property name="wordWrap">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </widget>
-           </item>
-           <item row="2" column="1">
-            <widget class="QWidget" name="AlwaysHideMenuBarGroup" native="true">
-             <property name="sizePolicy">
-              <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-               <horstretch>0</horstretch>
-               <verstretch>0</verstretch>
-              </sizepolicy>
-             </property>
-             <layout class="QVBoxLayout" name="AlwaysHideMenuBarGroup_Layout">
-              <property name="spacing">
-               <number>4</number>
-              </property>
-              <property name="leftMargin">
-               <number>0</number>
-              </property>
-              <property name="topMargin">
-               <number>0</number>
-              </property>
-              <property name="rightMargin">
-               <number>0</number>
-              </property>
-              <property name="bottomMargin">
-               <number>0</number>
-              </property>
-              <item>
-               <widget class="QCheckBox" name="AlwaysHideMenuBar">
-                <property name="text">
-                 <string extracomment="Preferences Checkbox">Hide menu bar</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QLabel" name="AlwaysHideMenuBarTip">
-                <property name="enabled">
-                 <bool>false</bool>
-                </property>
-                <property name="sizePolicy">
-                 <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-                  <horstretch>0</horstretch>
-                  <verstretch>0</verstretch>
-                 </sizepolicy>
-                </property>
-                <property name="text">
-                 <string extracomment="Text appears underneath a checkbox in the preferences dialog">Press Alt to temporarily show the menu bar while it is hidden.</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
-                </property>
-                <property name="wordWrap">
-                 <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </widget>
-           </item>
-           <item row="3" column="0">
+           <item row="2" column="0">
             <widget class="QLabel" name="DevicesLabel">
              <property name="minimumSize">
               <size>
@@ -236,7 +114,7 @@
              </property>
             </widget>
            </item>
-           <item row="3" column="1">
+           <item row="2" column="1">
             <widget class="QWidget" name="DownloadDeviceImagesGroup" native="true">
              <layout class="QVBoxLayout" name="DownloadDeviceImagesGroup_Layout">
               <property name="spacing">
@@ -259,7 +137,7 @@
                 <property name="text">
                  <string>Download device images</string>
                 </property>
-               </widget>
+               <property name="role" stdset="0"><string notr="true">switch</string></property></widget>
               </item>
               <item>
                <widget class="QLabel" name="DownloadDeviceImagesTip">
@@ -286,52 +164,7 @@
              </layout>
             </widget>
            </item>
-           <item row="4" column="0">
-            <widget class="QLabel" name="ToolbarStyleLabel">
-             <property name="minimumSize">
-              <size>
-               <width>150</width>
-               <height>0</height>
-              </size>
-             </property>
-             <property name="text">
-              <string>Toolbar</string>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-             </property>
-            </widget>
-           </item>
-           <item row="4" column="1">
-            <widget class="QComboBox" name="ToolbarStyle">
-             <item>
-              <property name="text">
-               <string>Follow System Style</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>Icons Only</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>Text Only</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>Text Alongside Icons</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>Text Under Icons</string>
-              </property>
-             </item>
-            </widget>
-           </item>
-           <item row="5" column="0">
+           <item row="3" column="0">
             <widget class="QLabel" name="LandingTabLabel">
              <property name="minimumSize">
               <size>
@@ -344,87 +177,21 @@
              </property>
             </widget>
            </item>
-           <item row="5" column="1">
+           <item row="3" column="1">
             <widget class="QComboBox" name="LandingTabCombo">
              <item>
               <property name="text">
                <string>Devices</string>
               </property>
-              <property name="icon">
-               <iconset>
-                <normaloff>../img/general/devices.svg</normaloff>../img/general/devices.svg</iconset>
-              </property>
-             </item>
+              </item>
              <item>
               <property name="text">
                <string>Effects</string>
               </property>
-              <property name="icon">
-               <iconset>
-                <normaloff>../img/general/effects.svg</normaloff>../img/general/effects.svg</iconset>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>Presets</string>
-              </property>
-              <property name="icon">
-               <iconset>
-                <normaloff>../img/general/presets.svg</normaloff>../img/general/presets.svg</iconset>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>Triggers</string>
-              </property>
-              <property name="icon">
-               <iconset>
-                <normaloff>../img/general/triggers.svg</normaloff>../img/general/triggers.svg</iconset>
-              </property>
-             </item>
-            </widget>
+              </item>
+             </widget>
            </item>
-           <item row="6" column="0">
-            <widget class="QLabel" name="WindowBehaviourLabel">
-             <property name="minimumSize">
-              <size>
-               <width>150</width>
-               <height>0</height>
-              </size>
-             </property>
-             <property name="text">
-              <string extracomment="Preferences Label">Window Behaviour</string>
-             </property>
-            </widget>
-           </item>
-           <item row="6" column="1">
-            <widget class="QComboBox" name="WindowBehaviourCombo">
-             <property name="currentText">
-              <string>Always open in the center</string>
-             </property>
-             <item>
-              <property name="text">
-               <string extracomment="Preferences dropdown option">Always open in the center</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string extracomment="Preferences dropdown option">Remember last position and size</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string extracomment="Preferences dropdown option">Let the window manager decide</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>Maximized at start</string>
-              </property>
-             </item>
-            </widget>
-           </item>
-          </layout>
+           <item row="1" column="1"><widget class="QComboBox" name="ThemeCombo"><item><property name="text"><string>Follow system</string></property></item><item><property name="text"><string>Light</string></property></item><item><property name="text"><string>Dark</string></property></item></widget></item></layout>
          </widget>
         </widget>
        </item>
@@ -432,7 +199,7 @@
      </widget>
      <widget class="QWidget" name="tray">
       <attribute name="title">
-       <string>Tray Applet</string>
+       <string>Tray applet</string>
       </attribute>
       <layout class="QVBoxLayout" name="layoutTray">
        <item>
@@ -478,44 +245,7 @@
              </property>
             </widget>
            </item>
-           <item row="2" column="0">
-            <widget class="QLabel" name="TrayModeLabel">
-             <property name="minimumSize">
-              <size>
-               <width>150</width>
-               <height>0</height>
-              </size>
-             </property>
-             <property name="text">
-              <string extracomment="Preferences Label">Renderer</string>
-             </property>
-            </widget>
-           </item>
-           <item row="2" column="1">
-            <widget class="QComboBox" name="TrayModeCombo">
-             <item>
-              <property name="text">
-               <string>Automatic</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string notr="true">AppIndicator3</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>GTK Status Icon (Legacy)</string>
-              </property>
-             </item>
-             <item>
-              <property name="text">
-               <string>Ayatana Indicators</string>
-              </property>
-             </item>
-            </widget>
-           </item>
-           <item row="3" column="0">
+           <item row="1" column="0">
             <widget class="QLabel" name="TrayIconLabel">
              <property name="minimumSize">
               <size>
@@ -528,14 +258,14 @@
              </property>
             </widget>
            </item>
-           <item row="3" column="1">
+           <item row="1" column="1">
             <widget class="QLabel" name="TrayIconPickerPlaceholder">
              <property name="text">
-              <string notr="true"/>
+              <string notr="true" />
              </property>
             </widget>
            </item>
-           <item row="4" column="0">
+           <item row="2" column="0">
             <widget class="QLabel" name="TrayDelayLabel">
              <property name="minimumSize">
               <size>
@@ -548,7 +278,7 @@
              </property>
             </widget>
            </item>
-           <item row="4" column="1">
+           <item row="2" column="1">
             <widget class="QWidget" name="TrayDelayWidget" native="true">
              <property name="minimumSize">
               <size>
@@ -630,7 +360,7 @@
                 <property name="text">
                  <string>Start the tray applet when I log on</string>
                 </property>
-               </widget>
+               <property name="role" stdset="0"><string notr="true">switch</string></property></widget>
               </item>
               <item>
                <widget class="QLabel" name="TrayAutoStartTip">
@@ -665,7 +395,7 @@
      </widget>
      <widget class="QWidget" name="customise">
       <attribute name="title">
-       <string>Customise</string>
+       <string>Colours</string>
       </attribute>
       <layout class="QVBoxLayout" name="layoutCustomise">
        <item>
@@ -792,7 +522,7 @@
               <bool>false</bool>
              </property>
              <property name="text">
-              <string>Now stored per-device: Click &quot;Edit&quot; for the DPI in the Devices tab.</string>
+              <string>Now stored per-device: Click "Edit" for the DPI in the Devices tab.</string>
              </property>
             </widget>
            </item>
@@ -834,27 +564,7 @@
            <property name="verticalSpacing">
             <number>10</number>
            </property>
-           <item row="0" column="1">
-            <widget class="QCheckBox" name="UseSystemCursors">
-             <property name="text">
-              <string>Use system cursors</string>
-             </property>
-            </widget>
-           </item>
            <item row="0" column="0">
-            <widget class="QLabel" name="UseSystemCursorsLabel">
-             <property name="minimumSize">
-              <size>
-               <width>150</width>
-               <height>0</height>
-              </size>
-             </property>
-             <property name="text">
-              <string>Appearance</string>
-             </property>
-            </widget>
-           </item>
-           <item row="3" column="0">
             <widget class="QLabel" name="BehaviourLabel">
              <property name="minimumSize">
               <size>
@@ -867,33 +577,33 @@
              </property>
             </widget>
            </item>
-           <item row="1" column="1">
+           <item row="0" column="1">
             <widget class="QCheckBox" name="HideKeyLabels">
              <property name="text">
               <string>Hide key labels</string>
              </property>
-            </widget>
+            <property name="role" stdset="0"><string notr="true">switch</string></property></widget>
            </item>
-           <item row="3" column="1">
+           <item row="1" column="1">
             <widget class="QCheckBox" name="ShowSavedColourShades">
              <property name="text">
               <string>Show shades for my saved colours</string>
              </property>
-            </widget>
+            <property name="role" stdset="0"><string notr="true">switch</string></property></widget>
            </item>
-           <item row="4" column="1">
+           <item row="2" column="1">
             <widget class="QCheckBox" name="LivePreview">
              <property name="text">
               <string>Preview effect on the physical hardware</string>
              </property>
-            </widget>
+            <property name="role" stdset="0"><string notr="true">switch</string></property></widget>
            </item>
-           <item row="5" column="1">
+           <item row="3" column="1">
             <widget class="QCheckBox" name="SuppressConfirmDialog">
              <property name="text">
               <string>Suppress delete confirmation dialog box</string>
              </property>
-            </widget>
+            <property name="role" stdset="0"><string notr="true">switch</string></property></widget>
            </item>
           </layout>
          </widget>
@@ -921,7 +631,7 @@
       <item>
        <widget class="QDialogButtonBox" name="DialogButtons">
         <property name="standardButtons">
-         <set>QDialogButtonBox::Cancel|QDialogButtonBox::Save</set>
+         <set>QDialogButtonBox::Reset|QDialogButtonBox::Save</set>
         </property>
        </widget>
       </item>
@@ -930,39 +640,7 @@
    </item>
   </layout>
  </widget>
- <resources/>
+ <resources />
  <connections>
-  <connection>
-   <sender>DialogButtons</sender>
-   <signal>accepted()</signal>
-   <receiver>PreferencesDialog</receiver>
-   <slot>accept()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>248</x>
-     <y>254</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>157</x>
-     <y>274</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>DialogButtons</sender>
-   <signal>rejected()</signal>
-   <receiver>PreferencesDialog</receiver>
-   <slot>reject()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>316</x>
-     <y>260</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>286</x>
-     <y>274</y>
-    </hint>
-   </hints>
-  </connection>
- </connections>
+  </connections>
 </ui>

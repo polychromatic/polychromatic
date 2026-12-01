@@ -1,1 +1,1 @@
-from . import devices, effects, menubar, preferences, shared
+from . import devices, effects, menubar, preferences, shared, theme

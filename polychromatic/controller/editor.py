@@ -10,7 +10,7 @@ import time
 
 from PyQt6.QtCore import (QItemSelectionModel, QRect, QSize, QThread, QTimer,
                           QUrl)
-from PyQt6.QtGui import QAction, QColor, QFont, QIcon
+from PyQt6.QtGui import QAction, QColor, QIcon
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import (QCheckBox, QColorDialog, QDockWidget, QLabel,
                              QLineEdit, QMainWindow, QMenu, QMenuBar,
@@ -232,12 +232,7 @@ class VisualEffectEditor(shared.TabData):
         self.action_colours_lightness_decrease = self.window.findChild(QAction, "actionDecreaseLightness")
         self.action_colours_manage = self.window.findChild(QAction, "actionManageSavedColours")
 
-        # Font should be applied to dock widgets
         self.docks = [self.dock_layers, self.dock_properties, self.dock_colours, self.dock_frames]
-        if not self.appdata.system_qt_theme:
-            for dock in self.docks:
-                font = QFont("Play", 10)
-                dock.setFont(font)
 
         # Connect buttons/actions
         # -- File
@@ -1543,7 +1538,6 @@ class VisualEffectEditor(shared.TabData):
         # TODO: Nice to have: Use Polychromatic styling for the dialog
         # QColorDialog() is private, so this may be tricky.
         # This does not work!
-        shared.load_qt_theme(self.appdata, dialog)
 
         output = dialog.getColor(title=self._("Choose Brush Colour"), initial=QColor(self.current_colour))
 
@@ -1759,6 +1753,7 @@ class DeviceRenderer(shared.TabData):
 
         # Connect signals
         self.webview.titleChanged.connect(self._cb_title_changed)
+        appdata.theme.listeners.append(self.apply_theme)
 
     def ready(self, ok=True):
         """
@@ -1780,17 +1775,23 @@ class DeviceRenderer(shared.TabData):
         # Set mode
         self.set_mode(VISUAL_MODE_ADD)
 
-        # Remove scroll bar theming if user prefers native (although it'll look like Chromium instead)
-        # Also sets the background colour to match native controls.
-        if self.appdata.system_qt_theme:
-            self.webview.page().runJavaScript("document.querySelector('#polychromatic-qt-theme').remove()")
-
-            bg_colour = self.main_window.palette().alternateBase().color().name()
-            self.webview.page().runJavaScript("document.body.style.background = '{0}'".format(bg_colour))
+        self.apply_theme()
 
         # Run ready function
         if self.ready_fn:
             self.ready_fn()
+
+    def apply_theme(self):
+        """
+        Match the web view's background and scroll bars to the current theme.
+        """
+        # The theme may change after the editor is closed
+        if not self.loaded or not self.editor.alive:
+            return
+
+        tokens = self.appdata.theme.tokens
+        for name, token in [["--editor-background", "sunk"], ["--editor-scrollbar", "ctl"]]:
+            self.webview.page().runJavaScript("document.documentElement.style.setProperty('{0}', '{1}')".format(name, tokens[token]))
 
     def _get_graphic_svg(self):
         """

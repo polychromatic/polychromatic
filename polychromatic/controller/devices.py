@@ -8,30 +8,35 @@ import json
 import os
 import shutil
 import subprocess
-import time
 import webbrowser
 
-from PyQt6.QtCore import QMargins, QSize, Qt, QThread, QTimer
-from PyQt6.QtGui import QAction, QIcon
-from PyQt6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox,
-                             QComboBox, QDialog, QDialogButtonBox, QHBoxLayout,
-                             QLabel, QPushButton, QRadioButton, QSizePolicy,
+from PyQt6.QtCore import QSize, Qt, QTimer
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
+                             QDialog, QDialogButtonBox, QGridLayout,
+                             QHBoxLayout, QLabel, QPushButton, QSizePolicy,
                              QSlider, QTableWidget, QTableWidgetItem,
-                             QToolButton, QTreeWidget, QTreeWidgetItem,
-                             QWidget)
+                             QTabWidget, QToolButton, QTreeWidget,
+                             QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from polychromatic.backends._backend import compare_version_strings
 from polychromatic.procpid import DeviceSoftwareState
 
 from .. import bulkapply, common
+from .. import preferences as pref
 from ..backends._backend import Backend as Backend
-from ..qt.flowlayout import FlowLayout as QFlowLayout
-from . import shared
+from . import components, shared
 
 # Error codes
 ERROR_NO_DEVICE = 0
 ERROR_BACKEND_IMPORT = 1
 ERROR_NO_BACKEND = 2
+
+# Saved colours offered on the page. The colour picker lists all of them.
+SWATCH_LIMIT = 8
+
+# Stand-in colours for previewing effects that choose their own
+MULTICOLOUR_PREVIEW = ["#28B67A", "#2F7DE1", "#E0483A"]
 
 
 class DevicesTab(shared.TabData):
@@ -44,13 +49,15 @@ class DevicesTab(shared.TabData):
 
         # Session
         self.current_device = None
-        self.summary_widget = None
-        self.load_thread = None
+        self.selected = None        # Key of the chosen sidebar entry
+        self.nav_buttons = {}
+        self.preview = None
+        self.zone_colour_positions = {}
 
         # UI Elements
         self.Contents = self.main_window.findChild(QWidget, "DeviceContents")
-        self.SidebarTree = self.main_window.findChild(QTreeWidget, "DeviceSidebarTree")
-        self.SidebarTree.itemClicked.connect(self._sidebar_changed)
+        self.nav_layout = self.main_window.findChild(QVBoxLayout, "DeviceNavLayout")
+        self.tabs = self.main_window.findChild(QTabWidget, "MainTabWidget")
 
         # Useful complimentary software
         self.input_remapper = shutil.which("input-remapper-gtk")
@@ -60,57 +67,132 @@ class DevicesTab(shared.TabData):
 
     def set_tab(self):
         """
-        Device tab opened. Populate the device and task lists, and open the
-        properties for the first device (if applicable)
+        Device tab opened. Refresh the list of devices and show the chosen one,
+        or the first device.
         """
-        self.set_title(self._("Devices"))
+        devices, unknown = self.refresh_nav()
 
-        # Open all 'sidebar' tree branches
-        self.SidebarTree.expandAll()
-        self.SidebarTree.setEnabled(True)
+        pages = {}
+        for device in devices:
+            pages[("device", device.serial)] = lambda d=device: self.open_device(d)
+        for device in unknown:
+            pages[("unknown", device.vid, device.pid)] = lambda d=device: self.open_unknown_device(d)
+        if len(devices) > 1:
+            pages[("all",)] = self.open_apply_to_all
 
-        # Populate sidebar
-        tasks_branch = self.SidebarTree.invisibleRootItem().child(0)
-        devices_branch = self.SidebarTree.invisibleRootItem().child(1)
-
-        # Give IDs for fixed items
-        tasks_branch.section = None
-        devices_branch.section = None
-        tasks_branch.child(0).section = "apply-to-all"
-
-        # Recache the device list
-        self.SidebarTree.parent().show()
-        device_list = self.middleman.get_devices()
-        unknown_device_list = self.middleman.get_unsupported_devices()
-
-        # Clear device entries
-        devices_branch.takeChildren()
-
-        for device in device_list:
-            assert isinstance(device, Backend.DeviceItem)
-            item = QTreeWidgetItem()
-            item.setText(0, device.name)
-            item.setIcon(0, QIcon(device.form_factor["icon"]))
-            item.section = "device"
-            item.device_item = device
-            devices_branch.addChild(item)
-
-        devices_branch.sortChildren(0, Qt.SortOrder.AscendingOrder)
-
-        # For unknown devices, check support status using local index
-        device_index = json.loads(open(f"{self.paths.data_dir}/devices/openrazer.json", "r").read())
-        supported_pids = device_index.keys()
-        openrazer = self.middleman.get_backend("openrazer")
-        if openrazer:
-            openrazer_version = self.middleman.get_backend("openrazer").version
+        if self.selected in pages:
+            pages[self.selected]()
+        elif pages:
+            # Supported devices are listed first
+            next(iter(pages.values()))()
+        elif len(self.middleman.backends) == 0 and len(self.middleman.import_errors) > 0:
+            self._open_no_backend_found(ERROR_BACKEND_IMPORT)
+        elif len(self.middleman.backends) == 0 and len(self.middleman.not_installed) > 0:
+            self._open_no_backend_found(ERROR_NO_BACKEND)
         else:
-            openrazer_version = "0.0.0"
+            self._open_no_backend_found(ERROR_NO_DEVICE)
 
-        for device in unknown_device_list:
+    def refresh_nav(self):
+        """
+        Rebuild the list of devices in the sidebar.
+
+        Returns a tuple: (supported devices, unsupported devices)
+        """
+        devices = sorted(self.middleman.get_devices(), key=lambda device: device.name)
+        unknown = self._get_unknown_devices()
+
+        shared.clear_layout(self.nav_layout)
+        self.nav_buttons = {}
+
+        for device in devices:
+            self._add_nav_button(("device", device.serial), device.name, self._get_nav_detail(device), lambda d=device: self.open_device(d))
+
+        for device in unknown:
+            self._add_nav_button(("unknown", device.vid, device.pid), device.name, self._("Not set up"), lambda d=device: self.open_unknown_device(d))
+
+        if len(devices) > 1:
+            self._add_nav_button(("all",), self._("All devices"), "", self.open_apply_to_all)
+
+        self.nav_layout.addStretch()
+        self._highlight_nav()
+        return devices, unknown
+
+    def clear_nav_selection(self):
+        """
+        Another page is open, so no device is highlighted.
+        """
+        for button in self.nav_buttons.values():
+            button.setChecked(False)
+
+    def _add_nav_button(self, key, name, detail, opener):
+        button = components.NavButton(name, detail)
+        button.clicked.connect(lambda *args: self._nav_clicked(key, opener))
+        self.nav_buttons[key] = button
+        self.nav_layout.addWidget(button)
+
+    def _nav_clicked(self, key, opener):
+        self.selected = key
+
+        if self.tabs.currentIndex() != 0:
+            # Switching pages calls set_tab(), which opens the selection
+            self.tabs.setCurrentIndex(0)
+        else:
+            opener()
+
+        self._highlight_nav()
+
+    def _highlight_nav(self):
+        on_device_page = self.tabs.currentIndex() == 0
+        for key, button in self.nav_buttons.items():
+            button.setChecked(on_device_page and key == self.selected)
+
+    def _get_nav_detail(self, device: Backend.DeviceItem):
+        """
+        The second line of a device's sidebar entry.
+        """
+        parts = [device.form_factor["label"]]
+
+        dpi_option = self._find_dpi_stage_option(device)
+        if dpi_option:
+            active = self.middleman.get_active_parameter(dpi_option)
+            if active:
+                parts.append(active.label)
+        elif device.dpi:
+            parts.append(f"{device.dpi.x} DPI")
+
+        return " · ".join(parts)
+
+    def _update_nav_detail(self, device):
+        button = self.nav_buttons.get(("device", device.serial))
+        if button:
+            button.set_detail(self._get_nav_detail(device))
+
+    def _find_dpi_stage_option(self, device):
+        for zone in device.zones:
+            for option in zone.options:
+                if isinstance(option, Backend.MultipleChoiceOption) and option.uid == "dpi_stage":
+                    return option
+
+    def _get_unknown_devices(self):
+        """
+        Devices that are connected, but cannot be controlled yet.
+        """
+        unknown_devices = self.middleman.get_unsupported_devices()
+        if not unknown_devices:
+            return []
+
+        # Check support status using the local index
+        with open(f"{self.paths.data_dir}/devices/openrazer.json", "r") as f:
+            device_index = json.load(f)
+
+        openrazer = self.middleman.get_backend("openrazer")
+        openrazer_version = openrazer.version if openrazer else "0.0.0"
+
+        for device in unknown_devices:
             assert isinstance(device, Backend.UnknownDeviceItem)
             vidpid = f"{device.vid}:{device.pid}"
 
-            if vidpid in supported_pids:
+            if vidpid in device_index:
                 device.name = device_index[vidpid].get("name", device.name)
                 device.supported = True
 
@@ -120,169 +202,13 @@ class DevicesTab(shared.TabData):
                 if since_version and compare_version_strings(openrazer_version, since_version) == -1:
                     device.supported_after_upgrade = True
 
-            item = QTreeWidgetItem()
-            item.setText(0, device.name)
-            item.setIcon(0, QIcon(device.form_factor["icon"]))
-            item.section = "device-unknown"
-            item.device_item = device
-            devices_branch.addChild(item)
+        return unknown_devices
 
-        # Only show tasks when there are multiple devices present
-        if len(device_list) > 1:
-            tasks_branch.setHidden(False)
-        else:
-            tasks_branch.setHidden(True)
-
-        # Backends loaded, but no usable devices
-        if len(device_list) == 0 and len(unknown_device_list) > 0:
-            first_item = devices_branch.child(0)
-            first_item.setSelected(True)
-            self.open_unknown_device(first_item.device_item)
-
-        # All backends failed to load
-        elif len(self.middleman.backends) == 0 and len(self.middleman.import_errors) > 0:
-            self._open_no_backend_found(ERROR_BACKEND_IMPORT)
-
-        # No backends are installed
-        elif len(self.middleman.backends) == 0 and len(self.middleman.not_installed) > 0:
-            self._open_no_backend_found(ERROR_NO_BACKEND)
-
-        # Backends present, but no devices listed
-        elif len(device_list) == 0:
-            self._open_no_backend_found(ERROR_NO_DEVICE)
-
-        # Open the first device initially
-        if len(device_list) > 0:
-            first_item = devices_branch.child(0)
-            first_item.setSelected(True)
-            self.open_device(first_item.device_item)
-
-    def _sidebar_changed(self, item):
-        """
-        User chooses an item on the sidebar. The "section" variable is appended
-        directly into the QTreeWidgetItem.
-        """
-        if item.section == "apply-to-all":
-            self.open_apply_to_all()
-        elif item.section == "device-unknown":
-            self.open_unknown_device(item.device_item)
-        elif item.section == "device":
-            self.open_device(item.device_item)
-
-    def _get_device_summary_widget(self, device: Backend.DeviceItem):
-        """
-        Generate the heading at the top of the page that shows the name, image
-        and current state of the selected device.
-        """
-        badges = []
-        # TODO: Need new state class
-        #current_sw_effect = device["state"]["effect"]
-        #current_preset = device["state"]["preset"]
-
-        # Go through each zone and find out if things are the same
-        effects_used = []
-        effect_name = ""
-        effect_icon = ""
-        brightnesses = []
-
-        for zone in device.zones:
-            for option in zone.options:
-                if isinstance(option, Backend.SliderOption) and option.uid == "brightness":
-                    brightnesses.append(option.value)
-                if isinstance(option, Backend.EffectOption) and option.active:
-                    effects_used.append(option.uid)
-                    effect_name = option.label
-                    effect_icon = option.icon
-
-        state = DeviceSoftwareState(device.serial)
-        sw_effect = state.get_effect()
-        if sw_effect:
-            badges.append({
-                "label": sw_effect.get("name"),
-                "icon": sw_effect.get("icon"),
-            })
-        elif effects_used and all(i == effects_used[0] for i in effects_used):
-            badges.append({
-                "label": effect_name,
-                "icon": effect_icon,
-            })
-        elif effects_used:
-            badges.append({
-                "label": self._("(Varies)"),
-                "icon": common.get_icon("general", "effects"),
-            })
-
-        if brightnesses and all(i == brightnesses[0] for i in brightnesses):
-            value = brightnesses[0]
-            if value >= 40:
-                icon = common.get_icon("params", "100")
-            elif value >= 1:
-                icon = common.get_icon("params", "50")
-            else:
-                icon = common.get_icon("params", "0")
-
-            badges.append({
-                "label": str(value) + "%",
-                "icon": icon,
-            })
-        elif brightnesses:
-            badges.append({
-                "label": self._("(Varies)"),
-                "icon": common.get_icon("options", "brightness"),
-            })
-
-        if device.dpi:
-            if device.dpi.x == device.dpi.y:
-                label = f"{device.dpi.x} DPI"
-            else:
-                label = f"{device.dpi.x}, {device.dpi.y} DPI"
-
-            badges.append({
-                "label": label,
-                "icon": common.get_icon("general", "dpi"),
-            })
-
-        if device.battery:
-            label = f"{str(device.battery.percentage)}%"
-            if device.battery.percentage >= 90:
-                icon = "battery-100"
-            elif device.battery.percentage >= 70:
-                icon = "battery-75"
-            elif device.battery.percentage >= 40:
-                icon = "battery-50"
-            elif device.battery.percentage >= 15:
-                icon = "battery-25"
-            else:
-                icon = "battery-0"
-
-            if device.battery.is_charging:
-                icon = "battery-charging"
-                label += " (charging)"
-
-            badges.append({
-                "label": label,
-                "icon": common.get_icon("general", icon),
-            })
-
-        # TODO: Add additional preset state
-
-        if device.real_image:
-            real_image = shared.get_real_device_image(device.real_image)
-        else:
-            real_image = common.get_icon("devices", "noimage")
-
-        # TODO: Move buttons to toolbar
-        buttons = [
-            {
-                "id": "device-info",
-                "icon": None,
-                "label": self._("Device Info"),
-                "disabled": False,
-                "action": self.show_device_info
-            }
-        ]
-
-        return self.widgets.create_summary_widget(real_image, device.name, badges, buttons)
+    def _clear_page(self):
+        layout = self.Contents.layout()
+        shared.clear_layout(layout)
+        self.preview = None
+        return layout
 
     def open_device(self, device: Backend.DeviceItem):
         """
@@ -290,12 +216,16 @@ class DevicesTab(shared.TabData):
         of the specified device.
         """
         self.current_device = device
-        self.summary_widget = None
+        self.selected = ("device", device.serial)
+        self._highlight_nav()
+
+        # Keyboard users stay on the same control when the page is rebuilt
+        focused = QApplication.focusWidget()
+        focus_key = focused.property("focusKey") if focused else None
 
         self.set_cursor_busy()
-        layout = self.Contents.layout()
-        layout.setContentsMargins(0, 0, 0, 0)
-        shared.clear_layout(layout)
+        self.set_title(device.name)
+        layout = self._clear_page()
 
         try:
             device.refresh()
@@ -304,106 +234,94 @@ class DevicesTab(shared.TabData):
             self.middleman.invalidate_cache()
             self._catch_command_error(device, e)
 
-            shared.clear_layout(layout)
-            self.widgets.populate_empty_state(layout, common.get_icon("empty", "nobackend"), self._("Unable to open device"), self._("The last line of the exception was:") + "\n" + str(e), buttons=[
-                {
-                    "label": self._("Retry"),
-                    "icon_folder": "general",
-                    "icon_name": "refresh",
-                    "action": lambda: self.open_device(device)
-                },
-                {
-                    "label": self._("Troubleshoot"),
-                    "icon_folder": "general",
-                    "icon_name": "preferences",
-                    "action": self._start_troubleshooter
-                }
+            layout = self._clear_page()
+            self.widgets.populate_empty_state(layout, self._("Unable to open device"), self._("The last line of the exception was:") + "\n" + str(e), buttons=[
+                {"label": self._("Retry"), "action": self._reload_all},
+                {"label": self._("Troubleshoot"), "action": self._start_troubleshooter}
             ])
+            self.set_cursor_normal()
             return
 
-        self.summary_widget = self._get_device_summary_widget(device)
-        layout.addWidget(self.summary_widget)
+        self.set_title(device.name, self._get_subtitle(device), (self._("Device info"), self.show_device_info))
+        self._update_nav_detail(device)
 
-        for zone in device.zones:
-            widgets = []
-            first_zone = True if device.zones[0] == zone else False
-
-            # Effects are all 'collapsed' into one row. When encountering the first
-            # effect, remember the index to insert here later.
-            has_effects = False
-            effects_index = 0
-
-            for index, option in enumerate(zone.options):
-                if isinstance(option, Backend.EffectOption):
-                    if not has_effects:
-                        has_effects = True
-                        effects_index = index
-                    continue
-
-                widgets.append(self._create_row_control(option))
-
-            # Controls for effects, its parameters and colours
-            def _get_effect_options(zone, force_inactive):
-                options = []
+        sw_effect = DeviceSoftwareState(device.serial).get_effect()
+        if sw_effect:
+            # The hardware effects are not what is showing right now
+            for zone in device.zones:
                 for option in zone.options:
-                    # Override active flag when software effect is running.
-                    if force_inactive:
+                    if isinstance(option, Backend.EffectOption):
                         option.active = False
 
-                    if isinstance(option, Backend.EffectOption):
-                        options.append(option)
+        single_zone = len(device.zones) == 1
+        hero_brightness = self._find_brightness(device.zones[0]) if single_zone else None
 
-                return options
+        if any(self._zone_has_lighting(zone) for zone in device.zones):
+            layout.addWidget(self._create_hero(device, hero_brightness, sw_effect))
 
-            state = DeviceSoftwareState(device.serial)
-            sw_effect = state.get_effect()
-            effect_options = _get_effect_options(zone, True if sw_effect else False)
-            active_effect = self.middleman.get_active_effect(zone)
-            effect_row = self._create_effect_controls(zone, effect_options)
-            if effect_row:
-                widgets.insert(effects_index, effect_row)
-                effects_index += 1
+        main_cards = []
+        other_widgets = []
 
-            # Show parameters and colours for selected effect (if applicable)
-            if active_effect:
-                param_row = self._create_effect_parameter_controls(device, zone, active_effect)
-                if param_row:
-                    widgets.insert(effects_index, param_row)
-                    effects_index += 1
+        for zone in device.zones:
+            effect_card = self._create_effect_card(device, zone, sw_effect, single_zone)
+            controls = []
+            for option in zone.options:
+                if isinstance(option, Backend.EffectOption) or option is hero_brightness:
+                    continue
+                if isinstance(option, Backend.MultipleChoiceOption) and option.uid == "dpi_stage":
+                    continue
+                control = self._create_row_control(device, option)
+                if control:
+                    controls.append(control)
 
-                colours_required = self.middleman.get_active_colours_required(active_effect)
-                if colours_required > 0:
-                    for pos in range(0, colours_required):
-                        widgets.insert(effects_index, self._create_colour_control(device, zone, pos, active_effect.colours))
-                        effects_index += 1
-
-            # General device controls
-            if first_zone:
-                # -- Mouse DPI
-                if device.dpi:
-                    widgets.append(self.special_controls.create_dpi_control(device, self._refresh_summary_widget))
-
-                # TODO: Button to set compatible software effects - or as "Custom" effect?
-
-                # -- Information about OpenRazer daemon's built-in macro feature (deprecated)
-                if device.has_macro_keys:
-                    widgets.append(self.special_controls.create_openrazer_macro_control())
-
-                # -- Information about programmable keys
-                if device.has_programmable_keys and self.input_remapper:
-                    widgets.append(self.special_controls.create_programmable_keys_control(self.input_remapper))
-
-            # Before adding to the main layout, use group boxes if there's multiple zones
-            if len(device.zones) > 1:
-                group = self.widgets.create_group_widget(zone.label)
-                for widget in widgets:
-                    group.layout().addWidget(widget)
-                layout.addWidget(group)
+            if single_zone:
+                if effect_card:
+                    main_cards.append(effect_card)
+                other_widgets += controls
             else:
-                for widget in widgets:
-                    layout.addWidget(widget)
+                if not effect_card and not controls:
+                    continue
+                if not effect_card:
+                    effect_card = components.Card(zone.label)
+                for control in controls:
+                    effect_card.add(control)
+                main_cards.append(effect_card)
+
+        # General device controls
+        dpi_card = self._create_pointer_card(device)
+
+        # TODO: Button to set compatible software effects - or as "Custom" effect?
+
+        # -- Information about OpenRazer daemon's built-in macro feature (deprecated)
+        if device.has_macro_keys:
+            other_widgets.append(self.special_controls.create_openrazer_macro_control())
+
+        # -- Information about programmable keys
+        if device.has_programmable_keys and self.input_remapper:
+            other_widgets.append(self.special_controls.create_programmable_keys_control(self.input_remapper))
+
+        if single_zone and dpi_card and main_cards:
+            columns = QWidget()
+            columns_layout = QHBoxLayout(columns)
+            columns_layout.setContentsMargins(0, 0, 0, 0)
+            columns_layout.setSpacing(20)
+            columns_layout.addWidget(main_cards[0], 2)
+            columns_layout.addWidget(dpi_card, 1)
+            layout.addWidget(columns)
+        else:
+            for card in main_cards:
+                layout.addWidget(card)
+            if dpi_card:
+                layout.addWidget(dpi_card)
+
+        if other_widgets:
+            card = components.Card(self._("Settings"))
+            for widget in other_widgets:
+                card.add(widget)
+            layout.addWidget(card)
 
         layout.addStretch()
+        self._restore_focus(focus_key)
         self.set_cursor_normal()
 
     def reload_device(self):
@@ -412,105 +330,234 @@ class DevicesTab(shared.TabData):
         """
         self.open_device(self.current_device)
 
-    def _refresh_summary_widget(self):
+    def _reload_all(self):
         """
-        Rebuilds the summary heading from the device's cached state,
-        without reloading the page.
+        Look for devices again.
         """
-        if not self.summary_widget:
+        self.middleman.invalidate_cache()
+        self.set_tab()
+
+    def _restore_focus(self, focus_key):
+        if not focus_key:
             return
 
-        new_widget = self._get_device_summary_widget(self.current_device)
-        self.Contents.layout().replaceWidget(self.summary_widget, new_widget)
-        self.summary_widget.deleteLater()
-        self.summary_widget = new_widget
+        layout = self.Contents.layout()
+        for index in range(layout.count()):
+            widget = layout.itemAt(index).widget()
+            if not widget:
+                continue
+            for child in widget.findChildren(QWidget):
+                if child.property("focusKey") == focus_key:
+                    child.setFocus(Qt.FocusReason.OtherFocusReason)
+                    return
 
-    def _create_row_control(self, option):
+    def _get_subtitle(self, device):
+        parts = [device.form_factor["label"]]
+
+        if device.vid:
+            parts.append(self._("connected over USB"))
+
+        if device.battery:
+            battery = self._("Battery 0%").replace("0", str(device.battery.percentage))
+            if device.battery.is_charging:
+                battery += " (" + self._("charging") + ")"
+            parts.append(battery)
+
+        return " · ".join(parts)
+
+    def _find_brightness(self, zone):
+        for option in zone.options:
+            if isinstance(option, Backend.SliderOption) and option.uid == "brightness":
+                return option
+
+    def _zone_has_lighting(self, zone):
+        return any(isinstance(option, Backend.EffectOption) or option.uid == "brightness" for option in zone.options)
+
+    def _get_preview_lighting(self, device, sw_effect):
         """
-        Returns a list of widgets for the specified option.
+        Returns (list of colours, brightness from 0 to 1) to draw the preview.
+        """
+        colours = []
+        levels = []
+        multi_zone = len(device.zones) > 1
+
+        for zone in device.zones:
+            brightness = None
+            for option in zone.options:
+                if option.uid != "brightness":
+                    continue
+                if isinstance(option, Backend.SliderOption):
+                    brightness = (option.value - option.min) / max(1, option.max - option.min)
+                elif isinstance(option, Backend.ToggleOption):
+                    brightness = 1.0 if option.active else 0.0
+
+            effect = self.middleman.get_active_effect(zone)
+            if effect and effect.uid == "none":
+                brightness = 0.0
+            if brightness is not None:
+                levels.append(brightness)
+
+            if effect and effect.uid != "none":
+                required = self.middleman.get_active_colours_required(effect)
+                if required:
+                    shown = effect.colours[:1] if multi_zone else effect.colours[:required]
+                    colours += shown
+                else:
+                    colours += MULTICOLOUR_PREVIEW
+
+        if sw_effect:
+            colours = MULTICOLOUR_PREVIEW
+
+        return colours, max(levels) if levels else 1.0
+
+    def _refresh_preview(self):
+        if not self.preview:
+            return
+
+        sw_effect = DeviceSoftwareState(self.current_device.serial).get_effect()
+        self.preview.set_lighting(*self._get_preview_lighting(self.current_device, sw_effect))
+
+    def _create_hero(self, device, brightness, sw_effect):
+        """
+        The top of the page: a preview of the device and, for single zone
+        devices, its brightness.
+        """
+        card = components.Card(role="hero")
+        contents = QWidget()
+        layout = QHBoxLayout(contents)
+        layout.setContentsMargins(10, 4, 10, 4)
+        layout.setSpacing(24)
+
+        colours, level = self._get_preview_lighting(device, sw_effect)
+        self.preview = components.DevicePreview(device.form_factor["id"], colours, level)
+        layout.addWidget(self.preview, 1)
+
+        if isinstance(brightness, Backend.SliderOption):
+            side = QWidget()
+            side_layout = QVBoxLayout(side)
+            side_layout.setContentsMargins(0, 0, 0, 0)
+            side_layout.setSpacing(10)
+            side_layout.addStretch()
+            side_layout.addWidget(components.label(brightness.label, "muted"))
+
+            number = components.label(str(brightness.value), "number", False)
+            unit = components.label(brightness.suffix_plural.strip(), "unit", False)
+            unit.setAlignment(Qt.AlignmentFlag.AlignBottom)
+            side_layout.addWidget(components.row([number, unit]))
+
+            slider = self._create_slider(device, brightness, lambda value: number.setText(str(value)))
+            side_layout.addWidget(slider)
+
+            if device.backend.backend_id == "logitech":
+                side_layout.addWidget(components.label(self._("0% turns the lights off and keeps the effect."), "small"))
+
+            side_layout.addStretch()
+            layout.addWidget(side, 1)
+
+        elif brightness:
+            layout.addWidget(self._create_row_control(device, brightness), 1)
+
+        card.add(contents)
+        return card
+
+    def _attempt(self, device, action):
+        """
+        Send a command to a device. Returns True on success. On failure, the
+        error is shown and the page reloaded to reflect the actual state.
+        """
+        try:
+            action()
+            return True
+        except Exception as e:
+            if not self._catch_command_error(device, e):
+                self.reload_device()
+            return False
+
+    def _create_row_control(self, device, option):
+        """
+        Returns a labelled widget for the specified option.
         """
         if isinstance(option, Backend.SliderOption):
-            return self.widgets.create_row_widget(option.label, self._create_control_slider(option))
+            value = components.label("", "muted", False)
+
+            def _update_label(number):
+                suffix = option.suffix if number == 1 else option.suffix_plural
+                value.setText(str(number) + suffix)
+
+            _update_label(option.value)
+            slider = self._create_slider(device, option, _update_label)
+            slider.setMaximumWidth(360)
+            return self.widgets.create_row_widget(option.label, [slider, value])
 
         elif isinstance(option, Backend.ToggleOption):
-            return self.widgets.create_row_widget(option.label, self._create_control_toggle(option))
+            return self.widgets.create_row_widget(option.label, [self._create_control_toggle(device, option)])
 
         elif isinstance(option, Backend.MultipleChoiceOption):
-            return self.widgets.create_row_widget(option.label, self._create_control_select(option))
+            return self.widgets.create_row_widget(option.label, [self._create_control_select(device, option)])
 
-    def _create_control_slider(self, option: Backend.SliderOption):
+    def _create_slider(self, device, option: Backend.SliderOption, on_moved):
         """
-        Returns a list of controls that make up a slider for changing a variable option.
+        Returns a slider that applies its value shortly after it stops moving.
         """
         slider = QSlider(Qt.Orientation.Horizontal)
-        slider.setValue(option.value)
-        slider.setMinimum(option.min)
-        slider.setMaximum(option.max)
+        slider.setRange(option.min, option.max)
         slider.setSingleStep(option.step)
         slider.setPageStep(option.step * 2)
-        slider.setMaximumWidth(150)
-        slider.setTickPosition(QSlider.TickPosition.TicksBelow)
-        slider.setTickInterval(int(option.max / 10))
+        slider.setValue(option.value)
+        slider.setAccessibleName(option.label)
+        slider.setProperty("focusKey", f"slider:{option.uid}:{id(option)}")
 
-        label = QLabel()
-
-        def _update_label(value):
-            suffix = option.suffix if value == 1 else option.suffix_plural
-            label.setText(str(value) + suffix)
-
-        _update_label(option.value)
-
-        debounce_timer = QTimer()
+        debounce_timer = QTimer(slider)
         debounce_timer.setSingleShot(True)
 
         def _slider_changed(value):
-            _update_label(value)
+            on_moved(value)
             debounce_timer.start(100)
 
         def _apply_value():
-            self.dbg.stdout(f"{self.current_device.name}: Applying option {option.uid} with value: {str(slider.value())}", self.dbg.action, 1)
-            try:
-                option.apply(slider.value())
-            except Exception as e:
-                self._catch_command_error(self.current_device, e)
+            value = slider.value()
+            self.dbg.stdout(f"{device.name}: Applying option {option.uid} with value: {value}", self.dbg.action, 1)
+            if not self._attempt(device, lambda: option.apply(value)):
                 return
 
-            if option.uid == "brightness":
-                self._refresh_summary_widget()
+            option.value = value
+            suffix = option.suffix if value == 1 else option.suffix_plural
+            self.show_status(self._("[] set to {}.").replace("[]", option.label).replace("{}", str(value) + suffix))
+            self._refresh_preview()
 
         slider.valueChanged.connect(_slider_changed)
         debounce_timer.timeout.connect(_apply_value)
+        return slider
 
-        return [slider, label]
-
-    def _create_control_toggle(self, option: Backend.ToggleOption):
+    def _create_control_toggle(self, device, option: Backend.ToggleOption):
         """
-        Returns a list of controls that make up a toggle for a binary choices.
+        Returns a switch for a binary choice.
         """
         checkbox = QCheckBox(option.label_toggle)
-
-        if option.active:
-            checkbox.setChecked(option.active)
+        checkbox.setProperty("role", "switch")
+        checkbox.setAccessibleName(option.label)
+        checkbox.setChecked(bool(option.active))
 
         def _state_changed():
-            onoff = "on" if checkbox.isChecked() else "off"
-            self.dbg.stdout(f"{self.current_device.name}: Turning {onoff} option {option.uid}", self.dbg.action, 1)
-            try:
-                option.apply(checkbox.isChecked())
-            except Exception as e:
-                self._catch_command_error(self.current_device, e)
+            checked = checkbox.isChecked()
+            self.dbg.stdout(f"{device.name}: Turning {'on' if checked else 'off'} option {option.uid}", self.dbg.action, 1)
+            if self._attempt(device, lambda: option.apply(checked)):
+                option.active = checked
+                self.show_status(self._("[] applied.").replace("[]", option.label))
+                self._refresh_preview()
 
         checkbox.stateChanged.connect(_state_changed)
-        return [checkbox]
+        return checkbox
 
-    def _create_control_select(self, option: Backend.MultipleChoiceOption):
+    def _create_control_select(self, device, option: Backend.MultipleChoiceOption):
         """
-        Returns a list of controls that make up a multiple choice dropdown.
+        Returns a multiple choice dropdown.
         """
         params = option.parameters
         selected_index = 0
         combo = QComboBox()
         combo.setIconSize(QSize(16, 16))
+        combo.setAccessibleName(option.label)
 
         for index, param in enumerate(params):
             assert isinstance(param, Backend.Option.Parameter)
@@ -524,151 +571,223 @@ class DevicesTab(shared.TabData):
 
         def _current_index_changed(index):
             param = params[index]
-            self.dbg.stdout(f"{self.current_device.name}: Setting option {option.uid} to {param.data}", self.dbg.action, 1)
-            try:
-                option.apply(param.data)
-            except Exception as e:
-                self._catch_command_error(self.current_device, e)
+            self.dbg.stdout(f"{device.name}: Setting option {option.uid} to {param.data}", self.dbg.action, 1)
+            if self._attempt(device, lambda: option.apply(param.data)):
+                self.show_status(self._("[] applied.").replace("[]", param.label))
 
         combo.currentIndexChanged.connect(_current_index_changed)
-        return [combo]
+        return combo
 
-    def _create_effect_controls(self, zone: Backend.DeviceItem.Zone, options: list):
-        """
-        Return a row widget containing the specified options. These are grouped
-        together and will be presented as larger buttons.
-        """
-        widgets = []
-        self.btn_grps[zone] = QButtonGroup()
-
-        for option in options:
-            assert isinstance(option, Backend.EffectOption)
-            button = QToolButton()
-            button.setText(option.label)
-            button.setCheckable(True)
-            button.setIconSize(QSize(40, 40))
-            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-            if option.icon:
-                button.setIcon(QIcon(option.icon))
-            button.setMinimumHeight(70)
-            button.setMinimumWidth(105)
-            button.option = option
-            btn_grp: QButtonGroup = self.btn_grps[zone]
-            btn_grp.addButton(button)
-
-            if option.active:
-                button.setChecked(True)
-
-            widgets.append(button)
-
-        def _clicked_effect_button(button):
-            option: Backend.EffectOption = button.option
-            param: Backend.EffectOption.Parameter = self.middleman.get_default_parameter(option)
-            self.middleman.stop_software_effect(self.current_device.serial)
-
-            try:
-                if param:
-                    self.dbg.stdout(f"{self.current_device.name}: Setting effect {option.uid} (with parameter {str(param.data)}')", self.dbg.action, 1)
-                    option.apply(param.data)
-                else:
-                    self.dbg.stdout(f"{self.current_device.name}: Setting effect {option.uid} (no parameters)", self.dbg.action, 1)
-                    option.apply()
-            except Exception as e:
-                self._catch_command_error(self.current_device, e)
-
+    def _apply_and_reload(self, device, action, message):
+        if self._attempt(device, action):
             self.reload_device()
+            self.show_status(message)
 
-        btn_grp: QButtonGroup = self.btn_grps[zone]
-        btn_grp.buttonClicked.connect(_clicked_effect_button)
-
-        if not widgets:
+    def _create_effect_card(self, device, zone: Backend.DeviceItem.Zone, sw_effect, single_zone):
+        """
+        Returns a card with the zone's effects, their modes and colours, or
+        None if the zone has no effects.
+        """
+        effects = [option for option in zone.options if isinstance(option, Backend.EffectOption)]
+        if not effects:
             return None
 
-        return self.widgets.create_row_widget(self._("Effect"), widgets, wrap=True)
+        card = components.Card(self._("Lighting effect") if single_zone else zone.label)
+
+        def _apply_effect(option):
+            param = self.middleman.get_default_parameter(option)
+
+            def _action():
+                self.middleman.stop_software_effect(device.serial)
+                if param:
+                    self.dbg.stdout(f"{device.name}: Setting effect {option.uid} (with parameter {param.data})", self.dbg.action, 1)
+                    option.apply(param.data)
+                else:
+                    self.dbg.stdout(f"{device.name}: Setting effect {option.uid} (no parameters)", self.dbg.action, 1)
+                    option.apply()
+
+            self._apply_and_reload(device, _action, self._("[] applied.").replace("[]", option.label))
+
+        card.add(components.flow([
+            components.button(option.label, checked=bool(option.active), focus_key=f"effect:{zone.zone_id}:{option.uid}",
+                              on_click=lambda o=option: _apply_effect(o))
+            for option in effects
+        ]))
+
+        if sw_effect:
+            card.add(components.label(self._("Playing the custom effect \"[]\". Choosing an effect here stops it.").replace("[]", str(sw_effect.get("name"))), "muted"))
+
+        active = self.middleman.get_active_effect(zone)
+        if not active:
+            return card
+
+        notes = {
+            "none": self._("Lights are off."),
+            "spectrum": self._("Cycles through all colours."),
+        }
+        if active.uid in notes:
+            card.add(components.label(notes[active.uid], "muted"))
+
+        parameter_row = self._create_effect_parameter_controls(device, zone, active)
+        if parameter_row:
+            card.add(parameter_row)
+
+        if self.middleman.get_active_colours_required(active) > 0:
+            card.add(self._create_colour_controls(device, zone, active))
+
+        return card
 
     def _create_effect_parameter_controls(self, device: Backend.DeviceItem, zone: Backend.DeviceItem.Zone, option: Backend.EffectOption):
         """
-        Returns a list of row widgets that change the active effect's parameters.
+        Returns buttons that change the active effect's mode.
         """
         if not option.parameters:
             return None
 
-        def _clicked_param_button():
-            for radio in self.btn_grps["radio_param_" + zone.zone_id]:
-                assert isinstance(radio, QRadioButton)
-                if not radio.isChecked():
-                    continue
-                self.dbg.stdout(f"{device.name}: Setting parameter for '{option.uid}' to '{radio.param.data}'", self.dbg.action, 1)
-                try:
-                    option.apply(radio.param.data)
-                except Exception as e:
-                    self._catch_command_error(self.current_device, e)
+        if len(option.parameters) == 1 and option.parameters[0].active:
+            return None
+
+        def _apply_parameter(param):
+            self.dbg.stdout(f"{device.name}: Setting parameter for '{option.uid}' to '{param.data}'", self.dbg.action, 1)
+            self._apply_and_reload(device, lambda: option.apply(param.data), self._("[] applied.").replace("[]", param.label))
+
+        buttons = [
+            components.button(param.label, checked=bool(param.active), focus_key=f"param:{zone.zone_id}:{param.data}",
+                              on_click=lambda p=param: _apply_parameter(p))
+            for param in option.parameters
+        ]
+
+        return self.widgets.create_row_widget(self._("Effect Mode"), [components.flow(buttons)], vertical=True)
+
+    def _create_colour_controls(self, device, zone, option):
+        """
+        Returns controls to set the colours of the active effect. When it takes
+        several, one is chosen to edit at a time.
+        """
+        required = self.middleman.get_active_colours_required(option)
+        param = self.middleman.get_active_parameter(option)
+        labels = list(getattr(param, "colour_labels", None) or [])
+        defaults = [self._("Primary Colour"), self._("Secondary Colour"), self._("Tertiary Colour")]
+        for position in range(len(labels), required):
+            labels.append(defaults[position] if position < len(defaults) else self._("Colour 4").replace("4", str(position + 1)))
+
+        key = (device.serial, zone.zone_id)
+        selected = min(self.zone_colour_positions.get(key, 0), required - 1)
+        current_hex = option.colours[selected]
+
+        container = QWidget()
+        layout = QVBoxLayout(container)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
+
+        if required > 1:
+            def _choose_position(position):
+                self.zone_colour_positions[key] = position
                 self.reload_device()
 
-        def _make_button(param):
-            radio = QRadioButton()
-            radio.setText(param.label)
-            radio.clicked.connect(_clicked_param_button)
-            radio.option = option
-            radio.param = param
+            buttons = []
+            for position in range(required):
+                button = components.button(labels[position], checked=position == selected, focus_key=f"position:{zone.zone_id}:{position}",
+                                           on_click=lambda p=position: _choose_position(p))
+                button.setIcon(components.dot_icon(option.colours[position], self.appdata.theme.tokens["ctl"]))
+                buttons.append(button)
+            layout.addWidget(components.flow(buttons))
 
-            if param.active:
-                radio.setChecked(True)
+        def _set_colour(new_hex, name):
+            self.dbg.stdout(f"{device.name}: Setting colour {selected + 1} to {new_hex} for active option in zone {zone.zone_id}", self.dbg.action, 1)
+            message = self._("[] applied.").replace("[]", name) if name else self._("Colour applied.")
+            self._apply_and_reload(device, lambda: self.middleman.set_colour_for_active_effect_zone(zone, new_hex, selected), message)
 
-            if len(option.parameters) == 1 and param.active:
-                radio.setDisabled(True)
-
-            if param.icon:
-                radio.setIcon(QIcon(param.icon))
-                radio.setIconSize(QSize(22, 22))
-            return radio
+        def _edit_colour():
+            title = self._("Change []").replace("[]", labels[selected])
+            shared.ColourPicker(self.appdata, lambda new_hex, data: _set_colour(new_hex, ""), None, current_hex, title, device.monochromatic, None)
 
         widgets = []
-        for param in option.parameters:
-            widgets.append(_make_button(param))
 
-        self.btn_grps["radio_param_" + zone.zone_id] = widgets
-        return self.widgets.create_row_widget(self._("Effect Mode"), widgets, vertical=True)
+        # Monochromatic devices only offer shades in the colour picker
+        if not device.monochromatic:
+            for index, colour in enumerate(pref.get_colour_list(self._)[:SWATCH_LIMIT]):
+                widgets.append(components.Swatch(colour["hex"], colour["name"],
+                                                 checked=colour["hex"].lower() == current_hex.lower(),
+                                                 focus_key=f"swatch:{zone.zone_id}:{index}",
+                                                 on_click=lambda c=colour: _set_colour(c["hex"], c["name"])))
 
-    def _create_colour_control(self, device, zone, pos, colours):
+        widgets.append(components.button(current_hex.upper() + " · " + self._("Edit"), focus_key=f"edit:{zone.zone_id}", on_click=_edit_colour))
+
+        heading = labels[selected] if required > 1 else self._("Colour")
+        layout.addWidget(self.widgets.create_row_widget(heading, [components.flow(widgets)], vertical=True))
+        return container
+
+    def _create_pointer_card(self, device):
         """
-        Returns a row widget to set a colour at a specified position for the active option/parameter.
-        Position is 0-based, so 0 = primary, 1 = secondary, etc
+        Returns a card for the pointer speed, or None if it cannot be changed.
         """
-        pretty_labels = {
-            0: self._("Primary Colour"),
-            1: self._("Secondary Colour"),
-            2: self._("Tertiary Colour"),
-        }
+        option = self._find_dpi_stage_option(device)
 
-        try:
-            label = pretty_labels[pos]
-        except KeyError:
-            label = self._("Colour 4").replace("4", str(pos))
+        if not option and not device.dpi:
+            return None
 
-        def _set_new_colour(new_hex, data):
-            self.dbg.stdout(f"{self.current_device.name}: Setting {label.lower()} to {new_hex} for active option in zone {zone.zone_id}", self.dbg.action, 1)
-            try:
-                self.middleman.set_colour_for_active_effect_zone(zone, new_hex, pos)
-            except Exception as e:
-                self._catch_command_error(self.current_device, e)
+        card = components.Card(self._("Pointer speed"))
 
-        _set_data = {"zone": zone, "colour_no": pos}
+        if not option:
+            card.add(self.special_controls.create_dpi_control(device, lambda: self._update_nav_detail(device)))
+            card.body.addStretch()
+            return card
 
-        colour_widget = self.widgets.create_colour_control(colours[pos], _set_new_colour, _set_data, self._("Change []").replace("[]", label), device.monochromatic)
-        return self.widgets.create_row_widget(label, [colour_widget])
+        active = self.middleman.get_active_parameter(option)
+        number = components.label(str(active.data) if active else "–", "number", False)
+        unit = components.label("DPI", "unit", False)
+        unit.setAlignment(Qt.AlignmentFlag.AlignBottom)
+        card.add(components.row([number, unit]))
 
-    def _catch_command_error(self, device=Backend.DeviceItem, err=""):
+        grid_widget = QWidget()
+        grid = QGridLayout(grid_widget)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setSpacing(4)
+        buttons = []
+
+        def _apply_stage(param):
+            self.dbg.stdout(f"{device.name}: Setting option {option.uid} to {param.data}", self.dbg.action, 1)
+            ok = self._attempt(device, lambda: option.apply(param.data))
+            if not ok:
+                return
+
+            for button, other in zip(buttons, option.parameters):
+                button.setChecked(other is param)
+            number.setText(str(param.data))
+            self._update_nav_detail(device)
+            self.show_status(self._("Pointer speed set to [].").replace("[]", param.label))
+
+        for index, param in enumerate(option.parameters):
+            button = components.button(str(param.data), checked=bool(param.active), focus_key=f"dpi:{param.data}",
+                                       on_click=lambda p=param: _apply_stage(p))
+            button.setAccessibleName(param.label)
+            buttons.append(button)
+            grid.addWidget(button, index // 2, index % 2)
+
+        card.add(grid_widget)
+        card.add(components.label(self._("Stages are stored on the mouse."), "small"))
+        card.body.addStretch()
+        return card
+
+    def _catch_command_error(self, device=None, err=""):
         """
         Shows a error message when a command sent to a device was unsuccessful.
+
+        Returns True if the page now explains the problem, so it should not be
+        reloaded.
         """
-        backend_name = device.backend.name
+        backend = device.backend if device else None
+        backend_name = backend.name if backend else self._("the backend")
         exception = common.get_exception_as_string(err)
-        my_fault = common.is_exception_fault_by_app(err)
 
         self.dbg.stdout(exception, self.dbg.error)
 
-        if my_fault:
+        if isinstance(err, PermissionError) and backend and backend.backend_id == "logitech":
+            self.appdata.tab_devices.open_permission_error(device)
+            return True
+
+        if common.is_exception_fault_by_app(err):
             self.widgets.open_dialog(self.widgets.dialog_error,
                                      self._("Request Failed"),
                                      self._("There's a fault with Polychromatic's integration with [OpenRazer] for this device or option.").replace("[OpenRazer]", backend_name),
@@ -680,71 +799,76 @@ class DevicesTab(shared.TabData):
                                      self._("An error occurred outside of Polychromatic's control when this command was sent to [OpenRazer].").replace("[OpenRazer]", backend_name),
                                      self._("Try restarting [OpenRazer] and Polychromatic and give it another go. If this error appears again, it might need fixing in [OpenRazer].").replace("[OpenRazer]", backend_name),
                                      details=exception)
+        return False
+
+    def open_permission_error(self, device):
+        """
+        The lighting interface cannot be opened. Explain how to grant access.
+        """
+        rule = 'KERNEL=="hidraw*", ATTRS{{idVendor}}=="{0}", ATTRS{{idProduct}}=="{1}", TAG+="uaccess"'.format(device.vid.lower(), device.pid.lower())
+
+        layout = self._clear_page()
+        card = components.Card(self._("No permission to control the mouse"))
+        card.add(components.label(self._("The app cannot open [] for lighting.").replace("[]", device.name), "error"))
+        card.add(components.label(self._("Add this line to a udev rules file, then reconnect the mouse."), "muted"))
+
+        code = components.label(rule, "code")
+        code.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard)
+        card.add(code)
+
+        def _copy_rule():
+            QApplication.clipboard().setText(rule)
+            self.show_status(self._("Rule copied."))
+
+        card.add(components.row([
+            components.button(self._("Try again"), "primary", self.reload_device),
+            components.button(self._("Copy rule"), on_click=_copy_rule)
+        ]))
+
+        layout.addWidget(card)
+        layout.addStretch()
+        self.set_cursor_normal()
 
     def _open_no_backend_found(self, message_id):
         """
-        No backends are present. Hide the sidebar and show a full screen message.
+        There is nothing to control. Explain why.
 
         Params:
-            message_id      (int)   An self.err_* integer.
+            message_id      (int)   An ERROR_* integer.
         """
-        self.SidebarTree.parent().hide()
-
-        layout = self.Contents.layout()
-        layout.setContentsMargins(0, 0, 0, 0)
-        shared.clear_layout(layout)
-
-        graphic = {
-            ERROR_NO_DEVICE: common.get_icon("empty", "nodevice"),
-            ERROR_BACKEND_IMPORT: common.get_icon("empty", "nobackend"),
-            ERROR_NO_BACKEND: common.get_icon("empty", "nobackend")
-        }
+        self.current_device = None
+        self.set_title(self._("Devices"))
+        layout = self._clear_page()
 
         title = {
-            ERROR_NO_DEVICE: self._("No devices connected"),
+            ERROR_NO_DEVICE: self._("No devices found"),
             ERROR_BACKEND_IMPORT: self._("No backends loaded"),
             ERROR_NO_BACKEND: self._("No backends installed")
         }
 
         subtitle = {
-            ERROR_NO_DEVICE: self._("Plug in a compatible device to control its lighting effects and features"),
+            ERROR_NO_DEVICE: self._("Connect a supported keyboard or mouse, then refresh."),
             ERROR_BACKEND_IMPORT: self._("Consult the logs and troubleshooter for hints on fixing this problem"),
             ERROR_NO_BACKEND: self._("Install a compatible backend to configure lighting effects")
         }
 
+        help_buttons = [
+            {"label": self._("Online Help"), "action": self._open_openrazer_help_unrecognised},
+            {"label": self._("Troubleshoot"), "action": self._start_troubleshooter}
+        ]
+
         buttons = {
             ERROR_NO_DEVICE: [
-                {
-                    "label": self._("Troubleshoot"),
-                    "icon_folder": "general",
-                    "icon_name": "preferences",
-                    "action": self._start_troubleshooter
-                }
+                {"label": self._("Refresh"), "action": self._reload_all},
+                {"label": self._("Troubleshoot"), "action": self._start_troubleshooter}
             ],
-            ERROR_NO_BACKEND: [
-                {
-                    "label": self._("Online Help"),
-                    "icon_folder": "general",
-                    "icon_name": "external",
-                    "action": self._open_openrazer_help_unrecognised
-                },
-                {
-                    "label": self._("Troubleshoot"),
-                    "icon_folder": "general",
-                    "icon_name": "preferences",
-                    "action": self._start_troubleshooter
-                }
+            ERROR_NO_BACKEND: help_buttons,
+            ERROR_BACKEND_IMPORT: help_buttons + [
+                {"label": self._("Show Error Details"), "action": self._open_backend_exception}
             ]
         }
-        buttons[ERROR_BACKEND_IMPORT] = buttons[ERROR_NO_BACKEND].copy()
-        buttons[ERROR_BACKEND_IMPORT].append({
-            "label": self._("Show Error Details"),
-            "icon_folder": "general",
-            "icon_name": "warning",
-            "action": self._open_backend_exception
-        })
 
-        self.widgets.populate_empty_state(layout, graphic[message_id], title[message_id], subtitle[message_id], buttons[message_id])
+        self.widgets.populate_empty_state(layout, title[message_id], subtitle[message_id], buttons[message_id])
 
     def _open_online_help(self):
         """
@@ -795,9 +919,11 @@ class DevicesTab(shared.TabData):
         """
         Show guidance on a device that could be controlled, but isn't possible right now.
         """
-        layout = self.Contents.layout()
-        layout.setContentsMargins(0, 0, 0, 0)
-        shared.clear_layout(layout)
+        self.current_device = None
+        self.selected = ("unknown", device.vid, device.pid)
+        self._highlight_nav()
+        self.set_title(device.name)
+        layout = self._clear_page()
 
         backend_name = "OpenRazer"
 
@@ -805,145 +931,112 @@ class DevicesTab(shared.TabData):
             # OpenRazer is the only backend
             return self.appdata.menubar.openrazer.restart_daemon()
 
+        troubleshoot = {"label": self._("Troubleshoot"), "action": self._start_troubleshooter}
+
         if device.supported:
-            image = common.get_icon("empty", "openrazer")
             title = device.name
+            version = self.middleman.get_backend("openrazer").version
             if device.supported_after_upgrade:
-                desc = self._("Upgrade OpenRazer to use this device.\n\nThis version of OpenRazer (v1.0.0) does not recognise this device.").replace("1.0.0", self.middleman.get_backend("openrazer").version)
+                desc = self._("Upgrade OpenRazer to use this device.\n\nThis version of OpenRazer (v1.0.0) does not recognise this device.").replace("1.0.0", version)
+                buttons = [
+                    {"label": self._("Download Instructions"), "action": self._open_openrazer_download_page},
+                    troubleshoot
+                ]
             else:
-                desc = self._("Finish setting up OpenRazer (v1.0.0) to use this device.").replace("1.0.0", self.middleman.get_backend("openrazer").version)
-
-            buttons = []
-            if not device.supported_after_upgrade:
-                buttons.append({
-                    "label": "{0} {1}".format(self._("Restart"), backend_name),
-                    "icon_folder": "general",
-                    "icon_name": "refresh",
-                    "action": _restart_backend
-                })
-
-            buttons.append({
-                "label": self._("Troubleshoot"),
-                "icon_folder": "general",
-                "icon_name": "preferences",
-                "action": self._start_troubleshooter
-            })
-
-            if device.supported_after_upgrade:
-                buttons.append({
-                    "label": self._("Download Instructions"),
-                    "icon_folder": "general",
-                    "icon_name": "external",
-                    "action": self._open_openrazer_download_page
-                })
-            else:
-                buttons.append({
-                    "label": self._("Online Help"),
-                    "icon_folder": "general",
-                    "icon_name": "external",
-                    "action": self._open_openrazer_help_unrecognised
-                })
+                desc = self._("Finish setting up OpenRazer (v1.0.0) to use this device.").replace("1.0.0", version)
+                buttons = [
+                    {"label": "{0} {1}".format(self._("Restart"), backend_name), "action": _restart_backend},
+                    troubleshoot,
+                    {"label": self._("Online Help"), "action": self._open_openrazer_help_unrecognised}
+                ]
         else:
-            image = common.get_icon("empty", "nodevice")
             title = self._("Unsupported Device") + f": {device.vid}:{device.pid}"
             desc = self._("This device needs support adding in OpenRazer before it can be used in Polychromatic.")
             buttons = [
-                {
-                    "label": self._("Troubleshoot"),
-                    "icon_folder": "general",
-                    "icon_name": "preferences",
-                    "action": self._start_troubleshooter
-                },
-                {
-                    "label": self._("Online Help"),
-                    "icon_folder": "general",
-                    "icon_name": "external",
-                    "action": self._open_openrazer_help_unsupported
-                }
+                troubleshoot,
+                {"label": self._("Online Help"), "action": self._open_openrazer_help_unsupported}
             ]
 
         if self.appdata.flatpak_mode:
             # Troubleshooter not possible. Open OpenRazer wiki and remove our help button
-            buttons = [
-                {
-                    "label": self._("Troubleshooting Guide"),
-                    "icon_folder": "general",
-                    "icon_name": "external",
-                    "action": self._start_troubleshooter
-                }
-            ]
+            buttons = [{"label": self._("Troubleshooting Guide"), "action": self._start_troubleshooter}]
 
-        self.widgets.populate_empty_state(layout, image, title, desc, buttons)
+        self.widgets.populate_empty_state(layout, title, desc, buttons)
 
     def open_apply_to_all(self):
         """
         Show options that change the device state for all connected devices.
         """
+        self.current_device = None
+        self.selected = ("all",)
+        self._highlight_nav()
         self.set_cursor_busy()
-        layout = self.Contents.layout()
-        layout.setContentsMargins(15, 15, 15, 15)
-        shared.clear_layout(layout)
+        self.set_title(self._("All devices"), self._("Changes apply to every connected device that supports them"))
+        layout = self._clear_page()
 
-        btngrp = QButtonGroup()
         bulk_options = bulkapply.BulkApplyOptions(self.middleman)
         mix_match_msg = self._("Not available for all connected devices")
+        self.btn_grps = {}
 
-        def _create_button(option):
-            """Creates a button similar to an effect button"""
-            button = QToolButton()
-            button.setText(option.label)
-            button.setIconSize(QSize(40, 40))
-            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-            button.setIcon(QIcon(option.icon))
-            button.setMinimumHeight(70)
-            button.setMinimumWidth(105)
-            button.option = option
-            btngrp.addButton(button)
-            if option.label.find("*") > 0:
+        def _apply(option):
+            try:
+                option.apply()
+            except Exception as e:
+                self._catch_bulk_error(e)
+                return
+            self.show_status(self._("[] applied to all devices.").replace("[]", option.label.rstrip("*")))
+            for device in self.middleman.get_devices():
+                self._update_nav_detail(device)
+
+        def _add_card(title, options, create_button):
+            if not options:
+                return
+
+            # Keeps one button of the set highlighted
+            group = QButtonGroup()
+            self.btn_grps[title] = group
+            buttons = []
+            for index, option in enumerate(options):
+                button = create_button(index, option)
+                button.clicked.connect(lambda *args, o=option: _apply(o))
+                group.addButton(button)
+                buttons.append(button)
+
+            card = components.Card(title)
+            card.add(components.flow(buttons))
+            layout.addWidget(card)
+            return card
+
+        def _create_pill(index, option):
+            button = components.button(option.label, checked=False)
+            if option.label.endswith("*"):
                 button.setToolTip(mix_match_msg)
             return button
 
-        def _create_group_widget(label, widgets):
-            """Nests widgets into a group"""
-            group = self.widgets.create_group_widget(label)
-            container = QWidget()
-            container.setLayout(QFlowLayout())
-            container.setContentsMargins(QMargins(30, 6, 15, 0))
-            for widget in widgets:
-                container.layout().addWidget(widget)
-            layout.addWidget(group)
-            group.layout().addWidget(container)
+        def _create_swatch(index, option):
+            return components.Swatch(option.value, option.label)
 
-        def _add_to_page(label, options):
-            """Adds this set of bulk options onto the page"""
-            if options:
-                buttons = []
-                for option in options:
-                    buttons.append(_create_button(option))
-                _create_group_widget(label, buttons)
-
-        _add_to_page(self._("Brightness"), bulk_options.brightness)
-        _add_to_page(self._("Effects"), bulk_options.effects)
-
-        if bulk_options.mix_match:
-            mixmatch_label = QLabel("* " + mix_match_msg)
-            mixmatch_label.setContentsMargins(QMargins(40, 0, 15, 0))
-            mixmatch_label.setDisabled(True)
-            layout.addWidget(mixmatch_label)
-
-        _add_to_page(self._("Colours"), bulk_options.colours)
-
-        def _bulk_grp_clicked(button):
-            try:
-                button.option.apply()
-            except Exception as e:
-                self._catch_command_error(self.current_device, e)
-
-        btngrp.buttonClicked.connect(_bulk_grp_clicked)
-        self.btn_grps["bulk"] = btngrp
+        _add_card(self._("Brightness"), bulk_options.brightness, _create_pill)
+        effects_card = _add_card(self._("Effects"), bulk_options.effects, _create_pill)
+        if effects_card and bulk_options.mix_match:
+            effects_card.add(components.label("* " + mix_match_msg, "small"))
+        _add_card(self._("Colours"), bulk_options.colours, _create_swatch)
 
         layout.addStretch()
         self.set_cursor_normal()
+
+    def _catch_bulk_error(self, err):
+        """
+        A command for all devices failed. Work out which device to name.
+        """
+        devices = self.middleman.get_devices()
+
+        if isinstance(err, PermissionError):
+            for device in devices:
+                if device.backend.backend_id == "logitech":
+                    return self._catch_command_error(device, err)
+
+        self._catch_command_error(devices[0] if len(devices) == 1 else None, err)
 
     def show_device_info(self):
         """
@@ -1213,6 +1306,8 @@ class SpecialControls(shared.TabData):
         value_y = dpi_widget.findChild(QLabel, "DPI_Y_Value")
         slider_lock = dpi_widget.findChild(QToolButton, "LockXY")
 
+        tokens = self.appdata.theme.tokens
+
         # Button group must be attached to class otherwise GC will destroy it
         self.stage_buttons_group = QButtonGroup()
         self.stage_buttons_group.setExclusive(False)
@@ -1240,7 +1335,7 @@ class SpecialControls(shared.TabData):
             slider_lock.setChecked(True)
 
         # Update grid when moving sliders
-        grid.setStyleSheet("QTableView { background-color: #000; gridline-color: #008000; }")
+        grid.setStyleSheet("QTableView {{ background-color: {0}; gridline-color: {1}; }}".format(tokens["sunk"], tokens["ctl"]))
         grid_squares = 100
         grid_min_size = 2
         grid_max_size = 66
@@ -1359,6 +1454,7 @@ class SpecialControls(shared.TabData):
         for index, value in enumerate(stages):
             dpi_x, dpi_y = value
             button = QPushButton()
+            button.setProperty("role", "pill")
             button.setCheckable(True)
             if device.dpi.x == dpi_x and device.dpi.y == dpi_y:
                 button.setChecked(True)
@@ -1371,6 +1467,7 @@ class SpecialControls(shared.TabData):
         self.stage_buttons_group.buttonClicked.connect(_set_dpi_by_button)
 
         edit_btn = QPushButton()
+        edit_btn.setProperty("role", "pill")
         edit_btn.setText(self._("Edit"))
         edit_btn.setToolTip(self._("Edit DPI Stages"))
         edit_btn.setIcon(self.widgets.get_icon_qt("general", "edit"))
@@ -1380,7 +1477,7 @@ class SpecialControls(shared.TabData):
 
         _refresh_grid_size()
 
-        return self.widgets.create_row_widget(self._("DPI"), [stage_widget, dpi_widget], vertical=True)
+        return self.widgets.create_row_widget("", [stage_widget, dpi_widget], vertical=True)
 
     def create_programmable_keys_control(self, path):
         """
@@ -1392,6 +1489,7 @@ class SpecialControls(shared.TabData):
 
         button = QPushButton()
         button.setText(self._("Open Input Remapper"))
+        button.setProperty("role", "pill")
         button.clicked.connect(_open_input_remapper)
 
         spacer = QWidget()
@@ -1416,6 +1514,7 @@ class SpecialControls(shared.TabData):
 
         button = QPushButton()
         button.setText(self._("Usage Instructions"))
+        button.setProperty("role", "pill")
         button.clicked.connect(_open_macro_dialog)
 
         spacer = QWidget()

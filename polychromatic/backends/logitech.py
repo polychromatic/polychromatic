@@ -493,6 +493,9 @@ class LogitechBackend(Backend):
             param.icon = self.get_icon("params", data)
             param.colours_required = count
             param.default = data == "single"
+            if count == 3:
+                # Names for each colour, used by the Controller
+                param.colour_labels = [self._("Left"), self._("Centre"), self._("Right")]
             static.parameters.append(param)
 
         options = [
