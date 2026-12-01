@@ -345,8 +345,14 @@ class OpenRazerBackend(Backend):
 
             def sync(self, stages):
                 """OpenRazer's "dpi_stages" setter expects: [active_stage, [stages: (x,y), (x,y)]"""
-                stages = [(stage[0], stage[1]) for stage in stages]
-                self._rdevice.dpi_stages = (1, stages)
+                stages = [(int(stage[0]), int(stage[1])) for stage in stages]
+                # Stay on the stage the mouse is using (if it still exists) instead of jumping to stage 1
+                try:
+                    active = int(self._rdevice.dpi_stages[0])
+                except Exception:
+                    active = 1
+                active = max(1, min(active, len(stages)))
+                self._rdevice.dpi_stages = (active, stages)
 
         if rdevice.has("dpi_stages"):
             dpi = SyncDPI(rdevice)
@@ -380,6 +386,15 @@ class OpenRazerBackend(Backend):
         dpi.default_stages = []
         for value in stages:
             dpi.default_stages.append([value, value])
+
+        # Prefer the stages stored on the mouse itself (cycled by its DPI button)
+        if rdevice.has("dpi_stages"):
+            try:
+                hw_stages = [[int(x), int(y)] for x, y in rdevice.dpi_stages[1]]
+                if hw_stages:
+                    dpi.default_stages = hw_stages
+            except Exception as e:
+                self.debug("Could not read DPI stages from {0}: {1}".format(rdevice.name, e))
 
         return dpi
 
