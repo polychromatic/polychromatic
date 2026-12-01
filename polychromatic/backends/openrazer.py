@@ -263,6 +263,9 @@ class OpenRazerBackend(Backend):
         if rdevice.has("game_mode_led"):
             main_zone.options.append(self._get_game_mode_option(rdevice))
 
+        if rdevice.has("game_mode_keys"):
+            main_zone.options += self._get_game_mode_key_options(rdevice)
+
         if rdevice.has("keyswitch_optimization"):
             main_zone.options.append(self._get_keyswitch_option(rdevice))
 
@@ -278,7 +281,246 @@ class OpenRazerBackend(Backend):
         if rdevice.has("scroll_mode") or rdevice.has("scroll_acceleration") or rdevice.has("scroll_smart_reel"):
             main_zone.options += self._get_scroll_options(rdevice)
 
+        if rdevice.has("equalizer") or rdevice.has("sidetone") or rdevice.has("dnd"):
+            main_zone.options += self._get_headset_audio_options(rdevice)
+
         return device
+
+    def _get_headset_audio_options(self, rdevice):
+        """
+        Returns Backend.Option derivative objects for headset audio settings
+        (on-device equalizer, EQ presets, sidetone, do not disturb).
+        Requires the razer.device.audio API (BlackShark headsets).
+        """
+        options = []
+
+        if rdevice.has("equalizer") and rdevice.has("equalizer_preset"):
+            options += self._get_headset_eq_options(rdevice)
+
+        if rdevice.has("sidetone"):
+            class SidetoneOption(Backend.SliderOption):
+                def __init__(self, rdevice):
+                    super().__init__()
+                    self._rdevice = rdevice
+                    self.uid = "sidetone"
+                    self.min = 0
+                    self.max = 100
+                    self.step = 10
+                    self.suffix = "%"
+                    self.suffix_plural = "%"
+
+                def refresh(self):
+                    self.value = int(self._rdevice.sidetone)
+
+                def apply(self, new_value):
+                    self._rdevice.sidetone = int(new_value)
+
+            option = SidetoneOption(rdevice)
+            option.label = self._("Sidetone")
+            option.icon = self.get_icon("options", "reactive")
+            options.append(option)
+
+        if rdevice.has("dnd"):
+            class DndOption(Backend.ToggleOption):
+                def __init__(self, rdevice):
+                    super().__init__()
+                    self._rdevice = rdevice
+                    self.uid = "dnd"
+
+                def refresh(self):
+                    self.active = bool(self._rdevice.dnd)
+
+                def apply(self, enabled):
+                    self._rdevice.dnd = bool(enabled)
+
+            option = DndOption(rdevice)
+            option.label = self._("Do Not Disturb")
+            option.label_toggle = self._("Enabled")
+            option.icon = self.get_icon("options", "sleep")
+            options.append(option)
+
+        return options
+
+    def _get_headset_eq_options(self, rdevice):
+        """
+        Equalizer presets and band sliders for BlackShark headsets, modelled on
+        Razer Synapse.
+
+        The headset has one writable EQ curve (the "custom" slot). Synapse's
+        presets are sent as curves through that slot, so this keeps every
+        preset's curve on the computer (seeded with Synapse's defaults) and
+        writes the selected one to the headset. Moving a slider edits the
+        currently selected preset, like in Synapse.
+
+        Stored in headset_eq.json in the backend storage path, per serial.
+        """
+        import json
+        import time
+
+        # (id, label, Synapse default curve 31 Hz .. 16 kHz)
+        presets = [
+            ("stereo_game", self._("Stereo: Game"), [-3, -3, -4, 0, 5, 5, 4, 1, 0, -1]),
+            ("stereo_movie", self._("Stereo: Movie"), [4, 4, 3, 0, -3, -1, 3, 5, 2, 1]),
+            ("stereo_music", self._("Stereo: Music"), [2, 2, 1, 1, 2, 3, 3, 3, 1, 0]),
+            ("stereo_custom", self._("Stereo: Custom"), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+            ("thx_apex", "THX: Apex Legends", [-1, 0, 0, 0, -1, 0, 2, 3, 2, 3]),
+            ("thx_cod", "THX: Call of Duty", [-2, 0, 3, 3, 3, 3, 0, 0, 0, 0]),
+            ("thx_csgo", "THX: CS:GO", [-5, -4, 3, 5, 3, -2, 1, 5, 4, -4]),
+            ("thx_fortnite", "THX: Fortnite", [-4, 5, 5, 3, -2, 3, 4, 4, -1, 4]),
+            ("thx_valorant", "THX: Valorant", [0, 0, 0, 0, 0, 1, 4, 4, 4, -3]),
+        ]
+        defaults = {pid: curve for pid, _, curve in presets}
+        bands = ["31 Hz", "63 Hz", "125 Hz", "250 Hz", "500 Hz", "1 kHz", "2 kHz", "4 kHz", "8 kHz", "16 kHz"]
+        serial = str(rdevice.serial)
+        config_dir = self.get_backend_storage_path()
+        config_path = os.path.join(config_dir, "headset_eq.json")
+
+        class HeadsetEQState(object):
+            """Per-preset curves and the selected preset, shared by all EQ controls."""
+            def __init__(self, rdevice):
+                self._rdevice = rdevice
+                self.active = "stereo_music"
+                self.curves = {pid: list(curve) for pid, curve in defaults.items()}
+                self._device_curve = None
+                self._device_time = 0
+                self._load()
+
+            def _load(self):
+                try:
+                    with open(config_path) as f:
+                        data = json.load(f).get(serial, {})
+                except (OSError, ValueError):
+                    data = {}
+                if data.get("active") in defaults:
+                    self.active = data["active"]
+                for pid, curve in data.get("curves", {}).items():
+                    if pid in defaults and isinstance(curve, list) and len(curve) == 10:
+                        self.curves[pid] = [max(-5, min(5, int(v))) for v in curve]
+
+            def save(self):
+                try:
+                    with open(config_path) as f:
+                        everything = json.load(f)
+                except (OSError, ValueError):
+                    everything = {}
+                everything[serial] = {"active": self.active, "curves": self.curves}
+                os.makedirs(config_dir, exist_ok=True)
+                tmp = config_path + ".tmp"
+                with open(tmp, "w") as f:
+                    json.dump(everything, f, indent=2)
+                os.replace(tmp, config_path)
+
+            def device_curve(self):
+                # One cached read for all sliders: each read is a wireless round trip
+                if self._device_curve is None or time.monotonic() - self._device_time > 1:
+                    self._device_curve = [int(v) for v in self._rdevice.equalizer]
+                    self._device_time = time.monotonic()
+                return self._device_curve
+
+            def sync_from_device(self):
+                # If something else (e.g. the headset's EQ button) changed the
+                # sound, adopt a matching preset; otherwise keep ours.
+                try:
+                    current = self.device_curve()
+                except Exception:
+                    return
+                if current == self.curves[self.active]:
+                    return
+                for pid, curve in self.curves.items():
+                    if curve == current:
+                        self.active = pid
+                        return
+
+            def write(self):
+                curve = list(self.curves[self.active])
+                self._rdevice.equalizer = curve
+                self._device_curve = curve
+                self._device_time = time.monotonic()
+                self.save()
+
+        state = HeadsetEQState(rdevice)
+        options = []
+
+        parameters = []
+        for pid, label, _ in presets:
+            param = Backend.Option.Parameter()
+            param.data = pid
+            param.label = label
+            param.icon = self.get_icon("options", "wave")
+            parameters.append(param)
+
+        class EqualizerPresetOption(Backend.MultipleChoiceOption):
+            def __init__(self, state, parameters):
+                super().__init__()
+                self._state = state
+                self.uid = "equalizer_preset"
+                self.parameters = parameters
+                self.reload_on_change = True
+
+            def refresh(self):
+                self._state.sync_from_device()
+                for param in self.parameters:
+                    param.active = param.data == self._state.active
+
+            def apply(self, new_value):
+                self._state.active = str(new_value)
+                self._state.write()
+
+        option = EqualizerPresetOption(state, parameters)
+        option.label = self._("Equalizer Preset")
+        option.icon = self.get_icon("options", "wave")
+        options.append(option)
+
+        class EqualizerBandOption(Backend.SliderOption):
+            def __init__(self, state, index):
+                super().__init__()
+                self._state = state
+                self._index = index
+                self.uid = "equalizer_band_{0}".format(index)
+                self.min = -5
+                self.max = 5
+                self.step = 1
+                self.suffix = " dB"
+                self.suffix_plural = " dB"
+
+            def refresh(self):
+                self.value = self._state.curves[self._state.active][self._index]
+
+            def apply(self, new_value):
+                # Edits the selected preset, like Synapse
+                self._state.curves[self._state.active][self._index] = int(new_value)
+                self._state.write()
+
+        for index, band in enumerate(bands):
+            option = EqualizerBandOption(state, index)
+            option.label = self._("Equalizer") + " " + band
+            option.icon = self.get_icon("options", "wave")
+            options.append(option)
+
+        class EqualizerResetOption(Backend.ToggleOption):
+            # Shown as a checkbox: ticking it restores the selected preset's
+            # Synapse default curve.
+            def __init__(self, state):
+                super().__init__()
+                self._state = state
+                self.uid = "equalizer_reset"
+                self.reload_on_change = True
+
+            def refresh(self):
+                self.active = False
+
+            def apply(self, enabled):
+                if enabled:
+                    self._state.curves[self._state.active] = list(defaults[self._state.active])
+                    self._state.write()
+
+        option = EqualizerResetOption(state)
+        option.label = self._("Equalizer Reset")
+        option.label_toggle = self._("Restore the default curve of this preset")
+        option.icon = self.get_icon("options", "wave")
+        options.append(option)
+
+        return options
 
     def _get_persistence(self, rzone, zone, serial):
         """
@@ -1407,10 +1649,57 @@ class OpenRazerBackend(Backend):
         option = GameModeOption(rdevice)
         option.label =  self._("Game Mode")
         option.label_toggle = self._("Disable Alt+Tab, Alt+F4 and Win keys")
+        if rdevice.has("game_mode_keys"):
+            # Which keys are blocked is chosen separately (see _get_game_mode_key_options)
+            option.label_toggle = self._("Enabled")
+            # The key checkboxes are only usable while game mode is on
+            option.reload_on_change = True
         option.icon = self.get_icon("options", "game_mode")
         option.icon_enable = self.get_icon("options", "game_mode")
         option.icon_disable = self.get_icon("options", "game_mode_off")
         return option
+
+    def _get_game_mode_key_options(self, rdevice):
+        """
+        Returns toggles choosing which keys the hardware's game mode blocks,
+        like Razer Synapse's "When game mode is enabled" checklist. They are
+        greyed out while game mode is off, as they only take effect then.
+
+        Requires the "game_mode_keys" capability.
+        """
+        keys = [
+            ("super", self._("Disable Windows key")),
+            ("copilot", self._("Disable Copilot key")),
+            ("alt_tab", self._("Disable Alt+Tab")),
+            ("alt_f4", self._("Disable Alt+F4")),
+        ]
+        disabled_hint = self._("Only applies while game mode is enabled")
+
+        class GameModeKeyOption(Backend.ToggleOption):
+            def __init__(self, rdevice, key):
+                super().__init__()
+                self._rdevice = rdevice
+                self._key = key
+                self.uid = "game_mode_key_" + key
+                self.enabled = True
+                self.disabled_hint = disabled_hint
+
+            def refresh(self):
+                self.active = bool(self._rdevice.game_mode_keys.get(self._key))
+                self.enabled = bool(self._rdevice.game_mode_led)
+
+            def apply(self, enabled):
+                self._rdevice.game_mode_keys = {self._key: bool(enabled)}
+
+        options = []
+        for index, (key, toggle_label) in enumerate(keys):
+            option = GameModeKeyOption(rdevice, key)
+            # One heading for the group, like Synapse's checklist
+            option.label = self._("When game mode is enabled:") if index == 0 else ""
+            option.label_toggle = toggle_label
+            option.icon = self.get_icon("options", "game_mode")
+            options.append(option)
+        return options
 
     def _get_battery_options(self, rdevice):
         """
