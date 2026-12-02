@@ -133,6 +133,13 @@
                <number>0</number>
               </property>
               <item>
+               <widget class="QCheckBox" name="Animations">
+                <property name="text">
+                 <string>Animate changes</string>
+                </property>
+               <property name="role" stdset="0"><string notr="true">switch</string></property></widget>
+              </item>
+              <item>
                <widget class="QCheckBox" name="DownloadDeviceImages">
                 <property name="text">
                  <string>Download device images</string>

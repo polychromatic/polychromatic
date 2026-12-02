@@ -285,6 +285,7 @@ class MainWindow(QMainWindow):
                 app.tab_devices.refresh_nav()
             return _change_tab()
 
+        tabs.currentChanged.connect(lambda index: controller.motion.fade_in(tabs.widget(index)))
         tabs.currentChanged.connect(_change_tab)
 
         # Press F5 to refresh tab

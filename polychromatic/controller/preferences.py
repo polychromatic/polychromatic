@@ -40,6 +40,7 @@ class PreferencesWindow(shared.TabData):
         self.options = [
             # [group, item, <Qt object>, Qt object name, Inverted?]
             # -- General
+            ["controller", "animations", QCheckBox, "Animations", False],
             ["controller", "download_device_images", QCheckBox, "DownloadDeviceImages", False],
             ["controller", "landing_tab", QComboBox, "LandingTabCombo", False],
 

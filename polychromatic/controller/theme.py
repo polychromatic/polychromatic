@@ -137,6 +137,9 @@ class ThemeManager(object):
         """
         from PyQt6.QtGui import QFont
 
+        from . import motion
+        motion.set_enabled(self.appdata.preferences["controller"].get("animations", True))
+
         self.mode = resolve_mode(self.preference, self.system_is_dark())
         tokens = self.tokens
 

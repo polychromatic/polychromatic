@@ -25,7 +25,7 @@ from polychromatic.procpid import DeviceSoftwareState
 from .. import bulkapply, common
 from .. import preferences as pref
 from ..backends._backend import Backend as Backend
-from . import components, shared
+from . import components, motion, shared
 
 # Error codes
 ERROR_NO_DEVICE = 0
@@ -53,6 +53,9 @@ class DevicesTab(shared.TabData):
         self.nav_buttons = {}
         self.preview = None
         self.zone_colour_positions = {}
+        self.rendered = None        # Key of the page showing now
+        self.reloading = False
+        self.last_lighting = {}     # Serial: (colours, level) last drawn
 
         # UI Elements
         self.Contents = self.main_window.findChild(QWidget, "DeviceContents")
@@ -131,6 +134,9 @@ class DevicesTab(shared.TabData):
         self.nav_layout.addWidget(button)
 
     def _nav_clicked(self, key, opener):
+        # Another page being shown fades in as a whole
+        if key != self.selected and self.tabs.currentIndex() == 0:
+            motion.fade_in(self.Contents)
         self.selected = key
 
         if self.tabs.currentIndex() != 0:
@@ -208,6 +214,7 @@ class DevicesTab(shared.TabData):
         layout = self.Contents.layout()
         shared.clear_layout(layout)
         self.preview = None
+        self.rendered = None
         return layout
 
     def open_device(self, device: Backend.DeviceItem):
@@ -215,8 +222,19 @@ class DevicesTab(shared.TabData):
         Show details and controls for changing the current hardware state
         of the specified device.
         """
+        # Drawing waits until the page is complete, so it does not flicker
+        self.Contents.setUpdatesEnabled(False)
+        try:
+            self._open_device(device)
+        finally:
+            self.Contents.setUpdatesEnabled(True)
+
+    def _open_device(self, device: Backend.DeviceItem):
         self.current_device = device
         self.selected = ("device", device.serial)
+
+        # Reloading the page after a change keeps what was on screen to blend from
+        self.reloading = self.rendered == self.selected
         self._highlight_nav()
 
         # Keyboard users stay on the same control when the page is rebuilt
@@ -320,6 +338,7 @@ class DevicesTab(shared.TabData):
 
         layout.addStretch()
         self._restore_focus(focus_key)
+        self.rendered = self.selected
         self.set_cursor_normal()
 
     def reload_device(self):
@@ -421,7 +440,9 @@ class DevicesTab(shared.TabData):
             return
 
         sw_effect = DeviceSoftwareState(self.current_device.serial).get_effect()
-        self.preview.set_lighting(*self._get_preview_lighting(self.current_device, sw_effect))
+        lighting = self._get_preview_lighting(self.current_device, sw_effect)
+        self.last_lighting[self.current_device.serial] = lighting
+        self.preview.set_lighting(*lighting)
 
     def _create_hero(self, device, brightness, sw_effect):
         """
@@ -435,7 +456,9 @@ class DevicesTab(shared.TabData):
         layout.setSpacing(24)
 
         colours, level = self._get_preview_lighting(device, sw_effect)
-        self.preview = components.DevicePreview(device.form_factor["id"], colours, level)
+        previous = self.last_lighting.get(device.serial) if self.reloading else None
+        self.preview = components.DevicePreview(device.form_factor["id"], colours, level, previous)
+        self.last_lighting[device.serial] = (colours, level)
         layout.addWidget(self.preview, 1)
 
         if isinstance(brightness, Backend.SliderOption):
@@ -513,12 +536,26 @@ class DevicesTab(shared.TabData):
         slider.setAccessibleName(option.label)
         slider.setProperty("focusKey", f"slider:{option.uid}:{id(option)}")
 
-        debounce_timer = QTimer(slider)
-        debounce_timer.setSingleShot(True)
+        # The light follows the handle while it is dragged. A change is sent
+        # at once, then no more often than every 60 ms; the last value always
+        # gets sent.
+        throttle_timer = QTimer(slider)
+        throttle_timer.setSingleShot(True)
+        pending = []
 
         def _slider_changed(value):
             on_moved(value)
-            debounce_timer.start(100)
+            if throttle_timer.isActive():
+                pending[:] = [True]
+                return
+            _apply_value()
+            throttle_timer.start(60)
+
+        def _throttle_ended():
+            if pending:
+                pending.clear()
+                _apply_value()
+                throttle_timer.start(60)
 
         def _apply_value():
             value = slider.value()
@@ -532,7 +569,7 @@ class DevicesTab(shared.TabData):
             self._refresh_preview()
 
         slider.valueChanged.connect(_slider_changed)
-        debounce_timer.timeout.connect(_apply_value)
+        throttle_timer.timeout.connect(_throttle_ended)
         return slider
 
     def _create_control_toggle(self, device, option: Backend.ToggleOption):

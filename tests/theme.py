@@ -28,6 +28,17 @@ def _load_theme_module():
 theme = _load_theme_module()
 
 
+def _load_motion_module():
+    path = os.path.join(ROOT, "polychromatic", "controller", "motion.py")
+    spec = importlib.util.spec_from_file_location("controller_motion", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+motion = _load_motion_module()
+
+
 def _read(*parts):
     with open(os.path.join(*parts), "r", encoding="utf-8") as f:
         return f.read()
@@ -177,3 +188,38 @@ class ShapeTest(unittest.TestCase):
         for path, source in _controller_sources().items():
             for character in set(source):
                 self.assertFalse(0x1F000 <= ord(character) <= 0x1FAFF or 0x2600 <= ord(character) <= 0x27BF, f"{character} in {os.path.basename(path)}")
+
+
+class MotionTest(unittest.TestCase):
+    def test_mix_stays_between_the_values(self):
+        self.assertEqual(motion.mix(10, 20, 0), 10)
+        self.assertEqual(motion.mix(10, 20, 1), 20)
+        self.assertEqual(motion.mix(10, 20, 0.5), 15)
+        self.assertEqual(motion.mix(10, 20, 3), 20)
+        self.assertEqual(motion.mix(10, 20, -1), 10)
+
+    def test_colours_blend_and_end_exactly(self):
+        self.assertEqual(motion.mix_hex("#000000", "#FFFFFF", 0), "#000000")
+        self.assertEqual(motion.mix_hex("#102030", "#A0B0C0", 1), "#A0B0C0")
+        self.assertEqual(motion.mix_hex("#000000", "#FEFEFE", 0.5), "#7F7F7F")
+        self.assertEqual(motion.mix_hex("#FF0000", "#FF0000", 0.3), "#FF0000")
+
+    def test_animations_can_be_switched_off(self):
+        motion.set_enabled(False)
+        try:
+            self.assertFalse(motion.is_enabled())
+            # Does nothing, without needing Qt
+            motion.fade_in(object())
+        finally:
+            motion.set_enabled(True)
+        self.assertTrue(motion.is_enabled())
+
+    def test_durations_are_short(self):
+        self.assertLessEqual(motion.DURATION, 300)
+        self.assertLessEqual(motion.DURATION_SHORT, motion.DURATION)
+
+    def test_preference_exists(self):
+        names = set()
+        for element in ElementTree.parse(os.path.join(DATA, "qt", "preferences.ui")).iter():
+            names.add(element.get("name"))
+        self.assertIn("Animations", names)

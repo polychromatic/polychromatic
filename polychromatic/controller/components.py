@@ -5,13 +5,14 @@ data/qt/style.qss by the "role" property. Custom painted widgets take their
 colours from the application palette, so they follow the theme.
 """
 
-from PyQt6.QtCore import QRectF, QSize, Qt
+from PyQt6.QtCore import QEasingCurve, QRectF, QSize, Qt, QVariantAnimation
 from PyQt6.QtGui import (QColor, QIcon, QPainter, QPainterPath, QPalette, QPen,
                          QPixmap)
 from PyQt6.QtWidgets import (QAbstractButton, QFrame, QHBoxLayout, QLabel,
                              QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from ..qt.flowlayout import FlowLayout
+from . import motion
 
 # The device bodies in previews stay dark in both themes, so colours stand out
 BODY_COLOUR = "#14213A"
@@ -204,12 +205,28 @@ class DevicePreview(QWidget):
     """
     A generic drawing of a device, lit with its current colours.
     """
-    def __init__(self, form_factor_id, colours, level=1.0):
+    def __init__(self, form_factor_id, colours, level=1.0, previous=None):
+        """
+        previous is the (colours, level) shown before, so the preview blends
+        from that to the new lighting.
+        """
         super().__init__()
         self.form_factor_id = form_factor_id
         self.colours = []
         self.level = 1.0
-        self.set_lighting(colours, level)
+        self._from = ([], 1.0)
+        self._to = ([], 1.0)
+
+        self._animation = QVariantAnimation(self)
+        self._animation.setDuration(motion.DURATION)
+        self._animation.setStartValue(0.0)
+        self._animation.setEndValue(1.0)
+        self._animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._animation.valueChanged.connect(self._blend)
+
+        if previous:
+            self.set_lighting(*previous, animate=False)
+        self.set_lighting(colours, level, animate=bool(previous))
         self.setMinimumSize(220, 190)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         self.setAccessibleName("Lighting preview")
@@ -217,13 +234,29 @@ class DevicePreview(QWidget):
     def sizeHint(self):
         return QSize(320, 220)
 
-    def set_lighting(self, colours, level):
+    def set_lighting(self, colours, level, animate=True):
         """
         colours is a list of one or more "#RRGGBB" strings, level is 0 to 1.
+        The change is blended from what is shown now, even part way through
+        an earlier change.
         """
         colours = list(colours) or ["#808080"]
-        self.colours = [colours[i % len(colours)] for i in range(3)]
-        self.level = max(0.0, min(1.0, level))
+        target = ([colours[i % len(colours)] for i in range(3)], max(0.0, min(1.0, level)))
+
+        self._animation.stop()
+        if not animate or not motion.is_enabled() or not self.colours:
+            self.colours, self.level = target
+            self.update()
+            return
+
+        self._from = (list(self.colours), self.level)
+        self._to = target
+        self._animation.start()
+
+    def _blend(self, amount):
+        amount = float(amount)
+        self.colours = [motion.mix_hex(start, end, amount) for start, end in zip(self._from[0], self._to[0])]
+        self.level = motion.mix(self._from[1], self._to[1], amount)
         self.update()
 
     def _light(self, index):
