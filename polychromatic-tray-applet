@@ -560,16 +560,6 @@ class PolychromaticTrayApplet(PolychromaticBase):
 
         return submenu_item
 
-    def create_dialog_control(self, option):
-        """
-        Creates a submenu containing the message that would appear in a dialog.
-        """
-        # TODO: When class refactor is completed, use actual dialogs
-        submenu, submenu_item = indicator.create_submenu(option.button_label, True, option.icon)
-        for line in option["message"].split("\n"):
-            indicator.create_menu_item(submenu, line, False)
-        return submenu_item
-
     def create_bulk_menu(self, bulk_menu):
         """
         Creates a submenu containing options to "apply to all" connected devices.

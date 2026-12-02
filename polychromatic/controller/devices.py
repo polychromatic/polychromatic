@@ -877,13 +877,6 @@ class DevicesTab(shared.TabData):
 
         self.widgets.populate_empty_state(layout, title[message_id], subtitle[message_id], buttons[message_id])
 
-    def _open_online_help(self):
-        """
-        Opens the documentation online to learn more about Polychromatic's device
-        functionality.
-        """
-        self.appdata.menubar.online_help()
-
     def _start_troubleshooter(self):
         """
         Starts the specified troubleshooter; the troubleshooter for the only

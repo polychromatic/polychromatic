@@ -278,20 +278,6 @@ class TabData(PolychromaticBase):
         """
         self.status_line.setText(text)
 
-    def create_widget_wrapper_for_control(self, widgets=[]):
-        """
-        Returns a widget surrounding the input list of elements, so they
-        are neatly arranged for display on a row.
-        """
-        widget = QWidget()
-        layout = QHBoxLayout()
-        layout.setContentsMargins(0, 0, 0, 0)
-        widget.setLayout(layout)
-        for child in widgets:
-            layout.addWidget(child)
-        layout.addStretch()
-        return widget
-
 
 # TODO: Review and move to new ControllerBase class?
 class PolychromaticWidgets(PolychromaticBase):

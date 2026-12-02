@@ -418,14 +418,6 @@ def get_colour_list(_):
     return colours
 
 
-def get_custom_icons():
-    """
-    Returns a list of all the icons currently stored in the user's "custom icons"
-    folder. This is used by the icon picker. Save data will reference images
-    by a relative file name.
-    """
-    return os.listdir(path.custom_icons)
-
 
 def init(_):
     """

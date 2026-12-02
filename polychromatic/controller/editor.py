@@ -863,16 +863,6 @@ class VisualEffectEditor(shared.TabData):
     # ----------------------------
     # Common
     # ----------------------------
-    def _redraw_editor(self):
-        """
-        Alias to redraw the effect on the editor, based on the effect type.
-        """
-        aliases = {
-            effects.TYPE_LAYERED: self.open_layer,
-            effects.TYPE_SEQUENCE: self.open_frame
-        }
-        aliases[self.effect_type]()
-
     def _shift_all_positions(self, relative_x, relative_y):
         """
         Offsets the positions of LEDs by the specified relative X or Y value.
@@ -1370,14 +1360,6 @@ class VisualEffectEditor(shared.TabData):
         colours = pref.load_file(self.paths.colours)
 
         # Current colour (picker) and label
-        def _set_custom_colour(new_hex, data):
-            self._set_current_colour(new_hex)
-
-            # Regenerate the colour list if the list has changed.
-            if colours != pref.load_file(self.paths.colours):
-                self.dbg.stdout("Colour list changed, reloading dock...", self.dbg.action, 1)
-                self.load_colours()
-
         # Populate saved colours (and variants)
         def _mk_button(parent_widget, name, hex_value):
             button = QPushButton()
