@@ -39,6 +39,23 @@ def _load_motion_module():
 motion = _load_motion_module()
 
 
+def _load_lighting_module():
+    # The controller package needs Qt to import. Its pure modules do not, so
+    # stand in a package of the same name that only knows where they are.
+    import sys
+    import types
+    name = "controller_pure"
+    package = sys.modules.get(name)
+    if package is None:
+        package = types.ModuleType(name)
+        package.__path__ = [os.path.join(ROOT, "polychromatic", "controller")]
+        sys.modules[name] = package
+    return importlib.import_module(name + ".lighting")
+
+
+lighting = _load_lighting_module()
+
+
 def _read(*parts):
     with open(os.path.join(*parts), "r", encoding="utf-8") as f:
         return f.read()
@@ -223,3 +240,157 @@ class MotionTest(unittest.TestCase):
         for element in ElementTree.parse(os.path.join(DATA, "qt", "preferences.ui")).iter():
             names.add(element.get("name"))
         self.assertIn("Animations", names)
+
+
+class LightingTest(unittest.TestCase):
+    def zone(self, effect, **kwargs):
+        return lighting.ZoneLighting("main", effect, **kwargs)
+
+    def test_off_is_dark(self):
+        self.assertEqual(lighting.colour_at(self.zone("none"), 1, 0.5, 0.5)[1], 0)
+
+    def test_static_shows_the_chosen_colour_everywhere(self):
+        zone = self.zone("static", colours=["#123456"])
+        for x in (0, 0.5, 1):
+            self.assertEqual(lighting.colour_at(zone, 9, x, 0.5), ("#123456", 1.0))
+
+    def test_three_colours_are_left_centre_right(self):
+        zone = self.zone("static", colours=["#FF0000", "#00FF00", "#0000FF"])
+        self.assertEqual(lighting.colour_at(zone, 0, 0.0, 0.5)[0], "#FF0000")
+        self.assertEqual(lighting.colour_at(zone, 0, 0.5, 0.5)[0], "#00FF00")
+        self.assertEqual(lighting.colour_at(zone, 0, 1.0, 0.5)[0], "#0000FF")
+
+    def test_spectrum_changes_over_time_but_not_across_the_device(self):
+        zone = self.zone("spectrum")
+        self.assertEqual(lighting.colour_at(zone, 1, 0, 0)[0], lighting.colour_at(zone, 1, 1, 1)[0])
+        self.assertNotEqual(lighting.colour_at(zone, 0, 0, 0)[0], lighting.colour_at(zone, 2, 0, 0)[0])
+
+    def test_spectrum_repeats_after_one_period(self):
+        zone = self.zone("spectrum")
+        self.assertEqual(lighting.colour_at(zone, 0, 0, 0)[0],
+                         lighting.colour_at(zone, lighting.SPECTRUM_PERIOD, 0, 0)[0])
+
+    def test_wave_varies_across_the_device(self):
+        zone = self.zone("wave")
+        self.assertNotEqual(lighting.colour_at(zone, 0, 0.1, 0.5)[0], lighting.colour_at(zone, 0, 0.6, 0.5)[0])
+
+    def test_wave_direction_reverses_the_travel(self):
+        # A feature of the wave at x=0.2 moves to larger x going right
+        # and smaller x going left.
+        period = lighting.SPECTRUM_PERIOD
+        right = self.zone("wave", direction=1)
+        left = self.zone("wave", direction=-1)
+        start = lighting.colour_at(right, 0, 0.2, 0.5)[0]
+        self.assertEqual(lighting.colour_at(right, period * 0.1, 0.3, 0.5)[0], start)
+        self.assertEqual(lighting.colour_at(left, period * 0.1, 0.1, 0.5)[0],
+                         lighting.colour_at(left, 0, 0.2, 0.5)[0])
+
+    def test_vertical_wave_ignores_x(self):
+        zone = self.zone("wave", axis="y")
+        self.assertEqual(lighting.colour_at(zone, 0, 0.1, 0.4)[0], lighting.colour_at(zone, 0, 0.9, 0.4)[0])
+        self.assertNotEqual(lighting.colour_at(zone, 0, 0.5, 0.1)[0], lighting.colour_at(zone, 0, 0.5, 0.7)[0])
+
+    def test_wheel_depends_on_the_angle(self):
+        zone = self.zone("wheel")
+        self.assertNotEqual(lighting.colour_at(zone, 0, 1.0, 0.5)[0], lighting.colour_at(zone, 0, 0.0, 0.5)[0])
+        self.assertEqual(lighting.colour_at(zone, 0, 1.0, 0.5)[0], lighting.colour_at(zone, 0, 0.9, 0.5)[0])
+
+    def test_breathing_goes_dark_and_comes_back(self):
+        zone = self.zone("breath", colours=["#336699"], variant="single")
+        self.assertAlmostEqual(lighting.colour_at(zone, 0, 0, 0)[1], 0, places=6)
+        self.assertAlmostEqual(lighting.colour_at(zone, 2.0, 0, 0)[1], 1, places=6)
+        self.assertEqual(lighting.colour_at(zone, 2.0, 0, 0)[0], "#336699")
+
+    def test_two_colour_breathing_alternates(self):
+        zone = self.zone("breath", colours=["#FF0000", "#0000FF"], variant="dual")
+        first = lighting.colour_at(zone, 2.0, 0, 0)[0]
+        second = lighting.colour_at(zone, 6.0, 0, 0)[0]
+        self.assertEqual({first, second}, {"#FF0000", "#0000FF"})
+
+    def test_blinking_is_on_then_off(self):
+        zone = self.zone("blinking", colours=["#FFFFFF"])
+        self.assertEqual(lighting.colour_at(zone, 0.1, 0, 0)[1], 1.0)
+        self.assertEqual(lighting.colour_at(zone, 0.9, 0, 0)[1], 0.0)
+
+    def test_reactive_fades_faster_when_fast(self):
+        fast = self.zone("reactive", colours=["#FF00FF"], speed=0.5)
+        slow = self.zone("reactive", colours=["#FF00FF"], speed=2)
+        count = 3
+        for seconds in [step / 10 for step in range(0, 60)]:
+            for zone in (fast, slow):
+                intensity = lighting.colour_at(zone, seconds, 0.5, 0.5, 0, count)[1]
+                self.assertTrue(0 <= intensity <= 1)
+        # Over the same moments the slower fade has more light on average
+        def average(zone):
+            values = [lighting.colour_at(zone, step / 10, 0.5, 0.5, 0, count)[1] for step in range(0, 200)]
+            return sum(values) / len(values)
+        self.assertGreater(average(slow), average(fast))
+
+    def test_everything_stays_in_range(self):
+        for effect in ("static", "on", "spectrum", "wave", "wheel", "breath", "pulsate", "blinking",
+                       "reactive", "ripple", "starlight", "software", "none", "unknown"):
+            zone = self.zone(effect, colours=["#FF0000", "#00FF00"], variant="random", speed=2)
+            for step in range(0, 80):
+                colour, intensity = lighting.colour_at(zone, step * 0.37, (step % 7) / 6, (step % 5) / 4, step, 87, 3.0)
+                self.assertRegex(colour, r"^#[0-9A-F]{6}$")
+                self.assertTrue(0 <= intensity <= 1, (effect, intensity))
+
+    def test_same_time_gives_the_same_picture(self):
+        zone = self.zone("starlight", colours=["#FFFFFF"], variant="random", speed=2)
+        first = [lighting.colour_at(zone, 4.2, 0, 0, i, 87) for i in range(87)]
+        second = [lighting.colour_at(zone, 4.2, 0, 0, i, 87) for i in range(87)]
+        self.assertEqual(first, second)
+
+    def test_brightness_scales_the_colour(self):
+        dim = self.zone("static", colours=["#FFFFFF"], level=0.25)
+        full = self.zone("static", colours=["#FFFFFF"], level=1)
+        off = self.zone("static", colours=["#FFFFFF"], level=0)
+        self.assertEqual(lighting.lit_colour(full, 0, "#000000", 0, 0), "#FFFFFF")
+        self.assertEqual(lighting.lit_colour(off, 0, "#000000", 0, 0), "#000000")
+        self.assertEqual(lighting.lit_colour(dim, 0, "#000000", 0, 0), "#404040")
+
+    def test_still_picture_of_animated_effects_is_lit(self):
+        for effect in ("breath", "pulsate", "reactive", "ripple", "starlight"):
+            zone = self.zone(effect, colours=["#FF0000"], variant="single", speed=2)
+            lit = max(lighting.colour_at(zone, lighting.still_time(zone), (i % 9) / 8, (i % 5) / 4, i, 87, 3.0)[1]
+                      for i in range(87))
+            self.assertGreater(lit, 0.2, effect)
+
+    def test_keyboard_layout_is_full_size(self):
+        keys, width, height = lighting.keyboard_layout()
+        self.assertEqual(len(keys), 87)
+        self.assertEqual(width, 18.25)
+        for x, y, w, h in keys:
+            self.assertGreaterEqual(x, 0)
+            self.assertLessEqual(x + w, width + 1e-9)
+        # No two keys overlap
+        for first in range(len(keys)):
+            for second in range(first + 1, len(keys)):
+                a, b = keys[first], keys[second]
+                if a[1] == b[1]:
+                    self.assertTrue(a[0] + a[2] <= b[0] + 1e-9 or b[0] + b[2] <= a[0] + 1e-9)
+
+    def test_arrow_keys_sit_under_the_navigation_block(self):
+        keys, width, height = lighting.keyboard_layout()
+        last_row = max(key[1] for key in keys)
+        arrows = [key for key in keys if key[1] == last_row and key[0] >= 15]
+        self.assertEqual([key[0] for key in arrows], [15.25, 16.25, 17.25])
+        up = [key for key in keys if key[1] == last_row - 1 and key[0] >= 15]
+        self.assertEqual([key[0] for key in up], [16.25])
+
+    def test_wave_parameters_become_direction_and_axis(self):
+        up = lighting.describe("main", "wave", 1, form_factor="mouse")
+        down = lighting.describe("main", "wave", 2, form_factor="mouse")
+        right = lighting.describe("main", "wave", "1", form_factor="keyboard")
+        self.assertEqual((up.axis, up.direction), ("y", 1))
+        self.assertEqual((down.axis, down.direction), ("y", -1))
+        self.assertEqual((right.axis, right.direction), ("x", 1))
+
+    def test_effect_parameters_become_speed_and_variant(self):
+        self.assertEqual(lighting.describe("main", "reactive", 1).speed, 0.5)
+        self.assertEqual(lighting.describe("main", "reactive", 4).speed, 2.0)
+        star = lighting.describe("main", "starlight", "dual:1")
+        self.assertEqual((star.variant, star.speed), ("dual", 1))
+        self.assertEqual(lighting.describe("main", "breath", "random").variant, "random")
+        self.assertEqual(lighting.describe("main", "breath", None).variant, "")
+        self.assertEqual(lighting.describe("main", "starlight", "junk").speed, 2)

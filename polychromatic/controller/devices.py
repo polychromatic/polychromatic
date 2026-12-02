@@ -25,7 +25,7 @@ from polychromatic.procpid import DeviceSoftwareState
 from .. import bulkapply, common
 from .. import preferences as pref
 from ..backends._backend import Backend as Backend
-from . import components, motion, shared
+from . import components, lighting, motion, preview, shared
 
 # Error codes
 ERROR_NO_DEVICE = 0
@@ -34,9 +34,6 @@ ERROR_NO_BACKEND = 2
 
 # Saved colours offered on the page. The colour picker lists all of them.
 SWATCH_LIMIT = 8
-
-# Stand-in colours for previewing effects that choose their own
-MULTICOLOUR_PREVIEW = ["#28B67A", "#2F7DE1", "#E0483A"]
 
 
 class DevicesTab(shared.TabData):
@@ -55,7 +52,7 @@ class DevicesTab(shared.TabData):
         self.zone_colour_positions = {}
         self.rendered = None        # Key of the page showing now
         self.reloading = False
-        self.last_lighting = {}     # Serial: (colours, level) last drawn
+        self.last_lighting = {}     # Serial: ZoneLightings last drawn
 
         # UI Elements
         self.Contents = self.main_window.findChild(QWidget, "DeviceContents")
@@ -400,14 +397,15 @@ class DevicesTab(shared.TabData):
 
     def _get_preview_lighting(self, device, sw_effect):
         """
-        Returns (list of colours, brightness from 0 to 1) to draw the preview.
+        Returns a lighting.ZoneLighting for each zone that has lighting, with
+        what is selected for it: the effect, its option, colours and
+        brightness.
         """
-        colours = []
-        levels = []
-        multi_zone = len(device.zones) > 1
+        zones = []
+        form_factor = device.form_factor["id"]
 
         for zone in device.zones:
-            brightness = None
+            brightness = 1.0
             for option in zone.options:
                 if option.uid != "brightness":
                     continue
@@ -417,32 +415,29 @@ class DevicesTab(shared.TabData):
                     brightness = 1.0 if option.active else 0.0
 
             effect = self.middleman.get_active_effect(zone)
-            if effect and effect.uid == "none":
-                brightness = 0.0
-            if brightness is not None:
-                levels.append(brightness)
+            if not effect:
+                continue
 
-            if effect and effect.uid != "none":
-                required = self.middleman.get_active_colours_required(effect)
-                if required:
-                    shown = effect.colours[:1] if multi_zone else effect.colours[:required]
-                    colours += shown
-                else:
-                    colours += MULTICOLOUR_PREVIEW
+            if sw_effect:
+                zones.append(lighting.ZoneLighting(zone.zone_id, "software", level=brightness))
+                continue
 
-        if sw_effect:
-            colours = MULTICOLOUR_PREVIEW
+            parameter = self.middleman.get_active_parameter(effect)
+            required = self.middleman.get_active_colours_required(effect)
+            zones.append(lighting.describe(
+                zone.zone_id, effect.uid, parameter.data if parameter else None,
+                effect.colours[:required] if required else [], brightness, form_factor))
 
-        return colours, max(levels) if levels else 1.0
+        return zones
 
     def _refresh_preview(self):
         if not self.preview:
             return
 
         sw_effect = DeviceSoftwareState(self.current_device.serial).get_effect()
-        lighting = self._get_preview_lighting(self.current_device, sw_effect)
-        self.last_lighting[self.current_device.serial] = lighting
-        self.preview.set_lighting(*lighting)
+        zones = self._get_preview_lighting(self.current_device, sw_effect)
+        self.last_lighting[self.current_device.serial] = zones
+        self.preview.set_lighting(zones)
 
     def _create_hero(self, device, brightness, sw_effect):
         """
@@ -455,10 +450,10 @@ class DevicesTab(shared.TabData):
         layout.setContentsMargins(10, 4, 10, 4)
         layout.setSpacing(24)
 
-        colours, level = self._get_preview_lighting(device, sw_effect)
+        zones = self._get_preview_lighting(device, sw_effect)
         previous = self.last_lighting.get(device.serial) if self.reloading else None
-        self.preview = components.DevicePreview(device.form_factor["id"], colours, level, previous)
-        self.last_lighting[device.serial] = (colours, level)
+        self.preview = preview.DevicePreview(device.form_factor["id"], zones, previous)
+        self.last_lighting[device.serial] = zones
         layout.addWidget(self.preview, 1)
 
         if isinstance(brightness, Backend.SliderOption):
