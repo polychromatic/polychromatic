@@ -778,7 +778,7 @@ class DevicesTab(shared.TabData):
             return card
 
         active = self.middleman.get_active_parameter(option)
-        number = components.label(str(active.data) if active else "–", "number", False)
+        number = components.label(str(active.data) if active else "–", "figure", False)
         unit = components.label("DPI", "unit", False)
         unit.setAlignment(Qt.AlignmentFlag.AlignBottom)
         card.add(components.row([number, unit]))

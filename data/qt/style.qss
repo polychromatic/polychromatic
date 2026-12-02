@@ -97,6 +97,12 @@ QLabel[role="number"] {
     font-weight: 300;
 }
 
+/* A second number on the same page, so brightness stays the main one */
+QLabel[role="figure"] {
+    font-size: 32px;
+    font-weight: 300;
+}
+
 QLabel[role="unit"] {
     color: @text2@;
     font-size: 18px;
