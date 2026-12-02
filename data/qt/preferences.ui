@@ -518,11 +518,11 @@
            </item>
            <item row="1" column="1">
             <widget class="QLabel" name="DPIStagesMoved">
-             <property name="enabled">
-              <bool>false</bool>
-             </property>
              <property name="text">
-              <string>Now stored per-device: Click "Edit" for the DPI in the Devices tab.</string>
+              <string>Now stored per device. Choose "Edit" under Pointer speed on the device page.</string>
+             </property>
+             <property name="role" stdset="0">
+              <string>muted</string>
              </property>
             </widget>
            </item>

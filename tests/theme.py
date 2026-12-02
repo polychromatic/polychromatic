@@ -152,3 +152,28 @@ class InterfaceFilesTest(unittest.TestCase):
 
         for role in roles:
             self.assertIn(f"[role=\"{role}\"]", stylesheet, role)
+
+
+class ShapeTest(unittest.TestCase):
+    """
+    Mechanical checks that keep the interface consistent.
+    """
+    # Small parts, controls, cards, pills (half of their height), and the
+    # sizes of handles and scroll bars
+    RADII = {0, 3, 4, 7, 8, 10, 12, 15, 16, 18, 20}
+
+    def setUp(self):
+        self.stylesheet = _read(DATA, "qt", "style.qss")
+
+    def test_corner_radii_follow_the_scale(self):
+        radii = {int(value) for value in re.findall(r"border-radius:\s*(\d+)", self.stylesheet)}
+        self.assertEqual(radii - self.RADII, set())
+
+    def test_only_the_hero_has_a_gradient(self):
+        self.assertEqual(len(re.findall(r"gradient\(", self.stylesheet)), 1)
+        self.assertIn("gradient", re.search(r"QFrame\[role=\"hero\"\]\s*\{[^}]*\}", self.stylesheet).group(0))
+
+    def test_no_emoji_in_the_interface_code(self):
+        for path, source in _controller_sources().items():
+            for character in set(source):
+                self.assertFalse(0x1F000 <= ord(character) <= 0x1FAFF or 0x2600 <= ord(character) <= 0x27BF, f"{character} in {os.path.basename(path)}")

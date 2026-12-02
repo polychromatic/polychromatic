@@ -14,8 +14,8 @@ from PyQt6.QtCore import QSize, Qt, QTimer
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
                              QDialog, QDialogButtonBox, QGridLayout,
-                             QHBoxLayout, QLabel, QPushButton, QSizePolicy,
-                             QSlider, QTableWidget, QTableWidgetItem,
+                             QHBoxLayout, QLabel, QPushButton, QScrollArea,
+                             QSizePolicy, QSlider, QTableWidget, QTableWidgetItem,
                              QTabWidget, QToolButton, QTreeWidget,
                              QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -290,8 +290,6 @@ class DevicesTab(shared.TabData):
         # General device controls
         dpi_card = self._create_pointer_card(device)
 
-        # TODO: Button to set compatible software effects - or as "Custom" effect?
-
         # -- Information about OpenRazer daemon's built-in macro feature (deprecated)
         if device.has_macro_keys:
             other_widgets.append(self.special_controls.create_openrazer_macro_control())
@@ -326,9 +324,17 @@ class DevicesTab(shared.TabData):
 
     def reload_device(self):
         """
-        Reloads the current device page.
+        Reloads the current device page, staying at the same place on it.
         """
+        scroll_area = self.main_window.findChild(QScrollArea, "DeviceScrollArea")
+        scroll_bar = scroll_area.verticalScrollBar() if scroll_area else None
+        position = scroll_bar.value() if scroll_bar else 0
+
         self.open_device(self.current_device)
+
+        # The new page has no height until the layout has run
+        if scroll_bar and position:
+            QTimer.singleShot(0, lambda: scroll_bar.setValue(position))
 
     def _reload_all(self):
         """
@@ -806,23 +812,24 @@ class DevicesTab(shared.TabData):
         The lighting interface cannot be opened. Explain how to grant access.
         """
         rule = 'KERNEL=="hidraw*", ATTRS{{idVendor}}=="{0}", ATTRS{{idProduct}}=="{1}", TAG+="uaccess"'.format(device.vid.lower(), device.pid.lower())
+        command = "echo '{0}' | sudo tee /etc/udev/rules.d/60-polychromatic.rules && sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=hidraw".format(rule)
 
         layout = self._clear_page()
         card = components.Card(self._("No permission to control the mouse"))
         card.add(components.label(self._("The app cannot open [] for lighting.").replace("[]", device.name), "error"))
-        card.add(components.label(self._("Add this line to a udev rules file, then reconnect the mouse."), "muted"))
+        card.add(components.label(self._("Run this command in a terminal, reconnect the mouse, then retry."), "muted"))
 
-        code = components.label(rule, "code")
+        code = components.label(command, "code")
         code.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard)
         card.add(code)
 
-        def _copy_rule():
-            QApplication.clipboard().setText(rule)
-            self.show_status(self._("Rule copied."))
+        def _copy_command():
+            QApplication.clipboard().setText(command)
+            self.show_status(self._("Command copied."))
 
         card.add(components.row([
-            components.button(self._("Try again"), "primary", self.reload_device),
-            components.button(self._("Copy rule"), on_click=_copy_rule)
+            components.button(self._("Retry"), "primary", self.reload_device),
+            components.button(self._("Copy command"), on_click=_copy_command)
         ]))
 
         layout.addWidget(card)
@@ -959,7 +966,7 @@ class DevicesTab(shared.TabData):
 
         if self.appdata.flatpak_mode:
             # Troubleshooter not possible. Open OpenRazer wiki and remove our help button
-            buttons = [{"label": self._("Troubleshooting Guide"), "action": self._start_troubleshooter}]
+            buttons = [{"label": self._("Troubleshoot"), "action": self._start_troubleshooter}]
 
         self.widgets.populate_empty_state(layout, title, desc, buttons)
 

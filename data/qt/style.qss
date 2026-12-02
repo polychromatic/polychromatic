@@ -8,8 +8,10 @@
  * Copyright (C) 2016-2025 Luke Horwell <code@horwell.me>
  * Licensed under the GPLv3.
  *
- * Qt does not round corners when the radius exceeds half the height, so every
- * pill radius below is paired with a min-height.
+ * Shape scale: 8 for small parts (menu items, toolbar buttons), 12 for
+ * controls and inner surfaces (inputs, lists, art), 20 for cards. Pills are
+ * half their height, so each pill radius is paired with a min-height as Qt does
+ * not round corners beyond that. Handles and scroll bars follow their size.
  */
 
 /**********************************************************
@@ -103,7 +105,7 @@ QLabel[role="unit"] {
 QLabel[role="error"] {
     color: @danger@;
     background: @danger_bg@;
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 12px 16px;
 }
 
@@ -131,13 +133,13 @@ QFrame[role="hero"] {
     background: qradialgradient(cx:0.3, cy:1.15, radius:1.0, fx:0.3, fy:1.15,
                                 stop:0 @haze@, stop:0.72 @surface@, stop:1 @surface@);
     border: 1px solid @line@;
-    border-radius: 26px;
+    border-radius: 20px;
 }
 
 QFrame[role="art"] {
-    background: qlineargradient(x1:0, y1:1, x2:0, y2:0, stop:0 @haze@, stop:1 @sunk@);
+    background: @sunk@;
     border: 0;
-    border-radius: 14px;
+    border-radius: 12px;
 }
 
 QFrame[role="row"] {
@@ -153,7 +155,7 @@ QToolButton {
     background: @surface@;
     color: @text@;
     border: 1px solid @ctl@;
-    border-radius: 14px;
+    border-radius: 15px;
     min-height: 20px;
     padding: 4px 14px;
 }
@@ -607,7 +609,7 @@ QComboBox {
     background: @surface@;
     color: @text@;
     border: 1px solid @ctl@;
-    border-radius: 10px;
+    border-radius: 12px;
     min-height: 24px;
     padding: 3px 10px;
 }
@@ -802,7 +804,7 @@ QScrollBar::sub-page {
 QGroupBox {
     background: transparent;
     border: 1px solid @line@;
-    border-radius: 14px;
+    border-radius: 12px;
     margin-top: 18px;
     padding: 10px;
 }
@@ -837,7 +839,7 @@ QMessageBox QTextEdit {
 QLabel#AnimatedGIFWarningLabel {
     background: @sunk@;
     border: 1px solid @ctl@;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 8px;
 }
 

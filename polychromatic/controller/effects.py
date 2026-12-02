@@ -103,7 +103,7 @@ class EffectsTab(shared.CommonFileTab):
             self.current_file_data = data if valid else {"name": item["name"]}
             self.delete_file()
 
-        _add_action(self._("Edit Metadata"), "properties", lambda: _run(self.edit_metadata), valid)
+        _add_action(self._("Edit metadata"), "properties", lambda: _run(self.edit_metadata), valid)
         _add_action(self._("Clone"), "clone", lambda: _run(self.clone_file), valid)
         _add_action(self._("Delete"), "delete", _delete)
         more.setMenu(menu)
@@ -130,8 +130,8 @@ class EffectsTab(shared.CommonFileTab):
         """
         # FIXME: Not yet implemented: Import Effect
         self.widgets.populate_empty_state(self.Contents.layout(),
-                                          self._("It's empty here!"),
-                                          self._("Your own software effects appear here. Try creating one!"),
+                                          self._("No custom effects yet"),
+                                          self._("Effects you create appear here."),
                                           [{"label": self._("New effect"), "action": self.new_file}])
 
     def _check_for_device_new_file(self):
@@ -143,7 +143,7 @@ class EffectsTab(shared.CommonFileTab):
         """
         if len(self.middleman.get_devices()) == 0:
             self.widgets.open_dialog(self.widgets.dialog_error,
-                                     self._("New Effect"),
+                                     self._("New effect"),
                                      self._("No devices found. New effects require a compatible device to be present."),
                                      info_text=self._("Make sure the device is connected and the backend is working."))
             return False
@@ -442,7 +442,7 @@ class EffectMetadataEditor(shared.TabData):
 
         # New effect? Select the first device.
         if not self.data["map_device"]:
-            self.dialog.setWindowTitle(self._("New Effect"))
+            self.dialog.setWindowTitle(self._("New effect"))
             self.map_device_combo.setCurrentIndex(0)
 
         # Add a placeholder for device if it is not present
@@ -458,7 +458,7 @@ class EffectMetadataEditor(shared.TabData):
         # No devices to map
         if self.map_device_combo.count() == 0:
             self.widgets.open_dialog(self.widgets.dialog_error,
-                                     self._("New Effect"),
+                                     self._("New effect"),
                                      self._("No compatible devices found. Only individually addressable LED capable hardware can be used for effects."))
             return False
 
