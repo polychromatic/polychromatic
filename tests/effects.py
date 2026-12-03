@@ -108,8 +108,9 @@ class TestEffects(unittest.TestCase):
         """
         The effects made by the user. The bundled ones must stay untouched.
         """
+        local = os.path.realpath(self.fileman.local_path)
         return [item for item in self.fileman.get_item_list()
-                if os.path.dirname(item["path"]) == self.paths.effects]
+                if os.path.realpath(os.path.dirname(item["path"])) == local]
 
     def test_get_effect_list(self):
         items = self.fileman.get_item_list()
