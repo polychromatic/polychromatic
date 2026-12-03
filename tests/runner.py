@@ -12,6 +12,7 @@ import effects
 import fx
 import middleman
 import logitech
+import lightingwatch
 import theme
 
 loader = unittest.TestLoader()
@@ -23,6 +24,7 @@ suite.addTests(loader.loadTestsFromModule(effects))
 suite.addTests(loader.loadTestsFromModule(fx))
 suite.addTests(loader.loadTestsFromModule(middleman))
 suite.addTests(loader.loadTestsFromModule(logitech))
+suite.addTests(loader.loadTestsFromModule(lightingwatch))
 suite.addTests(loader.loadTestsFromModule(theme))
 
 # Initialize runner

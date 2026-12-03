@@ -496,6 +496,42 @@ class LogitechBackend(Backend):
             mice.append({"pid": pid, "serial": serial})
         return mice
 
+    def lighting_signature(self):
+        """
+        Returns a tuple that changes when a mouse is added, removed or
+        reconnected (its device node changes).
+        """
+        return tuple((mouse["serial"], self._find_hidraw(mouse["pid"])) for mouse in self._find_mice())
+
+    def restore_lighting(self):
+        """
+        Send the lighting last applied to each mouse again, for when the mouse
+        has lost it (after sleep, or being unplugged). Raises if a mouse that
+        had lighting saved cannot be reached. Returns the number restored.
+        """
+        restored = 0
+        failure = None
+        for mouse in self._find_mice():
+            state = LightingState(os.path.join(self.get_backend_storage_path(), f"{mouse['serial']}.json"))
+            state.load()
+            if not state.effect:
+                continue
+
+            node = self._find_hidraw(mouse["pid"])
+            if not node:
+                failure = failure or OSError(f"{mouse['serial']}: lighting interface is not available yet")
+                continue
+
+            try:
+                self._send_lighting(MouseLighting(node), state.effect, state.variant, state.colours, state.brightness)
+                restored += 1
+            except (OSError, TimeoutError) as e:
+                failure = failure or e
+
+        if failure:
+            raise failure
+        return restored
+
     def _find_hidraw(self, pid):
         """
         Return the /dev path of the mouse's lighting interface, or None.

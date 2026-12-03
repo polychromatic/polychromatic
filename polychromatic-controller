@@ -116,6 +116,10 @@ class ApplicationData(PolychromaticBase):
         self.dbg.stdout("Initialising backends...", self.dbg.action, 1)
         self.middleman.init()
 
+        # Mice that forget their lighting when the computer sleeps need it sent again
+        if "logitech" in [backend.backend_id for backend in self.middleman.backends]:
+            procpid.ProcessManager("helper").start_component(["--keep-lighting"])
+
         # Enable OpenRazer functions if available
         if not "openrazer" in self.middleman.not_installed:
             _enable_action("actionOpenRazerConfigure")

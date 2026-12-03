@@ -319,6 +319,54 @@ class TestLogitechBackend(unittest.TestCase):
         self.backend.ratbag.find_device = mock.Mock(side_effect=OSError("no daemon"))
         self.assertIsNone(self.backend.get_devices()[0].sensitivity)
 
+    def test_restore_sends_the_saved_lighting_again(self):
+        # What a mouse that lost its lighting needs: the same reports as when chosen
+        option = self._option("static")
+        option.colours = ["#FF8000", "#00FF00", "#0000FF"]
+        option.apply("triple")
+        chosen = self._sent()
+        self.mouse.reports.clear()
+
+        self.assertEqual(self.backend.restore_lighting(), 1)
+        self.assertEqual(self._sent(), chosen)
+
+    def test_restore_keeps_effect_and_brightness(self):
+        self._option("brightness").apply(40)
+        self._option("wave").apply()
+        chosen = self._sent()
+        self.mouse.reports.clear()
+        self.assertEqual(self.backend.restore_lighting(), 1)
+        self.assertEqual(self._sent(), chosen)
+
+    def test_restore_restores_off(self):
+        self._option("none").apply()
+        self.mouse.reports.clear()
+        self.assertEqual(self.backend.restore_lighting(), 1)
+        self.assertEqual(self._sent(), [OFF])
+
+    def test_restore_does_nothing_when_nothing_was_chosen(self):
+        self.assertEqual(self.backend.restore_lighting(), 0)
+        self.assertEqual(self.mouse.reports, [])
+
+    def test_restore_fails_loudly_when_the_mouse_cannot_be_reached(self):
+        self._option("spectrum").apply()
+        self.mouse.mode = "silent"
+        with mock.patch.object(logitech, "REPLY_TIMEOUT", 0.05):
+            with self.assertRaises(TimeoutError):
+                self.backend.restore_lighting()
+
+    def test_restore_fails_while_the_lighting_interface_is_missing(self):
+        self._option("spectrum").apply()
+        self.backend.sysfs_hidraw_path = os.path.join(self.temp.name, "empty")
+        with self.assertRaises(OSError):
+            self.backend.restore_lighting()
+
+    def test_signature_changes_when_the_mouse_reconnects(self):
+        before = self.backend.lighting_signature()
+        self.assertEqual(before, (("SERIAL1", "/dev/hidraw5"),))
+        self.backend.sysfs_usb_path = os.path.join(self.temp.name, "empty")
+        self.assertEqual(self.backend.lighting_signature(), ())
+
     def test_unknown_dpi_stage(self):
         with self.assertRaises(ValueError):
             self._option("dpi_stage").apply(999)
