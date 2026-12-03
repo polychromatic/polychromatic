@@ -53,6 +53,7 @@ class DevicesTab(shared.TabData):
         self.rendered = None        # Key of the page showing now
         self.reloading = False
         self.last_lighting = {}     # Serial: ZoneLightings last drawn
+        self.sections = {}          # Serial: "lighting" or "sensitivity"
 
         # UI Elements
         self.Contents = self.main_window.findChild(QWidget, "DeviceContents")
@@ -156,7 +157,11 @@ class DevicesTab(shared.TabData):
         parts = [device.form_factor["label"]]
 
         dpi_option = self._find_dpi_stage_option(device)
-        if dpi_option:
+        if device.sensitivity:
+            active = [stage for stage in device.sensitivity.stages if stage.active and stage.enabled]
+            if active:
+                parts.append(f"{active[0].dpi} DPI")
+        elif dpi_option:
             active = self.middleman.get_active_parameter(dpi_option)
             if active:
                 parts.append(active.label)
@@ -269,10 +274,23 @@ class DevicesTab(shared.TabData):
                         option.active = False
 
         single_zone = len(device.zones) == 1
-        hero_brightness = self._find_brightness(device.zones[0]) if single_zone else None
+        sensitivity = device.sensitivity
+        section = self.sections.get(device.serial, "lighting") if sensitivity else "lighting"
+        hero_brightness = self._find_brightness(device.zones[0]) if single_zone and section == "lighting" else None
 
         if any(self._zone_has_lighting(zone) for zone in device.zones):
             layout.addWidget(self._create_hero(device, hero_brightness, sw_effect))
+
+        if sensitivity:
+            layout.addWidget(self._create_section_switcher(device, section))
+
+        if sensitivity and section == "sensitivity":
+            self._create_sensitivity_page(layout, device)
+            layout.addStretch()
+            self._restore_focus(focus_key)
+            self.rendered = self.selected
+            self.set_cursor_normal()
+            return
 
         main_cards = []
         other_widgets = []
@@ -302,8 +320,8 @@ class DevicesTab(shared.TabData):
                     effect_card.add(control)
                 main_cards.append(effect_card)
 
-        # General device controls
-        dpi_card = self._create_pointer_card(device)
+        # General device controls. Mice with editable stages have a page for them.
+        dpi_card = None if sensitivity else self._create_pointer_card(device)
 
         # -- Information about OpenRazer daemon's built-in macro feature (deprecated)
         if device.has_macro_keys:
@@ -539,6 +557,12 @@ class DevicesTab(shared.TabData):
         pending = []
 
         def _slider_changed(value):
+            # Some sliders only take certain values, such as every 50 DPI
+            if getattr(option, "snap", False) and option.step > 1:
+                snapped = option.min + round((value - option.min) / option.step) * option.step
+                if snapped != value:
+                    slider.setValue(snapped)
+                    return
             on_moved(value)
             if throttle_timer.isActive():
                 pending[:] = [True]
@@ -755,6 +779,128 @@ class DevicesTab(shared.TabData):
         heading = labels[selected] if required > 1 else self._("Colour")
         layout.addWidget(self.widgets.create_row_widget(heading, [components.flow(widgets)], vertical=True))
         return container
+
+    def _create_section_switcher(self, device, section):
+        """
+        Pills for switching between what a mouse's page shows, like the
+        sections of the manufacturer's own software.
+        """
+        buttons = []
+        for key, text in (("lighting", self._("Lighting")), ("sensitivity", self._("Sensitivity"))):
+            def _choose(key=key):
+                if self.sections.get(device.serial, "lighting") != key:
+                    self.sections[device.serial] = key
+                    self.reload_device()
+            buttons.append(components.button(text, checked=(key == section), focus_key=f"section:{key}", on_click=_choose))
+        return components.flow(buttons)
+
+    def _create_sensitivity_page(self, layout, device):
+        """
+        Adds the DPI stages and polling rate of a mouse to the page.
+        """
+        sensitivity = device.sensitivity
+        enabled = [index for index, stage in enumerate(sensitivity.stages) if stage.enabled]
+
+        card = components.Card(self._("DPI stages"))
+        active = [stage for stage in sensitivity.stages if stage.active and stage.enabled]
+        number = components.label(str(active[0].dpi) if active else "–", "figure", False)
+        unit = components.label("DPI", "unit", False)
+        unit.setAlignment(Qt.AlignmentFlag.AlignBottom)
+        card.add(components.row([number, unit]))
+
+        for index in enabled:
+            card.add(self._create_stage_row(device, index, number, len(enabled) > 1))
+
+        if sensitivity.can_add_remove and len(enabled) < len(sensitivity.stages):
+            def _add():
+                if self._attempt(device, sensitivity.add_stage):
+                    self.reload_device()
+                    self.show_status(self._("Stage added."))
+            card.add(components.button(self._("Add stage"), focus_key="stage:add", on_click=_add))
+
+        card.add(components.label(self._("Stages are stored on the mouse. Its DPI button cycles through them."), "small"))
+        layout.addWidget(card)
+
+        if sensitivity.rates:
+            rate_card = components.Card(self._("Polling rate"))
+            buttons = []
+            for rate in sensitivity.rates:
+                def _set_rate(rate=rate):
+                    self.dbg.stdout(f"{device.name}: Setting polling rate to {rate} Hz", self.dbg.action, 1)
+                    if self._attempt(device, lambda: sensitivity.set_rate(rate)):
+                        for button, other in zip(buttons, sensitivity.rates):
+                            button.setChecked(other == rate)
+                        self.show_status(self._("Polling rate set to [] Hz.").replace("[]", str(rate)))
+                    else:
+                        for button, other in zip(buttons, sensitivity.rates):
+                            button.setChecked(other == sensitivity.rate)
+                buttons.append(components.button(f"{rate} Hz", checked=(rate == sensitivity.rate),
+                                                 focus_key=f"rate:{rate}", on_click=_set_rate))
+            rate_card.add(components.flow(buttons))
+            rate_card.add(components.label(self._("A higher rate reports movement more often. 1000 Hz is the usual choice for games."), "small"))
+            layout.addWidget(rate_card)
+
+    def _create_stage_row(self, device, index, number, can_remove):
+        """
+        One DPI stage: use it, set its value, make it the default or remove it.
+        """
+        sensitivity = device.sensitivity
+        stage = sensitivity.stages[index]
+
+        def _reload_after(action, message):
+            if self._attempt(device, action):
+                self._update_nav_detail(device)
+                self.reload_device()
+                self.show_status(message)
+
+        use = components.button(str(index + 1), checked=stage.active, focus_key=f"stage:use:{index}",
+                                on_click=lambda: _reload_after(lambda: sensitivity.set_active(index),
+                                                               self._("Using stage [].").replace("[]", str(index + 1))))
+        use.setAccessibleName(self._("Use stage []").replace("[]", str(index + 1)))
+        use.setMinimumWidth(40)
+
+        option = Backend.SliderOption()
+        option.uid = f"dpi_stage_{index}"
+        option.label = self._("Stage [] DPI").replace("[]", str(index + 1))
+        option.min, option.max, option.step = sensitivity.dpi_min, sensitivity.dpi_max, sensitivity.dpi_step
+        option.value = stage.dpi
+        option.suffix = option.suffix_plural = " DPI"
+        option.snap = True
+
+        def _apply(value):
+            sensitivity.set_dpi(index, value)
+            self._update_nav_detail(device)
+            if stage.active:
+                number.setText(str(stage.dpi))
+        option.apply = _apply
+
+        value = components.label(f"{stage.dpi} DPI", "muted", False)
+        value.setMinimumWidth(72)
+
+        def _moved(dpi):
+            value.setText(f"{dpi} DPI")
+            if stage.active:
+                number.setText(str(dpi))
+
+        slider = self._create_slider(device, option, _moved)
+
+        default = components.button(self._("Default"), checked=stage.default, focus_key=f"stage:default:{index}",
+                                    on_click=lambda: _reload_after(lambda: sensitivity.set_default(index),
+                                                                   self._("Stage [] is the default.").replace("[]", str(index + 1))))
+        widgets = [use, slider, value, default]
+
+        if can_remove and sensitivity.can_add_remove:
+            widgets.append(components.button(self._("Remove"), focus_key=f"stage:remove:{index}",
+                                             on_click=lambda: _reload_after(lambda: sensitivity.set_enabled(index, False),
+                                                                            self._("Stage removed."))))
+
+        row = QWidget()
+        row_layout = QHBoxLayout(row)
+        row_layout.setContentsMargins(0, 0, 0, 0)
+        row_layout.setSpacing(10)
+        for widget in widgets:
+            row_layout.addWidget(widget, 1 if widget is slider else 0)
+        return row
 
     def _create_pointer_card(self, device):
         """

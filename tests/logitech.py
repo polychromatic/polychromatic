@@ -22,18 +22,55 @@ class FakeBase(object):
 
 
 class FakeRatbag(object):
+    """
+    Five stages (like the G102) of which the first four are in use.
+    """
     def __init__(self):
-        self.dpi = [800, 1400, 1600, 3200]
+        self.dpi = [800, 1400, 1600, 3200, 6400]
+        self.enabled = [True, True, True, True, False]
         self.active = 1400
+        self.default = 800
+        self.rate = 1000
+        self.can_disable = True
+        self.commits = 0
 
     def find_device(self, pid):
         return "/device"
 
+    def _index(self, stage_path):
+        return int(stage_path.split("/")[-1])
+
     def get_stages(self, device_path):
-        return [{"path": f"/res/{dpi}", "dpi": dpi, "active": dpi == self.active} for dpi in self.dpi]
+        return [{"path": f"/res/{i}", "dpi": dpi, "active": dpi == self.active}
+                for i, dpi in enumerate(self.dpi) if self.enabled[i]]
 
     def set_active_stage(self, device_path, stage_path):
-        self.active = int(stage_path.split("/")[-1])
+        self.active = self.dpi[self._index(stage_path)]
+
+    def get_profile(self, device_path):
+        return {
+            "path": "/profile", "rate": self.rate, "rates": [125, 250, 500, 1000], "can_disable": self.can_disable,
+            "stages": [{"path": f"/res/{i}", "dpi": dpi, "active": dpi == self.active and self.enabled[i],
+                        "default": dpi == self.default, "enabled": self.enabled[i],
+                        "allowed": list(range(200, 8001, 50))} for i, dpi in enumerate(self.dpi)]}
+
+    def set_stage_dpi(self, device_path, stage_path, dpi):
+        index = self._index(stage_path)
+        if self.active == self.dpi[index]:
+            self.active = dpi
+        if self.default == self.dpi[index]:
+            self.default = dpi
+        self.dpi[index] = dpi
+        self.commits += 1
+
+    def set_default_stage(self, device_path, stage_path):
+        self.default = self.dpi[self._index(stage_path)]
+
+    def set_stage_enabled(self, device_path, stage_path, enabled):
+        self.enabled[self._index(stage_path)] = enabled
+
+    def set_report_rate(self, device_path, profile_path, rate):
+        self.rate = rate
 
 
 class FakeMouse(object):
@@ -201,6 +238,86 @@ class TestLogitechBackend(unittest.TestCase):
         self._option("dpi_stage").apply(3200)
         self.assertEqual(self.backend.ratbag.active, 3200)
         self.assertEqual([param.data for param in self._option("dpi_stage").parameters if param.active], [3200])
+
+    def _sensitivity(self):
+        return self.backend.get_devices()[0].sensitivity
+
+    def test_sensitivity_lists_stages_and_limits(self):
+        sensitivity = self._sensitivity()
+        self.assertEqual([(s.dpi, s.enabled) for s in sensitivity.stages],
+                         [(800, True), (1400, True), (1600, True), (3200, True), (6400, False)])
+        self.assertEqual([s.dpi for s in sensitivity.stages if s.active], [1400])
+        self.assertEqual([s.dpi for s in sensitivity.stages if s.default], [800])
+        self.assertEqual((sensitivity.dpi_min, sensitivity.dpi_max, sensitivity.dpi_step), (200, 8000, 50))
+        self.assertEqual((sensitivity.rate, sensitivity.rates), (1000, [125, 250, 500, 1000]))
+        self.assertTrue(sensitivity.can_add_remove)
+
+    def test_sensitivity_dpi_snaps_to_the_mouse_steps(self):
+        sensitivity = self._sensitivity()
+        sensitivity.set_dpi(2, 1723)
+        self.assertEqual(self.backend.ratbag.dpi[2], 1700)
+        self.assertEqual(sensitivity.stages[2].dpi, 1700)
+        sensitivity.set_dpi(2, 99999)
+        self.assertEqual(self.backend.ratbag.dpi[2], 8000)
+        sensitivity.set_dpi(2, 5)
+        self.assertEqual(self.backend.ratbag.dpi[2], 200)
+
+    def test_sensitivity_active_and_default(self):
+        sensitivity = self._sensitivity()
+        sensitivity.set_active(3)
+        sensitivity.set_default(1)
+        self.assertEqual((self.backend.ratbag.active, self.backend.ratbag.default), (3200, 1400))
+        self.assertEqual([s.active for s in sensitivity.stages], [False, False, False, True, False])
+        with self.assertRaises(ValueError):
+            sensitivity.set_active(4)
+        with self.assertRaises(ValueError):
+            sensitivity.set_active(9)
+
+    def test_add_stage_uses_the_first_unused_one(self):
+        sensitivity = self._sensitivity()
+        self.assertEqual(sensitivity.add_stage(), 4)
+        self.assertTrue(self.backend.ratbag.enabled[4])
+        self.assertEqual(self.backend.ratbag.dpi[4], 3200 + 8 * 50)
+        self.assertIsNone(sensitivity.add_stage())
+
+    def test_removing_the_active_stage_moves_to_another(self):
+        sensitivity = self._sensitivity()
+        sensitivity.set_enabled(1, False)
+        self.assertFalse(self.backend.ratbag.enabled[1])
+        self.assertEqual(self.backend.ratbag.active, 800)
+
+    def test_removing_the_default_stage_moves_the_default(self):
+        sensitivity = self._sensitivity()
+        sensitivity.set_enabled(0, False)
+        self.assertEqual(self.backend.ratbag.default, 1400)
+
+    def test_last_stage_cannot_be_removed(self):
+        sensitivity = self._sensitivity()
+        for index in (0, 1, 2):
+            sensitivity.set_enabled(index, False)
+        with self.assertRaises(ValueError):
+            sensitivity.set_enabled(3, False)
+        self.assertTrue(self.backend.ratbag.enabled[3])
+
+    def test_mouse_without_add_remove(self):
+        self.backend.ratbag.can_disable = False
+        sensitivity = self._sensitivity()
+        self.assertFalse(sensitivity.can_add_remove)
+        with self.assertRaises(ValueError):
+            sensitivity.set_enabled(4, True)
+
+    def test_polling_rate(self):
+        sensitivity = self._sensitivity()
+        sensitivity.set_rate(500)
+        self.assertEqual(self.backend.ratbag.rate, 500)
+        with self.assertRaises(ValueError):
+            sensitivity.set_rate(8000)
+        sensitivity.refresh()
+        self.assertEqual(sensitivity.rate, 500)
+
+    def test_no_sensitivity_without_ratbagd(self):
+        self.backend.ratbag.find_device = mock.Mock(side_effect=OSError("no daemon"))
+        self.assertIsNone(self.backend.get_devices()[0].sensitivity)
 
     def test_unknown_dpi_stage(self):
         with self.assertRaises(ValueError):

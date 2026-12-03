@@ -239,6 +239,10 @@ class Backend(BackendBase):
             # Stores a DPI() object, unless device does not support DPI X/Y.
             self.dpi: self.DPI = None
 
+            # Stores a Sensitivity() object, if the DPI stages and polling rate
+            # can be edited, like in the manufacturer's own software.
+            self.sensitivity: self.Sensitivity = None
+
             # Stores a Matrix() object, if device supports per-LED lighting.
             self.matrix: self.Matrix = None
 
@@ -282,6 +286,82 @@ class Backend(BackendBase):
                 Update the battery status.
                 """
                 raise NotImplementedError
+
+        class Sensitivity(object):
+            """
+            DPI stages stored on a mouse and its polling rate.
+
+            Stages are numbered from 0. A stage that is not enabled is unused,
+            and enabling one adds it to the stages the DPI button cycles through.
+            """
+            class Stage(object):
+                def __init__(self):
+                    self.dpi = 800
+                    self.active = False
+                    self.default = False
+                    self.enabled = True
+
+            def __init__(self):
+                self.stages = []
+                self.dpi_min = 200
+                self.dpi_max = 8000
+                self.dpi_step = 50
+
+                # Can stages be added and removed, or only edited?
+                self.can_add_remove = False
+
+                # Current polling rate in Hz and those available (empty if fixed)
+                self.rate = 0
+                self.rates = []
+
+            def refresh(self):
+                """
+                Reload the stages and polling rate from the device.
+                """
+                raise NotImplementedError
+
+            def set_dpi(self, index, dpi):
+                """
+                Change the DPI of a stage.
+                """
+                raise NotImplementedError
+
+            def set_active(self, index):
+                """
+                Use a stage now.
+                """
+                raise NotImplementedError
+
+            def set_default(self, index):
+                """
+                Use a stage when the mouse starts.
+                """
+                raise NotImplementedError
+
+            def set_enabled(self, index, enabled):
+                """
+                Add a stage to, or remove it from, those the DPI button cycles through.
+                """
+                raise NotImplementedError
+
+            def set_rate(self, rate):
+                """
+                Change the polling rate, in Hz.
+                """
+                raise NotImplementedError
+
+            def add_stage(self):
+                """
+                Enable the first unused stage, a little above the highest DPI
+                in use. Returns its index, or None when every stage is in use.
+                """
+                for index, stage in enumerate(self.stages):
+                    if not stage.enabled:
+                        highest = max([other.dpi for other in self.stages if other.enabled] or [self.dpi_min])
+                        self.set_dpi(index, min(self.dpi_max, highest + 8 * self.dpi_step))
+                        self.set_enabled(index, True)
+                        return index
+                return None
 
         class DPI(object):
             """

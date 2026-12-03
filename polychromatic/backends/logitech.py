@@ -46,6 +46,9 @@ EFFECT_SPEED = 0x6010
 RATBAG_BUS = "org.freedesktop.ratbag1"
 RATBAG_PATH = "/org/freedesktop/ratbag1"
 
+# Resolution.Capabilities value for a stage that can be switched off
+RESOLUTION_CAP_DISABLE = 2
+
 DEFAULT_COLOURS = ["#00FF00", "#00FF00", "#00FF00"]
 
 # Polychromatic effect ID -> the mouse's effect number
@@ -218,6 +221,181 @@ class RatbagClient(object):
         self._call(stage_path, "Resolution", "SetActive")
         self._call(device_path, "Device", "Commit")
 
+    def _set(self, path, interface, name, value):
+        properties = self._dbus.Interface(self._object(path), "org.freedesktop.DBus.Properties")
+        properties.Set(f"{RATBAG_BUS}.{interface}", name, value)
+
+    def _active_profile(self, device_path):
+        for profile in self._get(device_path, "Device", "Profiles"):
+            if self._get(profile, "Profile", "IsActive"):
+                return str(profile)
+
+    def _try(self, path, interface, name, fallback):
+        try:
+            return self._get(path, interface, name)
+        except Exception:
+            return fallback
+
+    def get_profile(self, device_path):
+        """
+        Return everything about the active profile that the sensitivity page
+        edits, or None:
+            {"path": (str), "rate": (int), "rates": [int], "can_disable": (bool),
+             "stages": [{"path", "dpi", "active", "default", "enabled", "allowed": [int]}]}
+        Disabled stages are included.
+        """
+        profile = self._active_profile(device_path)
+        if not profile:
+            return None
+
+        stages = []
+        can_disable = False
+        for path in self._get(profile, "Profile", "Resolutions"):
+            dpi = self._get(path, "Resolution", "Resolution")
+            if isinstance(dpi, (tuple, list)):
+                dpi = dpi[0]
+
+            capabilities = [int(cap) for cap in self._try(path, "Resolution", "Capabilities", [])]
+            can_disable = can_disable or RESOLUTION_CAP_DISABLE in capabilities
+            stages.append({
+                "path": str(path),
+                "dpi": int(dpi),
+                "active": bool(self._get(path, "Resolution", "IsActive")),
+                "default": bool(self._try(path, "Resolution", "IsDefault", False)),
+                "enabled": not bool(self._try(path, "Resolution", "IsDisabled", False)),
+                "allowed": [int(value) for value in self._try(path, "Resolution", "Resolutions", [])]
+            })
+
+        return {
+            "path": profile,
+            "rate": int(self._try(profile, "Profile", "ReportRate", 0)),
+            "rates": [int(rate) for rate in self._try(profile, "Profile", "ReportRates", [])],
+            "can_disable": can_disable,
+            "stages": stages
+        }
+
+    def set_stage_dpi(self, device_path, stage_path, dpi):
+        dbus = self._dbus
+        current = self._get(stage_path, "Resolution", "Resolution")
+        if isinstance(current, (tuple, list)):
+            # Separate X and Y axes: keep both the same
+            value = dbus.Struct((dbus.UInt32(dpi), dbus.UInt32(dpi)), signature="uu")
+        else:
+            value = dbus.UInt32(dpi)
+        self._set(stage_path, "Resolution", "Resolution", value)
+        self._call(device_path, "Device", "Commit")
+
+    def set_default_stage(self, device_path, stage_path):
+        self._call(stage_path, "Resolution", "SetDefault")
+        self._call(device_path, "Device", "Commit")
+
+    def set_stage_enabled(self, device_path, stage_path, enabled):
+        self._set(stage_path, "Resolution", "IsDisabled", self._dbus.Boolean(not enabled))
+        self._call(device_path, "Device", "Commit")
+
+    def set_report_rate(self, device_path, profile_path, rate):
+        self._set(profile_path, "Profile", "ReportRate", self._dbus.UInt32(rate))
+        self._call(device_path, "Device", "Commit")
+
+
+class MouseSensitivity(Backend.DeviceItem.Sensitivity):
+    """
+    DPI stages and polling rate, kept by the mouse and edited through ratbagd.
+    """
+    def __init__(self, ratbag, device_path):
+        super().__init__()
+        self._ratbag = ratbag
+        self._device_path = device_path
+        self._profile = ""
+        self._paths = []
+        self.refresh()
+
+    def refresh(self):
+        info = self._ratbag.get_profile(self._device_path)
+        if not info:
+            raise RuntimeError("ratbagd has no active profile for this mouse")
+
+        self._profile = info["path"]
+        self._paths = [stage["path"] for stage in info["stages"]]
+        self.stages = []
+        for item in info["stages"]:
+            stage = Backend.DeviceItem.Sensitivity.Stage()
+            stage.dpi, stage.active = item["dpi"], item["active"]
+            stage.default, stage.enabled = item["default"], item["enabled"]
+            self.stages.append(stage)
+
+        allowed = sorted({value for item in info["stages"] for value in item["allowed"]})
+        self._allowed = allowed
+        if len(allowed) > 1:
+            self.dpi_min, self.dpi_max = allowed[0], allowed[-1]
+            steps = [b - a for a, b in zip(allowed, allowed[1:])]
+            self.dpi_step = min(steps) if len(allowed) > 2 else 50
+        self.can_add_remove = info["can_disable"]
+        self.rate, self.rates = info["rate"], sorted(info["rates"])
+
+    def _stage(self, index):
+        if not 0 <= index < len(self.stages):
+            raise ValueError(f"No DPI stage {index}")
+        return self.stages[index]
+
+    def _snap(self, dpi):
+        dpi = int(dpi)
+        if self._allowed:
+            return min(self._allowed, key=lambda value: abs(value - dpi))
+        dpi = max(self.dpi_min, min(self.dpi_max, dpi))
+        return self.dpi_min + round((dpi - self.dpi_min) / self.dpi_step) * self.dpi_step
+
+    def set_dpi(self, index, dpi):
+        stage = self._stage(index)
+        dpi = self._snap(dpi)
+        self._ratbag.set_stage_dpi(self._device_path, self._paths[index], dpi)
+        stage.dpi = dpi
+
+    def set_active(self, index):
+        stage = self._stage(index)
+        if not stage.enabled:
+            raise ValueError("That DPI stage is not in use")
+        self._ratbag.set_active_stage(self._device_path, self._paths[index])
+        for other in self.stages:
+            other.active = other is stage
+
+    def set_default(self, index):
+        stage = self._stage(index)
+        if not stage.enabled:
+            raise ValueError("That DPI stage is not in use")
+        self._ratbag.set_default_stage(self._device_path, self._paths[index])
+        for other in self.stages:
+            other.default = other is stage
+
+    def set_enabled(self, index, enabled):
+        stage = self._stage(index)
+        if stage.enabled == bool(enabled):
+            return
+        if not self.can_add_remove:
+            raise ValueError("This mouse cannot add or remove DPI stages")
+
+        if not enabled:
+            others = [i for i, other in enumerate(self.stages) if other.enabled and i != index]
+            if not others:
+                raise ValueError("At least one DPI stage must stay in use")
+            # The mouse needs an active and a default stage that are in use
+            if stage.active:
+                self.set_active(others[0])
+            if stage.default:
+                self.set_default(others[0])
+
+        self._ratbag.set_stage_enabled(self._device_path, self._paths[index], bool(enabled))
+        stage.enabled = bool(enabled)
+        if not enabled:
+            stage.active = stage.default = False
+
+    def set_rate(self, rate):
+        rate = int(rate)
+        if rate not in self.rates:
+            raise ValueError(f"The mouse does not support {rate} Hz")
+        self._ratbag.set_report_rate(self._device_path, self._profile, rate)
+        self.rate = rate
+
 
 class LightingState(object):
     """
@@ -359,6 +537,8 @@ class LogitechBackend(Backend):
                 for zone in self.zones:
                     for option in zone.options:
                         option.refresh()
+                if self.sensitivity:
+                    self.sensitivity.refresh()
 
         device = LogitechDeviceItem()
         device.backend = self
@@ -381,8 +561,20 @@ class LogitechBackend(Backend):
         dpi = self._get_dpi_option(mouse["pid"])
         if dpi:
             zone.options.append(dpi)
+            device.sensitivity = self._get_sensitivity(mouse["pid"])
 
         return device
+
+    def _get_sensitivity(self, pid):
+        """
+        Return the editable DPI stages and polling rate, or None if ratbagd
+        cannot provide them.
+        """
+        try:
+            return MouseSensitivity(self.ratbag, self.ratbag.find_device(pid))
+        except Exception as e:
+            self.debug(f"Sensitivity editing unavailable: {e}")
+            return None
 
     def _send_lighting(self, lighting, effect, variant, colours, brightness):
         """
