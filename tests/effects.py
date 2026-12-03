@@ -60,8 +60,8 @@ class TestEffects(unittest.TestCase):
             data = self.fileman.get_item(path)
             self.assertEqual(type(data), dict, "Bundled effect is invalid: " + path)
 
-    def test_aurora_veil(self):
-        path = os.path.join(self.paths.data_dir, "effects", "aurora-veil.json")
+    def test_spirals(self):
+        path = os.path.join(self.paths.data_dir, "effects", "spirals.json")
         data = self.fileman.get_item(path)
         self.assertEqual(data["type"], effects.TYPE_SEQUENCE)
         self.assertEqual((data["map_cols"], data["map_rows"]), (18, 6))
