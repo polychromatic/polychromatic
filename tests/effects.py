@@ -104,31 +104,38 @@ class TestEffects(unittest.TestCase):
         success, path = self.fileman.save_item(data)
         self.assertTrue(os.path.exists(path), "Failed to process Unicode characters")
 
+    def _local_items(self):
+        """
+        The effects made by the user. The bundled ones must stay untouched.
+        """
+        return [item for item in self.fileman.get_item_list()
+                if os.path.dirname(item["path"]) == self.paths.effects]
+
     def test_get_effect_list(self):
         items = self.fileman.get_item_list()
         self.assertGreaterEqual(len(items), 3, "Could not get a list of effects")
 
     def test_get_effect(self):
-        items = self.fileman.get_item_list()
+        items = self._local_items()
         data = self.fileman.get_item(items[0]["path"])
         self.assertEqual(type(data["name"]), str, "Could not get an effect")
 
     def test_delete_effect(self):
-        items = self.fileman.get_item_list()
+        items = self._local_items()
         data = self.fileman.get_item(items[0]["path"])
         path_to_delete = data["parsed"]["path"]
         self.fileman.delete_item(path_to_delete)
         self.assertEqual(os.path.exists(path_to_delete), False, "Could not delete an effect")
 
     def test_clone_effect(self):
-        items = self.fileman.get_item_list()
+        items = self._local_items()
         data = self.fileman.get_item(items[0]["path"])
         source_path = data["parsed"]["path"]
         cloned_path = self.fileman.clone_item(source_path)
         self.assertEqual(os.path.exists(source_path), os.path.exists(cloned_path), "Could not clone an effect")
 
     def test_rename_effect(self):
-        items = self.fileman.get_item_list()
+        items = self._local_items()
         data = self.fileman.get_item(items[0]["path"])
         orig_path = data["parsed"]["path"]
         data["name"] = "NEW NAME"
@@ -136,7 +143,7 @@ class TestEffects(unittest.TestCase):
         self.assertEqual(os.path.exists(orig_path), False, "Could not rename an effect")
 
     def test_saving_duplicate_name(self):
-        items = self.fileman.get_item_list()
+        items = self._local_items()
         data = self.fileman.get_item(items[0]["path"])
         orig_path = data["parsed"]["path"]
         success, new_path = self.fileman.save_item(data)
