@@ -53,6 +53,41 @@ class TestEffects(unittest.TestCase):
         data2 = self.fileman.get_item(path)
         self.assertEqual(type(data2), dict, "Could not create a scripted effect")
 
+    def test_bundled_effects_are_valid(self):
+        paths = glob.glob(os.path.join(self.paths.data_dir, "effects", "*.json"))
+        self.assertTrue(paths, "No bundled effects found")
+        for path in paths:
+            data = self.fileman.get_item(path)
+            self.assertEqual(type(data), dict, "Bundled effect is invalid: " + path)
+
+    def test_aurora_veil(self):
+        path = os.path.join(self.paths.data_dir, "effects", "aurora-veil.json")
+        data = self.fileman.get_item(path)
+        self.assertEqual(data["type"], effects.TYPE_SEQUENCE)
+        self.assertEqual((data["map_cols"], data["map_rows"]), (18, 6))
+        self.assertTrue(data["loop"])
+
+        # Only keys the keyboard has are lit, and every frame lights all of them
+        with open(os.path.join(self.paths.data_dir, "devicemaps", "huntsman_te_en_US.json")) as f:
+            cells = {(str(x), str(y)) for x, y in json.load(f).values()}
+        for frame in data["frames"]:
+            lit = {(x, y) for x in frame for y in frame[x]}
+            self.assertEqual(lit, cells)
+            for x in frame:
+                for colour in frame[x].values():
+                    self.assertTrue(common.validate_hex(colour), colour)
+
+        # The loop has no visible jump where it starts again
+        def difference(a, b):
+            total = 0
+            for x in a:
+                for y in a[x]:
+                    total += sum(abs(int(a[x][y][i:i + 2], 16) - int(b[x][y][i:i + 2], 16)) for i in (1, 3, 5))
+            return total
+        frames = data["frames"]
+        steps = [difference(frames[i], frames[(i + 1) % len(frames)]) for i in range(len(frames))]
+        self.assertLess(steps[-1], 1.5 * sum(steps) / len(steps))
+
     def test_create_sequence_effect(self):
         data1 = self.fileman.init_data("My Sequence Effect", effects.TYPE_SEQUENCE)
         success, path = self.fileman.save_item(data1)
