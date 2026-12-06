@@ -443,7 +443,6 @@ class DevicesTab(shared.TabData):
         Returns a list of controls that make up a slider for changing a variable option.
         """
         slider = QSlider(Qt.Orientation.Horizontal)
-        # Set the range first, otherwise a value below 0 would be clamped
         slider.setMinimum(option.min)
         slider.setMaximum(option.max)
         slider.setValue(option.value)
