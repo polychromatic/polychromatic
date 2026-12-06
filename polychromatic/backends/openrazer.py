@@ -360,6 +360,9 @@ class OpenRazerBackend(Backend):
                 self._rdevice = rdevice
                 self.uid = "fan_manual"
 
+                # Manual mode ends when the program that set it exits.
+                self.held_by_process = True
+
             def refresh(self):
                 self.active = self._rdevice.fan_mode == "manual"
 

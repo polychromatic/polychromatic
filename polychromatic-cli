@@ -591,6 +591,10 @@ def _get_parameter_object(option, param_id):
     return None
 
 
+# Options that only stay set while this process runs (e.g. manual fan control)
+held_options = []
+
+
 def _apply_option(device, option, parameter, colours):
     base.middleman.stop_software_effect(device.serial)
     try:
@@ -600,6 +604,9 @@ def _apply_option(device, option, parameter, colours):
         print_device_error(device, None, _("Failed to set option"), option.uid)
         dbg.stdout(common.get_exception_as_string(e), dbg.error)
         return False
+
+    if getattr(option, "held_by_process", False) and parameter is True:
+        held_options.append((device, option))
 
     if verbose:
         dbg.stdout("{0}: OK".format(device.name), dbg.success)
@@ -713,5 +720,24 @@ for device in device_list:
 
 if False in results:
     sys.exit(1)
+
+# Some options only last while this process is running, so stay until told to stop.
+if held_options:
+    dbg.stdout(_("Manual fan control is on until this command stops. Press Ctrl+C to return to automatic."), dbg.action)
+
+    def _release(signum, frame):
+        for device, option in held_options:
+            try:
+                option.apply(False)
+            except Exception as e:
+                dbg.stdout(common.get_exception_as_string(e), dbg.error)
+        dbg.stdout(_("Returned to automatic."), dbg.success)
+        sys.exit(0)
+
+    signal.signal(signal.SIGINT, _release)
+    signal.signal(signal.SIGTERM, _release)
+    signal.signal(signal.SIGHUP, _release)
+    while True:
+        signal.pause()
 
 sys.exit(0)
