@@ -58,6 +58,12 @@ class DevicesTab(shared.TabData):
         # Avoid garbage collection cleaning up invisible controls
         self.btn_grps = {}
 
+        # Live readings (e.g. fan speeds) for the open device
+        self.live_timer = QTimer()
+        self.live_timer.setInterval(2000)
+        self.live_timer.timeout.connect(self._refresh_live_readings)
+        self.live_labels = []
+
     def set_tab(self):
         """
         Device tab opened. Populate the device and task lists, and open the
@@ -264,6 +270,13 @@ class DevicesTab(shared.TabData):
                 "icon": common.get_icon("general", icon),
             })
 
+        if device.fans:
+            for index, rpm in enumerate(device.fans.speeds):
+                badges.append({
+                    "label": self._("Fan [n]: [rpm] RPM").replace("[n]", str(index + 1)).replace("[rpm]", str(rpm)),
+                    "icon": common.get_icon("devices", "fan"),
+                })
+
         # TODO: Add additional preset state
 
         if device.real_image:
@@ -291,6 +304,8 @@ class DevicesTab(shared.TabData):
         """
         self.current_device = device
         self.summary_widget = None
+        self.live_timer.stop()
+        self.live_labels = []
 
         self.set_cursor_busy()
         layout = self.Contents.layout()
@@ -406,6 +421,34 @@ class DevicesTab(shared.TabData):
         layout.addStretch()
         self.set_cursor_normal()
 
+        if device.fans or self.live_labels:
+            self.live_timer.start()
+
+    def _refresh_live_readings(self):
+        """
+        Update readings that change on their own, such as fan speeds, while
+        the device is shown.
+        """
+        device = self.current_device
+        if not device or not self.summary_widget:
+            self.live_timer.stop()
+            return
+
+        if not self.Contents.isVisible():
+            return
+
+        try:
+            if device.fans:
+                device.fans.refresh()
+            for label, reading in self.live_labels:
+                label.setText(reading())
+        except Exception as e:
+            self.dbg.stdout(f"{device.name}: Could not update live readings: {str(e)}", self.dbg.warning, 1)
+            return
+
+        if device.fans:
+            self._refresh_summary_widget()
+
     def reload_device(self):
         """
         Reloads the current device page.
@@ -430,13 +473,37 @@ class DevicesTab(shared.TabData):
         Returns a list of widgets for the specified option.
         """
         if isinstance(option, Backend.SliderOption):
-            return self.widgets.create_row_widget(option.label, self._create_control_slider(option))
+            return self.widgets.create_row_widget(option.label, self._create_control_slider(option) + self._create_live_reading(option))
 
         elif isinstance(option, Backend.ToggleOption):
             return self.widgets.create_row_widget(option.label, self._create_control_toggle(option))
 
         elif isinstance(option, Backend.MultipleChoiceOption):
             return self.widgets.create_row_widget(option.label, self._create_control_select(option))
+
+    def _create_live_reading(self, option):
+        """
+        Returns a list with a label showing the option's live reading (if it has one),
+        kept up to date by _refresh_live_readings().
+        """
+        if not option.live_reading:
+            return []
+
+        label = QLabel()
+        try:
+            label.setText(option.live_reading())
+        except Exception:
+            label.setText("")
+        self.live_labels.append((label, option.live_reading))
+
+        # Match the accent colour of the built-in theme (e.g. slider bars)
+        if not self.appdata.system_qt_theme:
+            label.setStyleSheet("color: #00FF00;")
+
+        # Soak up the spare width so the reading sits beside the control
+        spacer = QWidget()
+        spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        return [label, spacer]
 
     def _create_control_slider(self, option: Backend.SliderOption):
         """

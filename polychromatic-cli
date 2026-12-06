@@ -565,7 +565,7 @@ if not apply_option:
 
 def print_device_error(device, zone, reason, item):
     zone_label = ""
-    if len(device.zones) > 1:
+    if zone and len(device.zones) > 1:
         zone_label = " ({0})".format(zone.zone_id)
     dbg.stdout("{0}{1}: {2} '{3}'".format(device.name, zone_label, reason, str(item)), dbg.error)
 
@@ -597,7 +597,7 @@ def _apply_option(device, option, parameter, colours):
         option.colours = colours
         option.apply(parameter)
     except Exception as e:
-        print_device_error(device, zone, _("Failed to set option"), option.uid)
+        print_device_error(device, None, _("Failed to set option"), option.uid)
         dbg.stdout(common.get_exception_as_string(e), dbg.error)
         return False
 
@@ -702,9 +702,13 @@ for device in device_list:
     if apply_zone:
         results.append(_apply_device_options(device, apply_zone))
 
-    # Or, loop through them all
+    # Or, loop through all the zones that have this option
     else:
-        for zone in device.zones:
+        zones = [zone for zone in device.zones if _get_option_object(zone, apply_option)]
+        if not zones:
+            print_device_error(device, None, _("No such option"), apply_option)
+            results.append(False)
+        for zone in zones:
             results.append(_apply_device_options(device, zone.zone_id))
 
 if False in results:
