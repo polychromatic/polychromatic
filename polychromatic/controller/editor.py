@@ -1545,7 +1545,7 @@ class VisualEffectEditor(shared.TabData):
         # This does not work!
         shared.load_qt_theme(self.appdata, dialog)
 
-        output = dialog.getColor(title=self._("Choose Brush Colour"), initial=QColor(self.current_colour))
+        output = dialog.getColor(title=self._("Choose Brush Colour"), initial=QColor(self.current_colour), parent=self.window)
 
         if not output.isValid():
             return

@@ -15,7 +15,7 @@ from PyQt6.QtCore import QMargins, QSize, Qt
 from PyQt6.QtGui import (QAction, QColor, QFont, QIcon, QImage, QMovie,
                          QPainter, QPalette, QPixmap)
 from PyQt6.QtSvg import QSvgRenderer
-from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox,
+from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDialog, QComboBox,
                              QDialog, QDialogButtonBox, QDockWidget,
                              QDoubleSpinBox, QFileDialog, QFormLayout,
                              QGridLayout, QGroupBox, QHBoxLayout, QLabel,
@@ -87,6 +87,18 @@ def get_palette(app):
     return palette
 
 
+def get_dialog_parent(appdata):
+    """Return the active window suitable for parenting a new dialog."""
+    parent = QApplication.activeWindow()
+    while isinstance(parent, QMessageBox):
+        parent = parent.parentWidget()
+    if parent and parent.isVisible():
+        return parent
+    if appdata.main_window and appdata.main_window.isVisible():
+        return appdata.main_window
+    return None
+
+
 def get_ui_widget(appdata, name, q_toplevel=QWidget) -> QWidget:
     """
     Returns a QWidget object for the specified .ui file.
@@ -101,7 +113,10 @@ def get_ui_widget(appdata, name, q_toplevel=QWidget) -> QWidget:
         print("Missing UI file: " + ui_file)
         return None
 
-    widget = uic.loadUi(ui_file, q_toplevel())
+    if q_toplevel is QDialog:
+        widget = uic.loadUi(ui_file, q_toplevel(get_dialog_parent(appdata)))
+    else:
+        widget = uic.loadUi(ui_file, q_toplevel())
 
     # Apply the styles for dialogs/windows
     if q_toplevel in [QDialog, QMainWindow]:
@@ -772,9 +787,8 @@ class PolychromaticWidgets(PolychromaticBase):
             default_button  (obj)   (Optional) QMessageBox.StandardButton.* of initial default button
             actions         (dict)  (Optional) Bind a QMessageBox.StandardButton.* to function
         """
-        msgbox = QMessageBox()
+        msgbox = QMessageBox(get_dialog_parent(self.appdata))
         msgbox.setWindowTitle(title)
-        msgbox.setWindowFlag(Qt.WindowType.Popup)
         msgbox.setText(text)
         msgbox.setIcon(dialog_type)
 
@@ -999,7 +1013,7 @@ class ColourPicker(PolychromaticBase):
         # This does not work!
         load_qt_theme(self.appdata, dialog)
 
-        output = dialog.getColor(title=self.title, initial=QColor(self.current_hex))
+        output = dialog.getColor(title=self.title, initial=QColor(self.current_hex), parent=self.dialog)
 
         if not output.isValid():
             return
@@ -1421,7 +1435,7 @@ class IconPicker(PolychromaticBase):
         # TODO: Use Polychromatic styles, if possible.
         load_qt_theme(self.appdata, browser)
 
-        files = browser.getOpenFileNames(caption=self._("Import Custom Icon"), filter=";;".join(self.custom_icon_filters))[0]
+        files = browser.getOpenFileNames(parent=self.dialog, caption=self._("Import Custom Icon"), filter=";;".join(self.custom_icon_filters))[0]
 
         if len(files) == 0:
             return
