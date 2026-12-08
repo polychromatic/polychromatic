@@ -11,6 +11,8 @@ Project URL: https://github.com/openrazer/openrazer
 """
 import glob
 import os
+import subprocess
+import time
 
 import openrazer.client as rclient  # pylint: disable=import-error
 
@@ -1631,23 +1633,18 @@ class OpenRazerBackend(Backend):
         """
         Immediately restart the daemon process.
         """
-        import time
+        # OpenRazer <=3.12.x uses the daemonize library, it can restart itself.
+        # Generally, it is started by a systemd user service, but we can't assume that.
+        p = subprocess.run(["openrazer-daemon"], check=False)
+        if p.returncode == 0:
+            return
 
-        # Stop any process running
-        self.debug("Running: openrazer-daemon -s")
-        os.system("openrazer-daemon -s")
+        # Fallback to manually stopping and starting the daemon by process name.
+        p = subprocess.run(["pkill", "-f", "openrazer-daemon"], check=False)
 
-        # Give chance to stop, but kill to be sure.
-        self.debug("Waiting for openrazer-daemon to stop (2s)...")
-        time.sleep(2)
-        os.system("killall openrazer-daemon")
-
-        # Start again
-        self.debug("Running: openrazer-daemon")
-        os.system("openrazer-daemon")
-
-        self.debug("Waiting for openrazer-daemon to start (2s)...")
-        time.sleep(2)
+        # Start the process and disown into the background
+        time.sleep(0.5)
+        subprocess.Popen(["openrazer-daemon"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 class OpenRazerPersistence(object):
