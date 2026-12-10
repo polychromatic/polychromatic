@@ -265,6 +265,9 @@ class OpenRazerBackend(Backend):
         if rdevice.has("game_mode_led"):
             main_zone.options.append(self._get_game_mode_option(rdevice))
 
+        if rdevice.has("game_mode_keys"):
+            main_zone.options += self._get_game_mode_key_options(rdevice)
+
         if rdevice.has("keyswitch_optimization"):
             main_zone.options.append(self._get_keyswitch_option(rdevice))
 
@@ -1433,10 +1436,57 @@ class OpenRazerBackend(Backend):
         option = GameModeOption(rdevice)
         option.label =  self._("Game Mode")
         option.label_toggle = self._("Disable Alt+Tab, Alt+F4 and Win keys")
+        if rdevice.has("game_mode_keys"):
+            # Which keys are blocked is chosen separately (see _get_game_mode_key_options)
+            option.label_toggle = self._("Enabled")
+            # The key checkboxes are only usable while game mode is on
+            option.reload_on_change = True
         option.icon = self.get_icon("options", "game_mode")
         option.icon_enable = self.get_icon("options", "game_mode")
         option.icon_disable = self.get_icon("options", "game_mode_off")
         return option
+
+    def _get_game_mode_key_options(self, rdevice):
+        """
+        Returns toggles choosing which keys the hardware's game mode blocks,
+        like Razer Synapse's "When game mode is enabled" checklist. They are
+        greyed out while game mode is off, as they only take effect then.
+
+        Requires the "game_mode_keys" capability.
+        """
+        keys = [
+            ("super", self._("Disable Windows key")),
+            ("copilot", self._("Disable Copilot key")),
+            ("alt_tab", self._("Disable Alt+Tab")),
+            ("alt_f4", self._("Disable Alt+F4")),
+        ]
+        disabled_hint = self._("Only applies while game mode is enabled")
+
+        class GameModeKeyOption(Backend.ToggleOption):
+            def __init__(self, rdevice, key):
+                super().__init__()
+                self._rdevice = rdevice
+                self._key = key
+                self.uid = "game_mode_key_" + key
+                self.enabled = True
+                self.disabled_hint = disabled_hint
+
+            def refresh(self):
+                self.active = bool(self._rdevice.game_mode_keys.get(self._key))
+                self.enabled = bool(self._rdevice.game_mode_led)
+
+            def apply(self, enabled):
+                self._rdevice.game_mode_keys = {self._key: bool(enabled)}
+
+        options = []
+        for index, (key, toggle_label) in enumerate(keys):
+            option = GameModeKeyOption(rdevice, key)
+            # One heading for the group, like Synapse's checklist
+            option.label = self._("When game mode is enabled:") if index == 0 else ""
+            option.label_toggle = toggle_label
+            option.icon = self.get_icon("options", "game_mode")
+            options.append(option)
+        return options
 
     def _get_battery_options(self, rdevice):
         """
