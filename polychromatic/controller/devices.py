@@ -492,6 +492,11 @@ class DevicesTab(shared.TabData):
         if option.active:
             checkbox.setChecked(option.active)
 
+        # Options that only take effect in a certain state (e.g. game mode keys)
+        if not getattr(option, "enabled", True):
+            checkbox.setEnabled(False)
+            checkbox.setToolTip(getattr(option, "disabled_hint", ""))
+
         def _state_changed():
             onoff = "on" if checkbox.isChecked() else "off"
             self.dbg.stdout(f"{self.current_device.name}: Turning {onoff} option {option.uid}", self.dbg.action, 1)
@@ -499,6 +504,10 @@ class DevicesTab(shared.TabData):
                 option.apply(checkbox.isChecked())
             except Exception as e:
                 self._catch_command_error(self.current_device, e)
+
+            # Other controls depend on this option's state
+            if getattr(option, "reload_on_change", False):
+                QTimer.singleShot(0, self.reload_device)
 
         checkbox.stateChanged.connect(_state_changed)
         return [checkbox]
@@ -529,6 +538,10 @@ class DevicesTab(shared.TabData):
                 option.apply(param.data)
             except Exception as e:
                 self._catch_command_error(self.current_device, e)
+
+            # Other controls depend on this option's state
+            if getattr(option, "reload_on_change", False):
+                QTimer.singleShot(0, self.reload_device)
 
         combo.currentIndexChanged.connect(_current_index_changed)
         return [combo]
