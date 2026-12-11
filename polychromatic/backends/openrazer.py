@@ -204,6 +204,8 @@ class OpenRazerBackend(Backend):
                         option.refresh()
                 if self.dpi:
                     self.dpi.refresh()
+                if self.fans:
+                    self.fans.refresh()
 
         device = OpenRazerDeviceItem()
         device._rdevice = rdevice
@@ -228,6 +230,9 @@ class OpenRazerBackend(Backend):
 
         if rdevice.has("battery"):
             device.battery = self._get_battery_object(rdevice)
+
+        if rdevice.has("fan"):
+            device.fans = self._get_fans_object(rdevice)
 
         if rdevice.has("lighting_led_matrix"):
             device.matrix = self._get_matrix_object(rdevice, device)
@@ -280,6 +285,10 @@ class OpenRazerBackend(Backend):
         if rdevice.has("scroll_mode") or rdevice.has("scroll_acceleration") or rdevice.has("scroll_smart_reel"):
             main_zone.options += self._get_scroll_options(rdevice)
 
+        # Laptop fans get a zone of their own
+        if rdevice.has("fan"):
+            device.zones.append(self._get_fan_zone(rdevice, device.fans))
+
         return device
 
     def _get_persistence(self, rzone, zone, serial):
@@ -315,6 +324,97 @@ class OpenRazerBackend(Backend):
             battery.is_removable = True
 
         return battery
+
+    def _get_fans_object(self, rdevice):
+        """
+        Returns a Backend.DeviceItem.Fans object with the current fan speeds.
+        """
+        class Fans(Backend.DeviceItem.Fans):
+            def __init__(self, rdevice):
+                super().__init__()
+                self._rdevice = rdevice
+
+            def refresh(self):
+                self.speeds = list(self._rdevice.fan_speeds)
+
+        fans = Fans(rdevice)
+        fans.refresh()
+        return fans
+
+    def _get_fan_zone(self, rdevice, fans):
+        """
+        Returns a Backend.DeviceItem.Zone holding the fan controls: a switch
+        between automatic and manual control, and a target speed per fan.
+
+        Manual mode belongs to the program that set it: the OpenRazer daemon
+        returns the fans to automatic when that program exits, however it exits.
+        """
+        class FanPersistence(object):
+            # Fan state lives in the hardware, there is nothing to cache.
+            def refresh(self):
+                return
+
+        class FanModeOption(Backend.ToggleOption):
+            def __init__(self, rdevice):
+                super().__init__()
+                self._rdevice = rdevice
+                self.uid = "fan_manual"
+
+                # Manual mode ends when the program that set it exits.
+                self.held_by_process = True
+
+            def refresh(self):
+                self.active = self._rdevice.fan_mode == "manual"
+
+            def apply(self, enabled):
+                self._rdevice.fan_mode = "manual" if enabled else "auto"
+
+        class FanTargetOption(Backend.SliderOption):
+            def __init__(self, rdevice, fan, fans, now_text):
+                super().__init__()
+                self._rdevice = rdevice
+                self._fan = fan
+                self._fans = fans
+                self._now_text = now_text
+                self.live_reading = self._live_reading
+                self.uid = "fan{0}_target".format(fan)
+                self.min, self.max = rdevice.fan_target_range
+                self.step = 100
+                self.suffix = " RPM"
+                self.suffix_plural = " RPM"
+
+            def refresh(self):
+                self.value = int(self._rdevice.fan_targets[self._fan - 1])
+
+            def apply(self, new_value):
+                self._rdevice.set_fan_target(self._fan, int(new_value))
+
+            def _live_reading(self):
+                # Uses the speeds last read by the Fans object, which the
+                # application refreshes periodically.
+                return self._now_text.replace("[rpm]", str(self._fans.speeds[self._fan - 1]))
+
+        zone = Backend.DeviceItem.Zone()
+        zone.zone_id = "fans"
+        zone.label = self._("Fans")
+        zone.icon = self.get_icon("devices", "fan")
+        zone._persistence = FanPersistence()
+
+        mode = FanModeOption(rdevice)
+        mode.label = self._("Fan Control")
+        mode.label_toggle = self._("Set fan speeds manually (automatic again when closed)")
+        mode.icon = self.get_icon("devices", "fan")
+        mode.refresh()
+        zone.options.append(mode)
+
+        for fan in range(1, rdevice.fan_count + 1):
+            target = FanTargetOption(rdevice, fan, fans, self._("Now: [rpm] RPM"))
+            target.label = self._("Fan 1 Speed").replace("1", str(fan))
+            target.icon = self.get_icon("devices", "fan")
+            target.refresh()
+            zone.options.append(target)
+
+        return zone
 
     def _get_dpi_object(self, rdevice):
         """
