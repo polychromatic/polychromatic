@@ -239,6 +239,9 @@ class Backend(BackendBase):
             # Stores a DPI() object, unless device does not support DPI X/Y.
             self.dpi: self.DPI = None
 
+            # Stores a Fans() object, if the device reports its fan speeds (e.g. laptops).
+            self.fans: self.Fans = None
+
             # Stores a Matrix() object, if device supports per-LED lighting.
             self.matrix: self.Matrix = None
 
@@ -280,6 +283,21 @@ class Backend(BackendBase):
             def refresh(self):
                 """
                 Update the battery status.
+                """
+                raise NotImplementedError
+
+        class Fans(object):
+            """
+            An object storing the current speed of each fan, with a function for refreshing.
+            Controls for the fans themselves are regular options in a "fans" zone.
+            """
+            def __init__(self):
+                # Current speed of each fan in RPM, fan 1 first.
+                self.speeds = []
+
+            def refresh(self):
+                """
+                Update the fan speeds.
                 """
                 raise NotImplementedError
 
@@ -414,6 +432,11 @@ class Backend(BackendBase):
 
             # Does selecting this option need a colour?
             self.colours_required = 0
+
+            # Optional: a function returning a short status text that changes on its
+            # own (e.g. "Now: 3400 RPM"). Shown next to the control and updated
+            # periodically while the device is open.
+            self.live_reading = None
 
             # Which colours are assigned for this option?
             #   - Initially, this should be populated with previously set colours.
