@@ -131,6 +131,10 @@ class PolychromaticHelper(PolychromaticBase):
 
         This instance will exit as soon as the checks have completed.
         """
+        # Put the mouse's lighting back after sleep or replugging. This comes
+        # first so nothing below can stop it from starting.
+        procpid.ProcessManager("helper").start_component(["--keep-lighting"])
+
         # If backend(s) haven't initialised already, wait for them.
         timeout = 10
         while len(self.middleman.backends) == 0 and timeout > 0:
@@ -170,9 +174,6 @@ class PolychromaticHelper(PolychromaticBase):
                     self.dbg.stdout("Resuming effect '{0}' on device serial '{1}'.".format(effect["name"], serial), self.dbg.action, 1)
                     procmgr.start_component(["--run-fx", effect["path"], "--device-serial", serial])
 
-        # Put the mouse's lighting back after sleep
-        procpid.ProcessManager("helper").start_component(["--keep-lighting"])
-
         # Start Tray Applet
         if self.preferences["tray"]["autostart"]:
             delay = self.preferences["tray"]["autostart_delay"]
@@ -208,7 +209,9 @@ class PolychromaticHelper(PolychromaticBase):
         watcher = LightingWatcher(
             backend.restore_lighting,
             backend.lighting_signature,
-            log=lambda message: self.dbg.stdout(message, self.dbg.action, 1))
+            # Not only for verbose: what happened to the lighting is worth keeping
+            log=lambda message: self.dbg.stdout(message, self.dbg.action))
+        self.dbg.stdout("Keeping the lighting of mice.", self.dbg.action)
         watcher.run()
 
     def monitor_triggers(self):

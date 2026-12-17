@@ -136,6 +136,78 @@ class WatcherTest(unittest.TestCase):
         self.assertEqual(watcher.check(), "wake")
         self.assertEqual(self.restores, lightingwatch.ATTEMPTS + 1)
 
+    def test_keeps_trying_until_the_mouse_answers(self):
+        # Gave up once: the lighting stays missing until a later check works
+        self.results = [OSError("not ready")] * lightingwatch.ATTEMPTS
+        watcher = self.watcher()
+        self.assertEqual(watcher.check(), "start")
+        self.assertEqual(self.restores, lightingwatch.ATTEMPTS)
+
+        self.results = [OSError("still not ready")]
+        reasons = []
+        for _ in range(30):
+            self.clock.run(lightingwatch.INTERVAL)
+            reasons.append(watcher.check())
+            if self.restores > lightingwatch.ATTEMPTS + 1:
+                break
+        self.assertIn("retry", reasons)
+        self.assertEqual(self.restores, lightingwatch.ATTEMPTS + 2)
+
+    def test_stops_retrying_once_restored(self):
+        self.results = [OSError("not ready")] * lightingwatch.ATTEMPTS
+        watcher = self.watcher()
+        watcher.check()
+        while watcher.check() != "retry":
+            self.clock.run(lightingwatch.INTERVAL)
+        before = self.restores
+        for _ in range(10):
+            self.clock.run(lightingwatch.MAX_RETRY_WAIT)
+            self.assertIsNone(watcher.check())
+        self.assertEqual(self.restores, before)
+
+    def test_waits_longer_between_tries_but_never_too_long(self):
+        self.results = [OSError("down")] * 500
+        watcher = self.watcher()
+        watcher.check()
+        times = []
+        for _ in range(400):
+            self.clock.run(lightingwatch.INTERVAL)
+            before = self.restores
+            watcher.check()
+            if self.restores > before:
+                times.append(self.clock.monotonic)
+        gaps = [b - a for a, b in zip(times, times[1:])]
+        self.assertGreater(max(gaps), lightingwatch.INTERVAL * 2)
+        self.assertLessEqual(max(gaps), lightingwatch.MAX_RETRY_WAIT + lightingwatch.INTERVAL)
+
+    def test_a_replug_while_waiting_starts_fresh(self):
+        self.results = [OSError("down")] * lightingwatch.ATTEMPTS
+        watcher = self.watcher()
+        watcher.check()
+        self.mice = (("SERIAL1", "/dev/hidraw9"),)
+        self.clock.run(lightingwatch.INTERVAL)
+        self.assertEqual(watcher.check(), "replugged")
+        self.assertEqual(self.restores, lightingwatch.ATTEMPTS + 1)
+
+    def test_run_survives_a_failing_check(self):
+        calls = []
+
+        def signature():
+            calls.append(1)
+            if len(calls) == 1:
+                raise OSError("sysfs hiccup")
+            if len(calls) > 4:
+                raise KeyboardInterrupt
+            return self.mice
+
+        watcher = lightingwatch.LightingWatcher(
+            self.restore, signature, self.log.append,
+            boottime=lambda: self.clock.boot, monotonic=lambda: self.clock.monotonic, sleep=self.clock.sleep)
+        with self.assertRaises(KeyboardInterrupt):
+            watcher.run()
+        self.assertTrue(any("sysfs hiccup" in line for line in self.log))
+        self.assertGreaterEqual(self.restores, 1)
+
     def test_time_spent_restoring_is_not_a_sleep(self):
         self.results = [OSError("not ready")] * 3
         watcher = self.watcher()

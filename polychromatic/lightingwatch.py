@@ -21,6 +21,9 @@ SETTLE = 2.0
 RETRY_DELAY = 1.5
 ATTEMPTS = 6
 
+# While the lighting is still missing, wait longer between tries, up to this
+MAX_RETRY_WAIT = 30.0
+
 # A gap this much longer than the check interval, on the boot clock only, is a sleep
 SLEEP_THRESHOLD = 1.5
 
@@ -42,6 +45,16 @@ class LightingWatcher(object):
         self._monotonic = monotonic or time.monotonic
         self._asleep_total = self._boottime() - self._monotonic()
         self._signature = None
+        # Set while the lighting is known to be missing, so that checks go on
+        # trying until the mouse answers instead of giving up
+        self._pending = False
+        self._failures = 0
+        self._retry_at = 0.0
+
+    def _done(self, restored):
+        self._pending = not restored
+        self._failures = 0 if restored else self._failures + 1
+        self._retry_at = self._monotonic() + min(MAX_RETRY_WAIT, INTERVAL * 2 ** self._failures)
 
     def _sleep_time(self):
         """
@@ -52,25 +65,27 @@ class LightingWatcher(object):
         self._asleep_total = total
         return slept
 
-    def restore_with_retries(self):
+    def restore_with_retries(self, settle=True, attempts=ATTEMPTS):
         """
         Returns True once the lighting is back, or there was nothing to restore.
         """
-        self.sleep(SETTLE)
-        for attempt in range(ATTEMPTS):
+        if settle:
+            self.sleep(SETTLE)
+        for attempt in range(attempts):
             try:
                 count = self.restore()
                 self.log(f"Restored the lighting of {count} mouse/mice.")
                 return True
             except Exception as e:
                 self.log(f"Could not restore the lighting (try {attempt + 1}): {e}")
-                self.sleep(RETRY_DELAY)
+                if attempt + 1 < attempts:
+                    self.sleep(RETRY_DELAY)
         return False
 
     def check(self):
         """
         Look for a reason to restore the lighting, and do so. Returns the
-        reason ("start", "wake", "replugged") or None.
+        reason ("start", "wake", "replugged", "retry") or None.
         """
         reason = None
         signature = self.signature()
@@ -83,17 +98,29 @@ class LightingWatcher(object):
         elif signature != self._signature and signature:
             # A mouse that has gone has nothing to restore until it is back
             reason = "replugged"
+        elif self._pending and signature and self._monotonic() >= self._retry_at:
+            reason = "retry"
 
         self._signature = signature
         if reason and signature:
-            self.log(f"Restoring the lighting ({reason}).")
-            self.restore_with_retries()
+            if reason == "retry":
+                self._done(self.restore_with_retries(settle=False, attempts=1))
+            else:
+                self.log(f"Restoring the lighting ({reason}).")
+                self._failures = 0
+                self._done(self.restore_with_retries())
             # Mice may have reconnected while restoring
             self._signature = self.signature()
             self._sleep_time()
         return reason
 
     def run(self):
+        """
+        Never stops, whatever goes wrong with a single check.
+        """
         while True:
-            self.check()
+            try:
+                self.check()
+            except Exception as e:
+                self.log(f"Check failed, will try again: {e}")
             self.sleep(INTERVAL)

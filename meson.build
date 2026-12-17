@@ -49,6 +49,8 @@ install_data('sources/launchers/polychromatic.desktop',
 
 install_data('sources/launchers/polychromatic-autostart.desktop',
              install_dir : join_paths(get_option('sysconfdir'), 'xdg/autostart'))
+install_data('sources/launchers/polychromatic-lighting.desktop',
+             install_dir : join_paths(get_option('sysconfdir'), 'xdg/autostart'))
 
 subdir('locale')
 
