@@ -1,6 +1,8 @@
+import os
 import sys
 import types
 import unittest
+import xml.etree.ElementTree as ET
 from unittest.mock import MagicMock, patch
 
 from polychromatic.backends._backend import Backend
@@ -26,6 +28,49 @@ def _import_openrazer_backend():
     with patch.dict(sys.modules, {"openrazer": fake_openrazer, "openrazer.client": fake_client}):
         from polychromatic.backends.openrazer import OpenRazerBackend
         return OpenRazerBackend
+
+
+def _import_wireless_pairing_dialog():
+    """
+    Import WirelessPairingDialog even in test environments where PyQt6 is not installed.
+    """
+    try:
+        from polychromatic.controller.devices import WirelessPairingDialog
+        return WirelessPairingDialog
+    except ImportError:
+        pass
+
+    class _DummyMeta(type):
+        def __getattr__(cls, _name):
+            return cls
+
+    class _DummyBase(metaclass=_DummyMeta):
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class _StubModule(types.ModuleType):
+        def __getattr__(self, name):
+            if name.startswith("__") and name.endswith("__"):
+                raise AttributeError(name)
+            return _DummyBase
+
+    pyqt6 = _StubModule("PyQt6")
+    pyqt6.__path__ = []
+    pyqt6_modules = {
+        "PyQt6": pyqt6,
+        "PyQt6.uic": _StubModule("PyQt6.uic"),
+        "PyQt6.QtCore": _StubModule("PyQt6.QtCore"),
+        "PyQt6.QtGui": _StubModule("PyQt6.QtGui"),
+        "PyQt6.QtSvg": _StubModule("PyQt6.QtSvg"),
+        "PyQt6.QtWidgets": _StubModule("PyQt6.QtWidgets"),
+        "PyQt6.QtWebEngineCore": _StubModule("PyQt6.QtWebEngineCore"),
+        "PyQt6.QtWebEngineWidgets": _StubModule("PyQt6.QtWebEngineWidgets"),
+    }
+    pyqt6.uic = pyqt6_modules["PyQt6.uic"]
+
+    with patch.dict(sys.modules, pyqt6_modules):
+        from polychromatic.controller.devices import WirelessPairingDialog
+        return WirelessPairingDialog
 
 
 class TestWirelessPairingBackend(unittest.TestCase):
@@ -149,3 +194,57 @@ class TestWirelessPairingBackend(unittest.TestCase):
         wp = self.backend._get_wireless_pairing_object(rdevice)
         self.assertFalse(wp.can_list_paired)
         self.assertEqual(wp.get_paired_devices(), [])
+
+    def test_dialog_parse_pid_input_valid(self):
+        dialog_cls = _import_wireless_pairing_dialog()
+        self.assertEqual(dialog_cls.parse_pid_input("00cd"), "0x00CD")
+        self.assertEqual(dialog_cls.parse_pid_input("0x00CD"), "0x00CD")
+        self.assertEqual(dialog_cls.parse_pid_input("  0x00cd  "), "0x00CD")
+        self.assertEqual(
+            dialog_cls.parse_pid_input("Razer Basilisk V3 Pro 35K (0x00CD)"),
+            "0x00CD",
+        )
+        self.assertEqual(
+            dialog_cls.parse_pid_input(
+                "Razer Basilisk V3 Pro 35K (0x00CD)",
+                selected_data="0x00CD",
+                selected_text="Razer Basilisk V3 Pro 35K (0x00CD)",
+            ),
+            "0x00CD",
+        )
+
+    def test_dialog_parse_pid_input_invalid(self):
+        dialog_cls = _import_wireless_pairing_dialog()
+        for bad in ["", "   ", "0x", "0x0000", "0xFFFF", "0x10000", "0xZZZZ", "invalid"]:
+            with self.subTest(bad=bad):
+                self.assertIsNone(dialog_cls.parse_pid_input(bad))
+
+    def test_ui_file_is_valid_xml_with_expected_widgets(self):
+        ui_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "data",
+            "qt",
+            "wireless-pairing.ui",
+        )
+        self.assertTrue(os.path.exists(ui_path))
+        tree = ET.parse(ui_path)
+        root = tree.getroot()
+        widget_names = {el.attrib.get("name") for el in root.iter("widget")}
+        layout_names = {el.attrib.get("name") for el in root.iter("layout")}
+        for expected in [
+            "WirelessPairing",
+            "DeviceIcon",
+            "DeviceName",
+            "DeviceSubtitle",
+            "PairedSection",
+            "PairedHintLabel",
+            "PairSection",
+            "RefreshButton",
+            "DeviceSelector",
+            "StatusLabel",
+            "PairButton",
+            "UnpairButton",
+            "CloseButton",
+        ]:
+            self.assertIn(expected, widget_names)
+        self.assertIn("PairedListLayout", layout_names)
