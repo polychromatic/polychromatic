@@ -242,6 +242,10 @@ class Backend(BackendBase):
             # Stores a Matrix() object, if device supports per-LED lighting.
             self.matrix: self.Matrix = None
 
+            # Stores a WirelessPairing() object, if device is a wireless receiver/dock
+            # that supports pairing and unpairing wireless peripherals.
+            self.wireless_pairing: self.WirelessPairing = None
+
             # List of Zone() objects.
             self.zones: List[self.Zone] = []
 
@@ -362,6 +366,38 @@ class Backend(BackendBase):
             def brightness(self, percent):
                 """
                 Set the global brightness of the LEDs. Could be used for fade effects globally.
+                """
+                raise NotImplementedError
+
+        class WirelessPairing(object):
+            """
+            An object holding data and functions for pairing and unpairing wireless
+            peripherals with a receiver or charging dock.
+            """
+            def __init__(self):
+                # Optional list of known compatible wireless peripherals, each as:
+                # {"name": "Device Name", "pid": "0x00CD"}
+                self.compatible_devices = []
+
+                # Whether the backend can query the list of currently paired devices.
+                self.can_list_paired = False
+
+            def get_paired_devices(self):
+                """
+                Return a list of currently paired wireless peripherals, each as:
+                {"name": "Device Name or empty string", "pid": "0x00CD"}
+                """
+                raise NotImplementedError
+
+            def pair(self, pid):
+                """
+                Initiate wireless pairing for the given USB Product ID (e.g. "0x00CD").
+                """
+                raise NotImplementedError
+
+            def unpair(self, pid):
+                """
+                Unpair the given USB Product ID (e.g. "0x00CD") from this receiver or dock.
                 """
                 raise NotImplementedError
 
