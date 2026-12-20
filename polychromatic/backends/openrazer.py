@@ -51,6 +51,15 @@ class OpenRazerBackend(Backend):
         {"name": "Razer Viper V4 Pro", "pid": "0x00E6"},
     ]
 
+    # Keyboards with a receiver that takes a mouse too, and the mice known to work
+    # with each. These may differ from what the docks take.
+    KEYBOARD_RECEIVER_COMPATIBLE_DEVICES = {
+        # Razer DeathStalker V2 Pro TKL (Wireless)
+        "0x0296": [
+            {"name": "Razer DeathAdder V2 X HyperSpeed", "pid": "0x009C"},
+        ],
+    }
+
     def __init__(self, *args):
         super().__init__(*args)
         self.backend_id = "openrazer"
@@ -416,16 +425,23 @@ class OpenRazerBackend(Backend):
         Returns a Backend.DeviceItem.WirelessPairing object.
         """
         backend = self
+
+        try:
+            own_pid = self._normalize_usb_pid(self._get_device_vid_pid(rdevice).get("pid"))
+        except ValueError:
+            own_pid = None
+
+        compatible_devices = self.KEYBOARD_RECEIVER_COMPATIBLE_DEVICES.get(own_pid, self.HYPERPOLLING_COMPATIBLE_DEVICES)
         pid_to_name = {
             item["pid"].upper(): item["name"]
-            for item in backend.HYPERPOLLING_COMPATIBLE_DEVICES
+            for item in self.HYPERPOLLING_COMPATIBLE_DEVICES + compatible_devices
         }
 
         class WirelessPairing(Backend.DeviceItem.WirelessPairing):
             def __init__(self, rdevice):
                 super().__init__()
                 self._rdevice = rdevice
-                self.compatible_devices = list(backend.HYPERPOLLING_COMPATIBLE_DEVICES)
+                self.compatible_devices = list(compatible_devices)
                 self.can_list_paired = backend._has_wireless_paired_devices(rdevice)
 
             def get_paired_devices(self):
@@ -442,6 +458,9 @@ class OpenRazerBackend(Backend):
                     try:
                         normalized = backend._normalize_usb_pid(str(raw_pid))
                     except ValueError:
+                        continue
+                    if normalized == own_pid:
+                        # A keyboard's receiver lists its own keyboard, which stays paired
                         continue
                     paired.append({
                         "name": pid_to_name.get(normalized.upper(), ""),

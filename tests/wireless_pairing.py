@@ -186,6 +186,32 @@ class TestWirelessPairingBackend(unittest.TestCase):
             [{"name": "Razer Viper V3 Pro", "pid": "0x00C1"}],
         )
 
+    def _get_keyboard_receiver(self, paired):
+        rdevice = MagicMock()
+        rdevice._vid = 0x1532
+        rdevice._pid = 0x0296
+        rdevice.has.side_effect = lambda cap: cap in ("hyperpolling_pair", "hyperpolling_paired_devices")
+        rdevice.get_hyperpolling_paired_devices.return_value = paired
+        return self.backend._get_wireless_pairing_object(rdevice)
+
+    def test_keyboard_receiver_hides_its_own_keyboard(self):
+        self.assertEqual(
+            self._get_keyboard_receiver(["0x009C", "0x0296"]).get_paired_devices(),
+            [{"name": "Razer DeathAdder V2 X HyperSpeed", "pid": "0x009C"}],
+        )
+
+    def test_keyboard_receiver_without_mouse_is_empty(self):
+        self.assertEqual(self._get_keyboard_receiver(["0x0296"]).get_paired_devices(), [])
+
+    def test_keyboard_receiver_names_a_known_mouse(self):
+        self.assertEqual(
+            self._get_keyboard_receiver(["0x00C1", "0x0296"]).get_paired_devices(),
+            [{"name": "Razer Viper V3 Pro", "pid": "0x00C1"}],
+        )
+
+    def test_keyboard_receiver_offers_its_own_mice(self):
+        self.assertEqual([item["pid"] for item in self._get_keyboard_receiver([]).compatible_devices], ["0x009C"])
+
     def test_get_paired_devices_unsupported_returns_empty(self):
         rdevice = MagicMock()
         rdevice.has.return_value = False
