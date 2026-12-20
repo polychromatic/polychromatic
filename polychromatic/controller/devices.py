@@ -16,8 +16,8 @@ from PyQt6.QtCore import QMargins, QSize, Qt, QThread, QTimer
 from PyQt6.QtGui import QAction, QIcon
 from PyQt6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox,
                              QComboBox, QDialog, QDialogButtonBox, QHBoxLayout,
-                             QLabel, QPushButton, QRadioButton, QSizePolicy,
-                             QSlider, QTableWidget, QTableWidgetItem,
+                             QLabel, QMessageBox, QPushButton, QRadioButton,
+                             QSizePolicy, QSlider, QTableWidget, QTableWidgetItem,
                              QToolButton, QTreeWidget, QTreeWidgetItem,
                              QVBoxLayout, QWidget)
 
@@ -1680,12 +1680,14 @@ class WirelessPairingDialog(shared.TabData):
             btn.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
             if not self.appdata.system_qt_theme:
                 btn.setIcon(self.widgets.get_icon_qt("general", "delete"))
-            btn.clicked.connect(lambda _checked=False, target_pid=pid: self.unpair_pid(target_pid))
+            btn.clicked.connect(lambda _checked=False, target_pid=pid, target_name=label_text: self.confirm_unpair(target_pid, target_name))
             row_layout.addWidget(btn)
 
             layout.addWidget(row)
 
+        # The new buttons only get their full height once the style is applied
         self._fit_dialog()
+        QTimer.singleShot(0, self._fit_dialog)
 
     def pair_device(self):
         pid = self._get_selected_pid()
@@ -1702,6 +1704,18 @@ class WirelessPairingDialog(shared.TabData):
             self._handle_command_error(e)
         finally:
             self.set_cursor_normal()
+
+    def confirm_unpair(self, pid, name):
+        """
+        Ask before unpairing, as this could be the mouse in use.
+        """
+        self.widgets.open_dialog(self.widgets.dialog_warning,
+                                 self._("Unpair Device"),
+                                 self._("Unpair {0}?").format(name),
+                                 self._("It stops working with this receiver until it is paired again. If this is your only mouse, use Tab and Space to press the buttons."),
+                                 buttons=[QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.Cancel],
+                                 default_button=QMessageBox.StandardButton.Cancel,
+                                 actions={QMessageBox.StandardButton.Yes: lambda: self.unpair_pid(pid)})
 
     def unpair_pid(self, pid):
         self.set_cursor_busy()
@@ -1722,7 +1736,7 @@ class WirelessPairingDialog(shared.TabData):
         pid = self._get_selected_pid()
         if not pid:
             return
-        self.unpair_pid(pid)
+        self.confirm_unpair(pid, pid)
 
 
 class DPIStageEditor(shared.TabData):
