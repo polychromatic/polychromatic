@@ -800,8 +800,8 @@ class PolychromaticWidgets(PolychromaticBase):
             msgbox.setInformativeText(info_text);
 
         for std_btn in buttons:
-            msgbox.addButton(std_btn)
-            button = msgbox.buttons()[-1]
+            # The order of msgbox.buttons() depends on the platform, not when it was added
+            button = msgbox.addButton(std_btn)
 
             if std_btn == default_button:
                 msgbox.setDefaultButton(button)

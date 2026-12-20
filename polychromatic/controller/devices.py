@@ -6,6 +6,7 @@ This module controls the 'Devices' tab of the Controller GUI.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -15,10 +16,10 @@ from PyQt6.QtCore import QMargins, QSize, Qt, QThread, QTimer
 from PyQt6.QtGui import QAction, QIcon
 from PyQt6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox,
                              QComboBox, QDialog, QDialogButtonBox, QHBoxLayout,
-                             QLabel, QPushButton, QRadioButton, QSizePolicy,
-                             QSlider, QTableWidget, QTableWidgetItem,
+                             QLabel, QMessageBox, QPushButton, QRadioButton,
+                             QSizePolicy, QSlider, QTableWidget, QTableWidgetItem,
                              QToolButton, QTreeWidget, QTreeWidgetItem,
-                             QWidget)
+                             QVBoxLayout, QWidget)
 
 from polychromatic.backends._backend import compare_version_strings
 from polychromatic.procpid import DeviceSoftwareState
@@ -382,6 +383,10 @@ class DevicesTab(shared.TabData):
                 # -- Mouse DPI
                 if device.dpi:
                     widgets.append(self.special_controls.create_dpi_control(device, self._refresh_summary_widget))
+
+                # -- Wireless Receiver / Dock Pairing
+                if device.wireless_pairing:
+                    widgets.append(self.special_controls.create_wireless_pairing_control(device))
 
                 # TODO: Button to set compatible software effects - or as "Custom" effect?
 
@@ -1006,6 +1011,21 @@ class DevicesTab(shared.TabData):
                 hw.addChild(mkitem(_("Firmware Version"), device.firmware_version))
             if device.keyboard_layout:
                 hw.addChild(mkitem(_("Keyboard Layout"), device.keyboard_layout))
+            if device.wireless_pairing:
+                hw.addChild(mkitem(_("Wireless Pairing"), True))
+                if device.wireless_pairing.can_list_paired:
+                    try:
+                        paired = device.wireless_pairing.get_paired_devices()
+                        if paired:
+                            paired_text = ", ".join(
+                                f"{item['name']} ({item['pid']})" if item["name"] else item["pid"]
+                                for item in paired
+                            )
+                            hw.addChild(mkitem(_("Paired Devices"), paired_text))
+                        else:
+                            hw.addChild(mkitem(_("Paired Devices"), self._("(None)"), disabled=True))
+                    except Exception as e:
+                        self.dbg.stdout(f"Unable to query paired devices for {device.name}: {e}", self.dbg.warning, 1)
             tree.addTopLevelItem(hw)
 
             # Software Effects
@@ -1422,6 +1442,301 @@ class SpecialControls(shared.TabData):
         spacer.setSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Preferred)
 
         return self.widgets.create_row_widget(self._("Macros"), [button, spacer])
+
+    def create_wireless_pairing_control(self, device):
+        """
+        Returns a widget that opens a dialog to pair or unpair wireless peripherals
+        with a supported receiver or charging dock.
+        """
+        def _open_pairing_dialog():
+            self.wireless_pairing_dialog = WirelessPairingDialog(self.appdata, device)
+
+        button = QPushButton()
+        button.setText(self._("Pair / Unpair Device..."))
+        button.clicked.connect(_open_pairing_dialog)
+
+        spacer = QWidget()
+        spacer.setSizePolicy(QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Preferred)
+
+        return self.widgets.create_row_widget(self._("Wireless Pairing"), [button, spacer])
+
+
+class WirelessPairingDialog(shared.TabData):
+    """
+    A dialog for pairing and unpairing wireless peripherals with a receiver or dock.
+    """
+    def __init__(self, appdata, device=Backend.DeviceItem):
+        super().__init__(appdata)
+        self.dialog = shared.get_ui_widget(self.appdata, "wireless-pairing", q_toplevel=QDialog)
+        self.device = device
+
+        # Header
+        self.device_name = self.dialog.findChild(QLabel, "DeviceName")
+        self.device_subtitle = self.dialog.findChild(QLabel, "DeviceSubtitle")
+        self.device_icon = self.dialog.findChild(QLabel, "DeviceIcon")
+
+        # Controls
+        self.paired_section = self.dialog.findChild(QWidget, "PairedSection")
+        self.paired_list_layout = self.dialog.findChild(QVBoxLayout, "PairedListLayout")
+        self.paired_hint_label = self.dialog.findChild(QLabel, "PairedHintLabel")
+        self.pair_section = self.dialog.findChild(QWidget, "PairSection")
+        self.paired_separator = self.dialog.findChild(QWidget, "PairedSeparator")
+        self.instructions_label = self.dialog.findChild(QLabel, "Instructions")
+        self.btn_refresh = self.dialog.findChild(QPushButton, "RefreshButton")
+        self.device_selector = self.dialog.findChild(QComboBox, "DeviceSelector")
+        self.status_label = self.dialog.findChild(QLabel, "StatusLabel")
+        self.btn_pair = self.dialog.findChild(QPushButton, "PairButton")
+        self.btn_unpair = self.dialog.findChild(QPushButton, "UnpairButton")
+        self.btn_close = self.dialog.findChild(QPushButton, "CloseButton")
+
+        # Icons
+        if not self.appdata.system_qt_theme:
+            self.btn_refresh.setIcon(self.widgets.get_icon_qt("general", "refresh"))
+            self.btn_pair.setIcon(self.widgets.get_icon_qt("general", "ok"))
+            self.btn_unpair.setIcon(self.widgets.get_icon_qt("general", "delete"))
+            self.btn_close.setIcon(self.widgets.get_icon_qt("general", "close"))
+
+        # Populate header
+        self.device_name.setText(device.name)
+        if device.vid and device.pid:
+            self.device_subtitle.setText(f"VID:PID {device.vid}:{device.pid}")
+
+        icon_path = shared.get_real_device_image(device.real_image) if device.real_image else ""
+        if not icon_path and device.form_factor:
+            icon_path = device.form_factor.get("icon", "")
+        if icon_path:
+            shared.set_pixmap_for_label(self.device_icon, icon_path, 48)
+
+        # Populate compatible devices
+        for item in device.wireless_pairing.compatible_devices:
+            label = f"{item['name']} ({item['pid']})"
+            self.device_selector.addItem(label, item["pid"])
+
+        if self.device_selector.lineEdit():
+            self.device_selector.lineEdit().setPlaceholderText("0x00CD")
+
+        self.status_label.setVisible(False)
+
+        self._refresh_timers = []
+
+        # Paired devices list (when supported by backend).
+        # When paired devices can be listed, each paired entry has its own Unpair button,
+        # and pairing controls are only shown when no device is currently paired.
+        can_list_paired = bool(device.wireless_pairing.can_list_paired)
+        self.paired_section.setVisible(can_list_paired)
+        self.paired_separator.setVisible(can_list_paired)
+        self.paired_hint_label.setVisible(False)
+        self.btn_unpair.setVisible(not can_list_paired)
+
+        # Connect signals
+        self.btn_refresh.clicked.connect(self.refresh_paired_devices)
+        self.btn_pair.clicked.connect(self.pair_device)
+        self.btn_unpair.clicked.connect(self.unpair_device)
+        self.btn_close.clicked.connect(self.dialog.accept)
+        self.dialog.finished.connect(self._stop_refresh_timers)
+
+        self.dialog.setWindowTitle(f"{self._('Wireless Pairing')} - {device.name}")
+        self.dialog.open()
+        if can_list_paired:
+            self.refresh_paired_devices()
+        else:
+            self._fit_dialog()
+
+    @staticmethod
+    def parse_pid_input(text, selected_data=None, selected_text=None):
+        """
+        Extract and normalize a 4-digit hex USB Product ID (e.g. "0x00CD") from
+        the combo box selection or free-text input. Returns None if invalid.
+        """
+        if selected_data and selected_text is not None and text.strip() == selected_text.strip():
+            candidate = str(selected_data).strip()
+        else:
+            raw = text.strip()
+            match = re.search(r"\((0x[0-9a-fA-F]{1,4})\)\s*$", raw)
+            if match:
+                candidate = match.group(1)
+            else:
+                candidate = raw
+
+        if candidate.lower().startswith("0x"):
+            hex_part = candidate[2:]
+        else:
+            hex_part = candidate
+
+        if not re.fullmatch(r"[0-9a-fA-F]{1,4}", hex_part):
+            return None
+
+        value = int(hex_part, 16)
+        if value <= 0 or value >= 0xFFFF:
+            return None
+
+        return f"0x{value:04X}"
+
+    def _handle_command_error(self, err):
+        if self.appdata.tab_devices:
+            self.appdata.tab_devices._catch_command_error(self.device, err)
+        else:
+            DevicesTab._catch_command_error(self, device=self.device, err=err)
+
+    def _get_selected_pid(self):
+        idx = self.device_selector.currentIndex()
+        selected_data = self.device_selector.itemData(idx) if idx >= 0 else None
+        selected_text = self.device_selector.itemText(idx) if idx >= 0 else None
+        pid = self.parse_pid_input(self.device_selector.currentText(), selected_data, selected_text)
+        if not pid:
+            self._set_status(self._("Please select a device or enter a valid 4-digit hexadecimal USB Product ID (for example, 0x00CD)."))
+            return None
+        return pid
+
+    def _fit_dialog(self):
+        self.dialog.ensurePolished()
+        layout = self.dialog.layout()
+        width = max(self.dialog.width(), 540)
+        margins = layout.contentsMargins() if layout else QMargins(12, 12, 12, 12)
+        content_width = max(200, width - margins.left() - margins.right())
+        if self.instructions_label and self.pair_section.isVisible():
+            self.instructions_label.setMinimumHeight(
+                self.instructions_label.heightForWidth(content_width) + 8
+            )
+        if layout:
+            layout.activate()
+        hint = self.dialog.sizeHint()
+        height = hint.height()
+        if layout and layout.hasHeightForWidth():
+            height = max(height, layout.totalHeightForWidth(width))
+        self.dialog.resize(max(width, hint.width()), height)
+
+    def _set_status(self, message):
+        self.status_label.setText(message)
+        self.status_label.setVisible(True)
+        self._fit_dialog()
+
+    def _clear_status(self):
+        self.status_label.setText("")
+        self.status_label.setVisible(False)
+
+    def _stop_refresh_timers(self, *_args):
+        for timer in self._refresh_timers:
+            timer.stop()
+            timer.deleteLater()
+        self._refresh_timers.clear()
+
+    def _schedule_refresh_paired_devices(self, delays_ms):
+        self._stop_refresh_timers()
+        for delay_ms in delays_ms:
+            timer = QTimer(self.dialog)
+            timer.setSingleShot(True)
+            timer.timeout.connect(self.refresh_paired_devices)
+            timer.start(delay_ms)
+            self._refresh_timers.append(timer)
+
+    def refresh_paired_devices(self):
+        if not self.device.wireless_pairing.can_list_paired or not self.dialog.isVisible():
+            return
+
+        layout = self.paired_list_layout
+        while layout.count():
+            child = layout.takeAt(0)
+            widget = child.widget()
+            if widget:
+                widget.hide()
+                widget.setParent(None)
+                widget.deleteLater()
+
+        try:
+            paired = self.device.wireless_pairing.get_paired_devices()
+        except Exception as e:
+            self._handle_command_error(e)
+            return
+
+        has_paired = bool(paired)
+        self.pair_section.setVisible(not has_paired)
+        self.btn_pair.setVisible(not has_paired)
+        self.paired_hint_label.setVisible(has_paired)
+        if has_paired:
+            self._clear_status()
+
+        if not paired:
+            empty_label = QLabel(self._("No wireless devices currently paired."))
+            empty_label.setEnabled(False)
+            empty_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+            layout.addWidget(empty_label)
+            self._fit_dialog()
+            return
+
+        for item in paired:
+            pid = item["pid"]
+            label_text = f"{item['name']} ({pid})" if item["name"] else pid
+
+            row = QWidget(self.paired_section)
+            row_layout = QHBoxLayout(row)
+            row_layout.setContentsMargins(0, 2, 0, 2)
+
+            name_label = QLabel(label_text, row)
+            row_layout.addWidget(name_label)
+            row_layout.addStretch()
+
+            btn = QPushButton(self._("Unpair"), row)
+            btn.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+            if not self.appdata.system_qt_theme:
+                btn.setIcon(self.widgets.get_icon_qt("general", "delete"))
+            btn.clicked.connect(lambda _checked=False, target_pid=pid, target_name=label_text: self.confirm_unpair(target_pid, target_name))
+            row_layout.addWidget(btn)
+
+            layout.addWidget(row)
+
+        # The new buttons only get their full height once the style is applied
+        self._fit_dialog()
+        QTimer.singleShot(0, self._fit_dialog)
+
+    def pair_device(self):
+        pid = self._get_selected_pid()
+        if not pid:
+            return
+
+        self.set_cursor_busy()
+        try:
+            self.device.wireless_pairing.pair(pid)
+            self._set_status(self._("Pairing initiated for {0}. Keep your wireless device in pairing mode until it connects.").format(pid))
+            if self.device.wireless_pairing.can_list_paired:
+                self._schedule_refresh_paired_devices([5000])
+        except Exception as e:
+            self._handle_command_error(e)
+        finally:
+            self.set_cursor_normal()
+
+    def confirm_unpair(self, pid, name):
+        """
+        Ask before unpairing, as this could be the mouse in use.
+        """
+        self.widgets.open_dialog(self.widgets.dialog_warning,
+                                 self._("Unpair Device"),
+                                 self._("Unpair {0}?").format(name),
+                                 self._("It stops working with this receiver until it is paired again. If this is your only mouse, use Tab and Space to press the buttons."),
+                                 buttons=[QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.Cancel],
+                                 default_button=QMessageBox.StandardButton.Cancel,
+                                 actions={QMessageBox.StandardButton.Yes: lambda: self.unpair_pid(pid)})
+
+    def unpair_pid(self, pid):
+        self.set_cursor_busy()
+        try:
+            self._stop_refresh_timers()
+            self.device.wireless_pairing.unpair(pid)
+            if self.device.wireless_pairing.can_list_paired:
+                self._clear_status()
+                self.refresh_paired_devices()
+            else:
+                self._set_status(self._("Unpair request sent for {0}.").format(pid))
+        except Exception as e:
+            self._handle_command_error(e)
+        finally:
+            self.set_cursor_normal()
+
+    def unpair_device(self):
+        pid = self._get_selected_pid()
+        if not pid:
+            return
+        self.confirm_unpair(pid, pid)
 
 
 class DPIStageEditor(shared.TabData):
