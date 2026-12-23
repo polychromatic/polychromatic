@@ -135,7 +135,7 @@ class OpenRazerBackend(Backend):
                 "48F0", # Razer Base Station V2 Chroma (0F20 is Chroma)
                 "0E06", # Razer Kiyo X (webcam)
                 "0528", # Razer BlackShark V2 Pro (headset)
-                "051F", # Razer Nari Essential (charging cable, 051E is the wireless dongle)
+                "051F", # Razer Nari Essential (charging cable, 051E is the wireless dongle) (#636)
             ]:
                 continue
 
