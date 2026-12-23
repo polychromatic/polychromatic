@@ -205,6 +205,8 @@ class OpenRazerBackend(Backend):
                         option.refresh()
                 if self.dpi:
                     self.dpi.refresh()
+                if self.battery:
+                    self.battery.refresh()
 
         device = OpenRazerDeviceItem()
         device._rdevice = rdevice
