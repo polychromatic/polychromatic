@@ -33,9 +33,6 @@ The user is not expected to interact with this executable.
 	To be run when the user logs into the desktop environment.
 		- If enabled, start the tray applet.
 
-_--monitor-triggers_
-	Unused in this version.
-
 *--run-fx* <PATH>
 	Runs a Polychromatic effect stored in JSON format.
 	Requires the *-n* or *-s* parameters below to specify the device.

@@ -17,15 +17,6 @@ Polychromatic is a front-end for managing lighting, RGB effects and device prope
 for Razer keyboards, mice, keypads. This project has a long-term
 ambition to support peripherals from other brands too.
 
-<!--
-The software aims to make it easy to create and co-ordinate lighting effects
-that work across all compatible hardware, even if you switch to another brand
-also supported by Polychromatic.
-
-Presets and triggers enables you to switch your lighting on-the-fly
-to match the application or game that's currently playing.
--->
-
 [View Features](https://polychromatic.app/features/) |
 [View Screenshots](https://polychromatic.app/screenshots/) |
 [View FAQs and Documentation](https://docs.polychromatic.app/)

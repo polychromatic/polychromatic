@@ -11,18 +11,7 @@ import shutil
 from . import common, fileman
 
 # Effect Types
-TYPE_LAYERED = 1
-TYPE_SCRIPTED = 2
 TYPE_SEQUENCE = 3
-
-# Layer Types
-LAYER_STATIC = 10
-LAYER_GRADIENT = 11
-LAYER_PULSING = 12
-LAYER_WAVE = 13
-LAYER_SPECTRUM = 14
-LAYER_CYCLE = 15
-LAYER_SCRIPT = 16
 
 
 class EffectFileManagement(fileman.FlatFileManagement):
@@ -77,46 +66,13 @@ class EffectFileManagement(fileman.FlatFileManagement):
             self._validate_key(data, "map_cols", int),
             self._validate_key(data, "map_rows", int),
             self._validate_key(data, "save_format", int),
-            self._validate_key(data, "revision", int)
+            self._validate_key(data, "revision", int),
+
+            # Sequence data
+            self._validate_key(data, "fps", int),
+            self._validate_key(data, "loop", bool),
+            self._validate_key(data, "frames", list),
         ]
-
-        # Validate specific data
-        effect_type = data["type"]
-
-        if effect_type == TYPE_LAYERED:
-            results.append(self._validate_key(data, "layers", list))
-            try:
-                for layer in data["layers"]:
-                    results.append(self._validate_key(layer, "name", str))
-                    results.append(self._validate_key(layer, "type", int))
-                    results.append(self._validate_key(layer, "positions", list))
-                    results.append(self._validate_key(layer, "properties", dict))
-            except KeyError:
-                results.append(False)
-
-        elif effect_type == TYPE_SCRIPTED:
-            script_path = os.path.join(os.path.dirname(path), os.path.basename(path).replace(".json", ".py"))
-            if not os.path.exists(script_path):
-                self.dbg.stdout("Effect script does not exist: " + script_path, self.dbg.warning, 1)
-
-            results.append(self._validate_key(data, "required_os", list))
-            results.append(self._validate_key(data, "parameters", list))
-            results.append(self._validate_key(data, "designed_for", list))
-            results.append(self._validate_key(data, "optimised_for", list))
-            try:
-                for param in data["parameters"]:
-                    results.append(self._validate_key(param, "var", str))
-                    results.append(self._validate_key(param, "label", str))
-                    results.append(self._validate_key(param, "type", str))
-                    results.append(self._validate_key(param, "value"))
-                    results.append(self._validate_key(param, "default"))
-            except KeyError:
-                results.append(False)
-
-        elif effect_type == TYPE_SEQUENCE:
-            results.append(self._validate_key(data, "fps", int))
-            results.append(self._validate_key(data, "loop", bool))
-            results.append(self._validate_key(data, "frames", list))
 
         # Was validation successful?
         if False in results:
@@ -152,26 +108,10 @@ class EffectFileManagement(fileman.FlatFileManagement):
         data["save_format"] = fileman.VERSION
         data["revision"] = 1
 
-        if effect_type == TYPE_LAYERED:
-            data["layers"] = [
-                {
-                    "name": self._("Layer 1"),
-                    "type": LAYER_STATIC,
-                    "positions": [],
-                    "properties": {}
-                }
-            ]
-
-        elif effect_type == TYPE_SCRIPTED:
-            data["required_os"] = []
-            data["parameters"] = []
-            data["designed_for"] = []
-            data["optimised_for"] = []
-
-        elif effect_type == TYPE_SEQUENCE:
-            data["fps"] = 10
-            data["loop"] = True
-            data["frames"] = []
+        # Sequence effect
+        data["fps"] = 10
+        data["loop"] = True
+        data["frames"] = []
 
         return data
 
@@ -188,51 +128,6 @@ class EffectFileManagement(fileman.FlatFileManagement):
 
         data["save_format"] = fileman.VERSION
         return data
-
-    def delete_item(self, path):
-        """
-        In addition to the usual deletion of an item, also delete the
-        effect's accompanying script (if a scripted effect)
-        """
-        data = self._load_file(path)
-
-        if data["type"] == TYPE_SCRIPTED:
-            py_path = path.replace(".json", ".py")
-            if os.path.exists(py_path):
-                os.remove(py_path)
-                self.dbg.stdout("Deleted: " + path, self.dbg.success, 1)
-            else:
-                self.dbg.stdout("Accompanying script file no longer exists: " + path, self.dbg.warning, 1)
-
-        return super().delete_item(path)
-
-    def clone_item(self, path):
-        """
-        In addition to the usual duplication of an item, also copy
-        the effect's accompanying script (if a scripted effect)
-
-        Returns:
-            (str)           Success: Path to the new effect
-            None            Failed to clone effect
-        """
-        new_path = super().clone_item(path)
-
-        if new_path:
-            data = self._load_file(new_path)
-
-            if data["type"] == TYPE_SCRIPTED:
-                src_script = path.replace(".json", ".py")
-                dest_script = new_path.replace(".json", ".py")
-
-                if not os.path.exists(src_script):
-                    return False
-
-                shutil.copy(src_script, dest_script)
-                self.dbg.stdout("Clone OK: " + dest_script, self.dbg.success)
-
-            return new_path
-
-        return None
 
 
 class DeviceMapGraphics(object):

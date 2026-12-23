@@ -370,6 +370,3 @@ class Middleman(object):
         if state.get_effect() or process.is_another_instance_is_running():
             process.stop()
             state.clear_effect()
-
-        if state.get_preset():
-            state.clear_preset()

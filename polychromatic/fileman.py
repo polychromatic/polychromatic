@@ -1,8 +1,7 @@
 # Polychromatic is licensed under the GPLv3.
 # Copyright (C) 2020-2024 Luke Horwell <code@horwell.me>
 """
-Provides a common class for handling save data across features of the
-application that utilise individual JSON files, such as effects and presets.
+Provides a common class for handling save data and effects JSON files.
 """
 
 import glob
@@ -25,8 +24,6 @@ ERROR_MISSING_FILE = -102
 class FlatFileManagement(PolychromaticBase):
     """
     Provides common functions for parsing a flat file structure of JSON files.
-    This is used for storage for the application's feature offerings, such as
-    effects and presets.
     """
     def __init__(self):
         self.feature = "unknown"
@@ -226,10 +223,6 @@ class FlatFileManagement(PolychromaticBase):
         # Determine the file name that is consistent with the save data's name.
         filename = self._get_safe_filename(data["name"].replace(" ", "-"))
         target_path = os.path.join(self.local_path, filename + ".json")
-        has_script = False
-
-        if orig_path and os.path.exists(orig_path.replace(".json", ".py")):
-            has_script = True
 
         # File is new or path changed, make sure there is no duplicate
         if orig_path != target_path:
@@ -258,12 +251,6 @@ class FlatFileManagement(PolychromaticBase):
             os.remove(orig_path)
             self.dbg.stdout("Old filename deleted: " + orig_path, self.dbg.success, 1)
 
-            if has_script:
-                orig_script_path = orig_path.replace(".json", ".py")
-                dest_script_path = target_path.replace(".json", ".py")
-                shutil.move(orig_script_path, dest_script_path)
-                self.dbg.stdout("Effect script relocated: " + dest_script_path, self.dbg.success, 1)
-
         self.dbg.stdout("Save OK: " + target_path, self.dbg.success, 1)
         return (True, target_path)
 
@@ -287,9 +274,7 @@ class FlatFileManagement(PolychromaticBase):
 
     def delete_item(self, path):
         """
-        Processes the deletion of an item. This will verify and drop references
-        from other files, such as a preset.
-
+        Processes the deletion of an item.
         Returns a boolean to indicate success.
         """
         try:

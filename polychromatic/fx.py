@@ -4,9 +4,6 @@
 This module is a higher level interface for custom effects for devices that
 support it, regardless of vendor.
 
-This is used internally for rendering software effects as well as "scripted"
-effects written by users.
-
 To achieve effects, colours may be converted between different colour spaces:
     - RGB (Red, Green, Blue)            -> using hex codes for storage
     - HSV (Hue, Saturation, Value)      -> for colour intensity
@@ -25,8 +22,7 @@ class FX(object):
     Backends use this class for the get_device_object() functionality. This
     is for supporting individual LED lighting where supported by the device.
 
-    This object is the 'fx' object used in custom effect scripts as well as
-    Polychromatic internally for software effects.
+    This object is the 'fx' object used by Polychromatic internally for software effects.
 
     All classes stubbed as NotImplementedError should be implemented.
     """

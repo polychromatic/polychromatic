@@ -163,7 +163,5 @@ class BulkApplyOptions(object):
         for colour in colours:
             colour_hex = colour["hex"]
             label = colour["name"]
-
-            # FIXME: Finish refactoring for function
             icon = common.generate_colour_bitmap(None, colour_hex)
             self.colours.append(_BulkColour(self.devices, self.middleman, label, icon, colour_hex))

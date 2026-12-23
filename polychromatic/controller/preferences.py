@@ -123,10 +123,6 @@ class PreferencesWindow(shared.TabData):
 
         self.dialog.findChild(QComboBox, "TrayModeCombo").currentIndexChanged.connect(_cb_set_applet_flag)
 
-        # FIXME: Hide incomplete features
-        self.dialog.findChild(QComboBox, "LandingTabCombo").removeItem(3)
-        self.dialog.findChild(QComboBox, "LandingTabCombo").removeItem(2)
-
         # Disable tray applet tab if not installed
         if not procpid.ProcessManager().is_component_installed("tray-applet"):
             tabs.setTabEnabled(1, False)

@@ -166,56 +166,6 @@
         </widget>
        </item>
        <item>
-        <widget class="QToolButton" name="PresetsTabButton">
-         <property name="text">
-          <string>Presets</string>
-         </property>
-         <property name="iconSize">
-          <size>
-           <width>20</width>
-           <height>20</height>
-          </size>
-         </property>
-         <property name="checkable">
-          <bool>true</bool>
-         </property>
-         <property name="checked">
-          <bool>false</bool>
-         </property>
-         <property name="toolButtonStyle">
-          <enum>Qt::ToolButtonTextBesideIcon</enum>
-         </property>
-         <property name="arrowType">
-          <enum>Qt::NoArrow</enum>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QToolButton" name="TriggersTabButton">
-         <property name="text">
-          <string>Triggers</string>
-         </property>
-         <property name="iconSize">
-          <size>
-           <width>20</width>
-           <height>20</height>
-          </size>
-         </property>
-         <property name="checkable">
-          <bool>true</bool>
-         </property>
-         <property name="checked">
-          <bool>false</bool>
-         </property>
-         <property name="toolButtonStyle">
-          <enum>Qt::ToolButtonTextBesideIcon</enum>
-         </property>
-         <property name="arrowType">
-          <enum>Qt::NoArrow</enum>
-         </property>
-        </widget>
-       </item>
-       <item>
         <spacer name="TabsSpacer">
          <property name="orientation">
           <enum>Qt::Horizontal</enum>
@@ -528,16 +478,6 @@
         </item>
        </layout>
       </widget>
-      <widget class="QWidget" name="TabPresets">
-       <attribute name="title">
-        <string>Presets</string>
-       </attribute>
-      </widget>
-      <widget class="QWidget" name="TabTriggers">
-       <attribute name="title">
-        <string>Triggers</string>
-       </attribute>
-      </widget>
      </widget>
     </item>
     <item>
@@ -610,10 +550,6 @@
      <string extracomment="The &amp; character is for keyboard navigation (when holding the ALT key)">&amp;File</string>
     </property>
     <addaction name="actionNewEffect"/>
-    <addaction name="actionImportEffect"/>
-    <addaction name="separator"/>
-    <addaction name="actionNewPreset"/>
-    <addaction name="actionNewPresetNow"/>
     <addaction name="separator"/>
     <addaction name="actionQuitApp"/>
    </widget>
@@ -623,8 +559,6 @@
     </property>
     <addaction name="actionDevices"/>
     <addaction name="actionEffects"/>
-    <addaction name="actionPresets"/>
-    <addaction name="actionTriggers"/>
     <addaction name="separator"/>
     <addaction name="actionReinstateMenuBar"/>
     <addaction name="actionHideMenuBar"/>
@@ -676,9 +610,6 @@
     <property name="title">
      <string extracomment="The &amp; character is for keyboard navigation (when holding the ALT key)">&amp;Edit</string>
     </property>
-    <addaction name="actionDuplicate"/>
-    <addaction name="actionDelete"/>
-    <addaction name="separator"/>
     <addaction name="actionRefreshTab"/>
     <addaction name="actionForceRefresh"/>
     <addaction name="separator"/>
@@ -730,36 +661,6 @@
    </property>
    <property name="shortcut">
     <string notr="true">Ctrl+2</string>
-   </property>
-  </action>
-  <action name="actionPresets">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="icon">
-    <iconset>
-     <normaloff>../img/general/presets.svg</normaloff>../img/general/presets.svg</iconset>
-   </property>
-   <property name="text">
-    <string>Presets</string>
-   </property>
-   <property name="shortcut">
-    <string notr="true">Ctrl+3</string>
-   </property>
-  </action>
-  <action name="actionTriggers">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="icon">
-    <iconset>
-     <normaloff>../img/general/triggers.svg</normaloff>../img/general/triggers.svg</iconset>
-   </property>
-   <property name="text">
-    <string>Triggers</string>
-   </property>
-   <property name="shortcut">
-    <string notr="true">Ctrl+4</string>
    </property>
   </action>
   <action name="actionOnlineHelp">
@@ -893,32 +794,6 @@
     <string>About OpenRazer</string>
    </property>
   </action>
-  <action name="actionNewPreset">
-   <property name="enabled">
-    <bool>false</bool>
-   </property>
-   <property name="icon">
-    <iconset theme="bookmark-new">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>New Preset...</string>
-   </property>
-   <property name="shortcut">
-    <string notr="true"/>
-   </property>
-  </action>
-  <action name="actionNewPresetNow">
-   <property name="enabled">
-    <bool>false</bool>
-   </property>
-   <property name="text">
-    <string>New Preset from Current Devices...</string>
-   </property>
-   <property name="shortcut">
-    <string notr="true"/>
-   </property>
-  </action>
   <action name="actionRestartTrayApplet">
    <property name="icon">
     <iconset theme="view-refresh">
@@ -947,36 +822,6 @@
    </property>
    <property name="text">
     <string>Keep the Menu Bar</string>
-   </property>
-   <property name="shortcut">
-    <string notr="true"/>
-   </property>
-  </action>
-  <action name="actionDuplicate">
-   <property name="enabled">
-    <bool>false</bool>
-   </property>
-   <property name="icon">
-    <iconset theme="edit-duplicate">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Duplicate</string>
-   </property>
-   <property name="shortcut">
-    <string notr="true"/>
-   </property>
-  </action>
-  <action name="actionDelete">
-   <property name="enabled">
-    <bool>false</bool>
-   </property>
-   <property name="icon">
-    <iconset theme="edit-delete">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Delete</string>
    </property>
    <property name="shortcut">
     <string notr="true"/>
@@ -1016,18 +861,6 @@
    </property>
    <property name="shortcut">
     <string notr="true">F5</string>
-   </property>
-  </action>
-  <action name="actionImportEffect">
-   <property name="icon">
-    <iconset theme="document-import">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Import Effect...</string>
-   </property>
-   <property name="shortcut">
-    <string notr="true"/>
    </property>
   </action>
   <action name="actionForceRefresh">

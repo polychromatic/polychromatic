@@ -27,12 +27,9 @@ class EffectsTab(shared.CommonFileTab):
         # Populate tasks
         self.tasks = {
             "new": self.new_file,
-            "import": self.import_effect
         }
 
         self._add_tree_item(self.TasksBranch, self._("New Effect"), common.get_icon("general", "new"), "tasks", "new")
-        # FIXME: Not yet implemented: Import Effect
-        #self._add_tree_item(self.TasksBranch, self._("Import Effect"), common.get_icon("general", "import"), "tasks", "import")
 
         # Keep track of editor windows so garbage collection doesn't destroy them
         self.editors = {}
@@ -70,13 +67,6 @@ class EffectsTab(shared.CommonFileTab):
                     "icon_name": "new",
                     "action": self.new_file
                 }
-                # FIXME: Not yet implemented: Import Effect
-                #{
-                    #"label": self._("Import Effect"),
-                    #"icon_folder": "general",
-                    #"icon_name": "import",
-                    #"action": self.import_effect
-                #}
             ],
             1: []
         }
@@ -99,79 +89,21 @@ class EffectsTab(shared.CommonFileTab):
             return False
         return True
 
-    def new_file(self):
-        """
-        Prompts the user which type of effect to create.
-        """
-        if not self._check_for_device_new_file():
-            return
-
-        dialog = shared.get_ui_widget(self.appdata, "new-effect", QDialog)
-
-        # TODO: Not all effect types are implemented, create sequence one
-        self.new_file_stage_2(dialog, effects.TYPE_SEQUENCE)
-        return
-
-        btn_layered = dialog.findChild(QToolButton, "NewLayered")
-        btn_scripted = dialog.findChild(QToolButton, "NewScripted")
-        btn_sequence = dialog.findChild(QToolButton, "NewSequence")
-        hover_tooltip = dialog.findChild(QLabel, "HoverText")
-        dialog_buttons = dialog.findChild(QDialogButtonBox, "DialogButtons")
-
-        # Load icons
-        # FIXME: QToolButton() icon not behaving like QPushButton() when button is focused?
-        btn_layered.setIcon(self.widgets.get_icon_qt("effects", "layered"))
-        btn_scripted.setIcon(self.widgets.get_icon_qt("effects", "scripted"))
-        btn_sequence.setIcon(self.widgets.get_icon_qt("effects", "sequence"))
-
-        # Hovering over a button will show the tooltip as a label too
-        def _hover_button(event, button):
-            hover_tooltip.setText(button.toolTip())
-            button.repaint()
-
-        btn_layered.enterEvent = lambda event: _hover_button(event, btn_layered)
-        btn_scripted.enterEvent = lambda event: _hover_button(event, btn_scripted)
-        btn_sequence.enterEvent = lambda event: _hover_button(event, btn_sequence)
-
-        # For keyboard navigation
-        btn_layered.focusInEvent = lambda event: _hover_button(event, btn_layered)
-        btn_scripted.focusInEvent = lambda event: _hover_button(event, btn_scripted)
-        btn_sequence.focusInEvent = lambda event: _hover_button(event, btn_sequence)
-
-        # Prepare button events
-        def _close_dialog():
-            dialog.reject()
-        dialog_buttons.rejected.connect(_close_dialog)
-
-        btn_layered.clicked.connect(lambda: self.new_file_stage_2(dialog, effects.TYPE_LAYERED))
-        btn_scripted.clicked.connect(lambda: self.new_file_stage_2(dialog, effects.TYPE_SCRIPTED))
-        btn_sequence.clicked.connect(lambda: self.new_file_stage_2(dialog, effects.TYPE_SEQUENCE))
-
-        # FIXME: Not yet implemented editors
-        btn_layered.setEnabled(False)
-        btn_scripted.setEnabled(False)
-
-        dialog.open()
-
-    def new_file_stage_2(self, old_dialog, effect_type):
+    def new_file(self, old_dialog: None|QDialog = None):
         """
         Open the metadata window for the user to enter details for their new creation.
         On successful initialisation, the effect editor will open.
 
         Params:
-            old_dialog      QDialog() from new_file()
-            effect_type     effects.TYPE_* reference
+            old_dialog      (Optional) QDialog() from new_file()
         """
-        old_dialog.accept()
-        data = self.fileman.init_data("", effect_type)
+        if old_dialog:
+            old_dialog.accept()
 
-        # Set default icon to what the effect is
-        if effect_type == effects.TYPE_LAYERED:
-            data["icon"] = "img/effects/layered.svg"
-        elif effect_type == effects.TYPE_SCRIPTED:
-            data["icon"] = "img/effects/scripted.svg"
-        elif effect_type == effects.TYPE_SEQUENCE:
-            data["icon"] = "img/effects/sequence.svg"
+        data = self.fileman.init_data("", effects.TYPE_SEQUENCE)
+
+        # Set default icon
+        data["icon"] = "img/effects/sequence.svg"
 
         def _save_metadata(newdata):
             """
@@ -182,7 +114,7 @@ class EffectsTab(shared.CommonFileTab):
 
             if not success:
                 self.show_error_message(path, self._show_file_error())
-                self.new_file_stage_2(metadata_editor, effect_type)
+                self.new_file(metadata_editor)
                 return
 
             # Open the editor
@@ -196,17 +128,17 @@ class EffectsTab(shared.CommonFileTab):
 
         metadata_editor = EffectMetadataEditor(self.appdata, data, _save_metadata)
 
-    def open_file(self, effect_path):
+    def open_file(self, file_path):
         """
         Opens the specified file in the interface, providing an overview of the
         effect and buttons to modify the file.
         """
-        self.current_file_path = effect_path
-        self.current_file_data = self.fileman.get_item(effect_path)
+        self.current_file_path = file_path
+        self.current_file_data = self.fileman.get_item(file_path)
         data = self.current_file_data
 
         if type(data) == int:
-            self.show_error_message(effect_path, data)
+            self.show_error_message(file_path, data)
             self.show_no_file_screen(1)
             return
 
@@ -254,18 +186,7 @@ class EffectsTab(shared.CommonFileTab):
             indicators.append({"icon": common.get_icon("effects", "author"), "label": data["author"]})
 
         # -- Effect Type
-        effect_type = data["type"]
-        effect_type_name = {
-            effects.TYPE_LAYERED: self._("Layered"),
-            effects.TYPE_SCRIPTED: self._("Script"),
-            effects.TYPE_SEQUENCE: self._("Sequence"),
-        }
-        effect_type_icon = {
-            effects.TYPE_LAYERED: "layered",
-            effects.TYPE_SCRIPTED: "scripted-small",
-            effects.TYPE_SEQUENCE: "sequence",
-        }
-        indicators.append({"icon": common.get_icon("effects", effect_type_icon[effect_type]), "label": effect_type_name[effect_type]})
+        indicators.append({"icon": common.get_icon("effects", "sequence"), "label": self._("Sequence")})
 
         # -- Device
         if data["map_device"]:
@@ -292,15 +213,15 @@ class EffectsTab(shared.CommonFileTab):
         # Show other actions for this effect
         def _edit_metadata():
             # To prevent data loss, don't edit metadata here if the editor is open
-            if effect_path in self.editors.keys():
-                if self.editors[effect_path].alive:
+            if file_path in self.editors.keys():
+                if self.editors[file_path].alive:
                     self.widgets.open_dialog(self.widgets.dialog_warning,
                                              self._("File In Use"),
                                              self._("This file is being edited in another window. Please switch to that window to make changes."))
                     return
 
             def _metadata_changed(newdata):
-                result, new_path = self.fileman.save_item(newdata, effect_path)
+                result, new_path = self.fileman.save_item(newdata, file_path)
                 self.open_file(new_path)
                 if len(self.Sidebar.selectedItems()) > 0:
                     self.Sidebar.selectedItems()[0].setText(0, newdata["name"])
@@ -334,23 +255,12 @@ class EffectsTab(shared.CommonFileTab):
                                          self._("This file is being edited in another window. Please close that editor first."))
                 return
 
-        if effect_type in [effects.TYPE_LAYERED, effects.TYPE_SEQUENCE]:
-            self.editors[effect_path] = editor.VisualEffectEditor(self.appdata, self.fileman, effect_path)
-
-    def import_effect(self):
-        """
-        Allows the user to create effects from other media, such as videos or images.
-        """
-        print("stub:effects.import_effect")
+        self.editors[effect_path] = editor.VisualEffectEditor(self.appdata, self.fileman, effect_path)
 
     def play_effect(self, device_name=None):
         """
         Play the currently selected effect.
-
-        Optionally, for scripted effects, they could be compatible to run on one
-        or more hardware.
         """
-        effect_type = self.current_file_data["type"]
         if not device_name:
             device_name = self.current_file_data["map_device"]
 
@@ -416,28 +326,21 @@ class EffectMetadataEditor(shared.TabData):
         self.icon.deleteLater()
         self.icon = picker
 
-        # Scripted effects do not configure mapping
-        if self.effect_type == effects.TYPE_SCRIPTED:
-            self.dialog.findChild(QGroupBox, "MappingGroup").setHidden(True)
-            self.dialog.adjustSize()
-
         # Populate metadata fields
         self.name.setText(self.data["name"])
         self.author.setText(self.data["author"])
         self.summary.setText(self.data["summary"])
 
-        # Mapping Configuration (non-scripted effects only)
-        if not self.effect_type == effects.TYPE_SCRIPTED:
-            # Populate device list
-            if not self._populate_devices():
-                return
+        # Mapping Configuration
+        if not self._populate_devices():
+            return
 
-            # Select appropriate mapping mode
-            if self.data["map_graphic"]:
-                self.map_graphic_svg.setChecked(True)
-            else:
-                self.map_graphic_grid.setChecked(True)
-            self._update_graphic_preview()
+        # Select appropriate mapping mode
+        if self.data["map_graphic"]:
+            self.map_graphic_svg.setChecked(True)
+        else:
+            self.map_graphic_grid.setChecked(True)
+        self._update_graphic_preview()
 
         # Name is a required field
         name_label = self.dialog.findChild(QLabel, "EffectNameLabel")
@@ -653,17 +556,16 @@ class EffectMetadataEditor(shared.TabData):
         newdata["summary"] = self.summary.toPlainText()
 
         # Device mapping information
-        if not newdata["type"] == effects.TYPE_SCRIPTED:
-            device_name = self.map_device_combo.currentText()
-            device_info = self.device_info[self.map_device_combo.currentIndex()]
-            graphic_name = self.map_graphic_list.currentText()
+        device_name = self.map_device_combo.currentText()
+        device_info = self.device_info[self.map_device_combo.currentIndex()]
+        graphic_name = self.map_graphic_list.currentText()
 
-            newdata["map_device"] = device_name
-            newdata["map_device_icon"] = device_info["icon"]
-            newdata["map_cols"] = device_info["cols"]
-            newdata["map_rows"] = device_info["rows"]
-            newdata["map_graphic"] = ""
-            if graphic_name:
-                newdata["map_graphic"] = self.graphic_list[graphic_name]["filename"]
+        newdata["map_device"] = device_name
+        newdata["map_device_icon"] = device_info["icon"]
+        newdata["map_cols"] = device_info["cols"]
+        newdata["map_rows"] = device_info["rows"]
+        newdata["map_graphic"] = ""
+        if graphic_name:
+            newdata["map_graphic"] = self.graphic_list[graphic_name]["filename"]
 
         self.callback_fn(newdata)

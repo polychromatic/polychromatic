@@ -24,9 +24,9 @@ class TestEffects(unittest.TestCase):
         self.fileman = effects.EffectFileManagement()
 
         # Dummy content
-        self.fileman.save_item(self.fileman.init_data("Test 1", effects.TYPE_LAYERED))
-        self.fileman.save_item(self.fileman.init_data("Test 2", effects.TYPE_LAYERED))
-        self.fileman.save_item(self.fileman.init_data("Test 3", effects.TYPE_LAYERED))
+        self.fileman.save_item(self.fileman.init_data("Test 1", effects.TYPE_SEQUENCE))
+        self.fileman.save_item(self.fileman.init_data("Test 2", effects.TYPE_SEQUENCE))
+        self.fileman.save_item(self.fileman.init_data("Test 3", effects.TYPE_SEQUENCE))
 
         # Unit test resources
         self.res_path = os.path.join(os.path.dirname(__file__), "files")
@@ -41,18 +41,6 @@ class TestEffects(unittest.TestCase):
     def tearDown(self):
         pass
 
-    def test_create_layered_effect(self):
-        data1 = self.fileman.init_data("My Layered Effect", effects.TYPE_LAYERED)
-        success, path = self.fileman.save_item(data1)
-        data2 = self.fileman.get_item(path)
-        self.assertEqual(type(data2), dict, "Could not create a layered effect")
-
-    def test_create_scripted_effect(self):
-        data1 = self.fileman.init_data("My Scripted Effect", effects.TYPE_SCRIPTED)
-        success, path = self.fileman.save_item(data1)
-        data2 = self.fileman.get_item(path)
-        self.assertEqual(type(data2), dict, "Could not create a scripted effect")
-
     def test_create_sequence_effect(self):
         data1 = self.fileman.init_data("My Sequence Effect", effects.TYPE_SEQUENCE)
         success, path = self.fileman.save_item(data1)
@@ -60,12 +48,12 @@ class TestEffects(unittest.TestCase):
         self.assertEqual(type(data2), dict, "Could not create a sequence effect")
 
     def test_illegal_unix_filename(self):
-        data = self.fileman.init_data("Game / Application & More", effects.TYPE_LAYERED)
+        data = self.fileman.init_data("Game / Application & More", effects.TYPE_SEQUENCE)
         success, path = self.fileman.save_item(data)
         self.assertTrue(os.path.exists(path), "Failed to strip illegal Unix filename characters")
 
     def test_unicode_characters(self):
-        data = self.fileman.init_data("Game: What? Who! Where: ƀƁƂƃƄƅƆƇƈƉƊƌƍƎƏƐƑƒ 😁", effects.TYPE_LAYERED)
+        data = self.fileman.init_data("Game: What? Who! Where: ƀƁƂƃƄƅƆƇƈƉƊƌƍƎƏƐƑƒ 😁", effects.TYPE_SEQUENCE)
         success, path = self.fileman.save_item(data)
         self.assertTrue(os.path.exists(path), "Failed to process Unicode characters")
 

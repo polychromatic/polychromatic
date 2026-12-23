@@ -1,7 +1,7 @@
 # Polychromatic is licensed under the GPLv3.
 # Copyright (C) 2020-2024 Luke Horwell <code@horwell.me>
 """
-This module controls the visual editor shared between layered and scripted effects.
+This module controls the visual editor for editing a sequenced (animated) software effect.
 """
 
 import copy
@@ -34,8 +34,7 @@ VISUAL_MODE_PICK = 3
 
 class VisualEffectEditor(shared.TabData):
     """
-    Editor for modifying layered or animated effects. The GUI is shared between
-    a "Layered" and "Sequence" type of effect.
+    Editor for modifying sequence ("animated") effects.
     """
     def __init__(self, appdata, fileman, save_path):
         """
@@ -56,14 +55,11 @@ class VisualEffectEditor(shared.TabData):
         self.alive = True
         self.current_colour = "#00FF00"
         self.current_tool = VISUAL_MODE_ADD
-        self.layer_labels = self._get_layer_labels()
         self.webview_zoom_level = 1.0
         self.fx = FX()
 
         # Effect type
         self.effect_type = self.data["type"]
-        self.layered_effect = self.effect_type == effects.TYPE_LAYERED
-        self.sequence_effect = self.effect_type == effects.TYPE_SEQUENCE
 
         # Fail if the file moved, or was deleted
         if type(self.data) != dict:
@@ -72,11 +68,6 @@ class VisualEffectEditor(shared.TabData):
 
         # Session variables
         self.suppress_delete_prompt = appdata.preferences["editor"]["suppress_confirm_dialog"]
-
-        # Layered Effects Only
-        self.current_layer = 0
-
-        # Sequence Effects Only
         self.current_frame = 0
         self.playback_paused = True
 
@@ -116,14 +107,6 @@ class VisualEffectEditor(shared.TabData):
         # -- Menu Bar/Toolbar - Edit
         self.menu_edit = self.window.findChild(QMenu, "menuEdit")
 
-        # -- -- Layer only
-        self.action_new_layer = self.window.findChild(QAction, "actionNew_Layer")
-        self.action_delete_layer = self.window.findChild(QAction, "actionDelete_Layer")
-        self.action_duplicate_layer = self.window.findChild(QAction, "actionDuplicate_Layer")
-        self.action_layer_up = self.window.findChild(QAction, "actionMove_Layer_Up")
-        self.action_layer_down = self.window.findChild(QAction, "actionMove_Layer_Down")
-
-        # -- -- Frame only
         self.action_new_frame = self.window.findChild(QAction, "actionNew_Frame")
         self.action_delete_frame = self.window.findChild(QAction, "actionDelete_Frame")
         self.action_clone_frame = self.window.findChild(QAction, "actionClone_Frame")
@@ -136,7 +119,6 @@ class VisualEffectEditor(shared.TabData):
         self.action_shift_up = self.window.findChild(QAction, "actionShift_Up")
         self.action_shift_down = self.window.findChild(QAction, "actionShift_Down")
         self.action_edit_metadata = self.window.findChild(QAction, "actionEditMetadata")
-        self.action_edit_triggers = self.window.findChild(QAction, "actionEditTriggers")
 
         # -- Menu Bar/Toolbar - View
         self.action_view_device_graphic = self.window.findChild(QAction, "actionShow_as_Device_Graphic")
@@ -174,18 +156,8 @@ class VisualEffectEditor(shared.TabData):
         self.action_help_about = self.window.findChild(QAction, "actionAbout")
 
         # -- Docks
-        self.dock_layers = self.window.findChild(QDockWidget, "LayersDock")
-        self.dock_properties = self.window.findChild(QDockWidget, "LayerPropertiesDock")
         self.dock_colours = self.window.findChild(QDockWidget, "ColoursDock")
         self.dock_frames = self.window.findChild(QDockWidget, "FramesDock")
-
-        # -- Layer Dock
-        self.layer_tree = self.window.findChild(QTreeWidget, "LayerTree")
-        self.btn_layer_delete = self.window.findChild(QPushButton, "LayerDelete")
-        self.btn_layer_duplicate = self.window.findChild(QPushButton, "LayerDuplicate")
-        self.btn_layer_move_down = self.window.findChild(QPushButton, "LayerMoveDown")
-        self.btn_layer_move_up = self.window.findChild(QPushButton, "LayerMoveUp")
-        self.btn_layer_new = self.window.findChild(QPushButton, "LayerNew")
 
         # -- Frame Dock
         self.frame_table = self.window.findChild(QTableWidget, "FramesTable")
@@ -233,7 +205,7 @@ class VisualEffectEditor(shared.TabData):
         self.action_colours_manage = self.window.findChild(QAction, "actionManageSavedColours")
 
         # Font should be applied to dock widgets
-        self.docks = [self.dock_layers, self.dock_properties, self.dock_colours, self.dock_frames]
+        self.docks = [self.dock_colours, self.dock_frames]
         if not self.appdata.system_qt_theme:
             for dock in self.docks:
                 font = QFont("Play", 10)
@@ -245,19 +217,6 @@ class VisualEffectEditor(shared.TabData):
         self.action_save.triggered.connect(self.save_now)
         self.action_revert.triggered.connect(self.reload_from_file)
         self.action_exit.triggered.connect(self.closeEvent)
-
-        # -- Edit (Layered)
-        self.action_new_layer.triggered.connect(self.new_layer)
-        self.action_delete_layer.triggered.connect(self.delete_layer)
-        self.action_duplicate_layer.triggered.connect(self.duplicate_layer)
-        self.action_layer_up.triggered.connect(self.raise_layer)
-        self.action_layer_down.triggered.connect(self.lower_layer)
-
-        self.btn_layer_new.clicked.connect(self.new_layer)
-        self.btn_layer_delete.clicked.connect(self.delete_layer)
-        self.btn_layer_duplicate.clicked.connect(self.duplicate_layer)
-        self.btn_layer_move_up.clicked.connect(self.raise_layer)
-        self.btn_layer_move_down.clicked.connect(self.lower_layer)
 
         # -- Edit (Sequence)
         self.action_new_frame.triggered.connect(self.new_frame)
@@ -272,7 +231,6 @@ class VisualEffectEditor(shared.TabData):
         self.action_shift_up.triggered.connect(self.shift_all_up)
         self.action_shift_down.triggered.connect(self.shift_all_down)
         self.action_edit_metadata.triggered.connect(self.edit_metadata)
-        self.action_edit_triggers.triggered.connect(self.edit_triggers)
 
         # -- View
         self.action_view_device_graphic.triggered.connect(self.view_device_graphic)
@@ -297,9 +255,8 @@ class VisualEffectEditor(shared.TabData):
         self.action_colours_lightness_decrease.triggered.connect(self.set_colour_decrease_lightness)
         self.action_colours_manage.triggered.connect(self.edit_saved_colours)
 
-        # -- Playback (Sequence only)
-        if self.sequence_effect:
-            self._init_playback_controls()
+        # -- Playback
+        self._init_playback_controls()
 
         # -- Help
         menubar = self.appdata.menubar
@@ -368,13 +325,6 @@ class VisualEffectEditor(shared.TabData):
             self.action_revert.setIcon(self.widgets.get_icon_qt("general", "reset"))
             self.action_exit.setIcon(self.widgets.get_icon_qt("general", "exit"))
 
-            # -- Edit
-            self.action_new_layer.setIcon(self.widgets.get_icon_qt("general", "new"))
-            self.action_delete_layer.setIcon(self.widgets.get_icon_qt("general", "delete"))
-            self.action_duplicate_layer.setIcon(self.widgets.get_icon_qt("general", "clone"))
-            self.action_layer_up.setIcon(self.widgets.get_icon_qt("general", "move-up"))
-            self.action_layer_down.setIcon(self.widgets.get_icon_qt("general", "move-down"))
-
             self.action_new_frame.setIcon(self.widgets.get_icon_qt("general", "new"))
             self.action_delete_frame.setIcon(self.widgets.get_icon_qt("general", "delete"))
             self.action_clone_frame.setIcon(self.widgets.get_icon_qt("general", "clone"))
@@ -387,7 +337,6 @@ class VisualEffectEditor(shared.TabData):
             self.action_shift_up.setIcon(self.widgets.get_icon_qt("general", "move-up"))
             self.action_shift_down.setIcon(self.widgets.get_icon_qt("general", "move-down"))
             self.action_edit_metadata.setIcon(self.widgets.get_icon_qt("general", "properties"))
-            self.action_edit_triggers.setIcon(self.widgets.get_icon_qt("general", "triggers"))
 
             # -- View
             self.action_view_device_graphic.setIcon(self.widgets.get_icon_qt("general", "devices"))
@@ -426,13 +375,6 @@ class VisualEffectEditor(shared.TabData):
 
         # Dock Button Icons
         if not appdata.system_qt_theme:
-            # -- Layer Dock
-            self.btn_layer_delete.setIcon(self.widgets.get_icon_qt("general", "delete"))
-            self.btn_layer_duplicate.setIcon(self.widgets.get_icon_qt("general", "clone"))
-            self.btn_layer_move_down.setIcon(self.widgets.get_icon_qt("general", "move-down"))
-            self.btn_layer_move_up.setIcon(self.widgets.get_icon_qt("general", "move-up"))
-            self.btn_layer_new.setIcon(self.widgets.get_icon_qt("general", "new"))
-
             # -- Frame Dock
             self.btn_frame_new.setIcon(self.widgets.get_icon_qt("general", "new"))
             self.btn_frame_delete.setIcon(self.widgets.get_icon_qt("general", "delete"))
@@ -463,43 +405,10 @@ class VisualEffectEditor(shared.TabData):
         self._init_window()
         self.init_controls()
 
-        # FIXME: Hide incomplete features
-        for widget in [self.window.findChild(QAction, "actionEditTriggers")]:
-            widget.setDisabled(True)
-            widget.setVisible(False)
-
     def _init_window(self):
         """
         Prepare the window for the type of effect that'll be edited.
-
-        Layered Effects use these docks/interface elements:
-            - Layers
-            - Properties
-
-        Sequence Effects use:
-            - Colours
-            - Frames
         """
-        if self.layered_effect:
-            # Remove frame-specific options
-            self.tool_picker.deleteLater()
-            self.action_new_frame.deleteLater()
-            self.action_delete_frame.deleteLater()
-            self.action_clone_frame.deleteLater()
-            self.action_frame_left.deleteLater()
-            self.action_frame_right.deleteLater()
-            self.playback_menu.deleteLater()
-
-        elif self.sequence_effect:
-            # Remove layer-specific options
-            self.action_new_layer.deleteLater()
-            self.action_delete_layer.deleteLater()
-            self.action_duplicate_layer.deleteLater()
-            self.action_layer_up.deleteLater()
-            self.action_layer_down.deleteLater()
-            self.dock_layers.deleteLater()
-            self.dock_properties.deleteLater()
-
         # Window properties & geometry
         self.appdata.main_window._set_initial_window_position(self.window, "editor")
 
@@ -532,12 +441,8 @@ class VisualEffectEditor(shared.TabData):
             self.widgets.set_toolbar_style(button)
 
         # Adjust docks for optimum space
-        if self.layered_effect:
-            self.dock_layers.adjustSize()
-            self.dock_properties.adjustSize()
-        elif self.sequence_effect:
-            self.dock_colours.adjustSize()
-            self.dock_frames.adjustSize()
+        self.dock_colours.adjustSize()
+        self.dock_frames.adjustSize()
 
     def init_controls(self):
         """
@@ -545,7 +450,6 @@ class VisualEffectEditor(shared.TabData):
         """
         # Reset session variables
         self.set_modified(False)
-        self.current_layer = 0
         self.current_frame = 0
 
         # Show Key Labels
@@ -579,23 +483,15 @@ class VisualEffectEditor(shared.TabData):
         """
         self.dbg.stdout("Reading data...", self.dbg.action, 1)
 
-        if self.layered_effect:
-            # Populate layer dock
-            self.load_layers()
+        # Populate colours dock
+        self.load_colours()
 
-            # Open the first layer and populate properties dock
-            self.open_layer()
+        # Populate frame dock
+        self.load_frames()
+        self.open_frame()
 
-        elif self.sequence_effect:
-            # Populate colours dock
-            self.load_colours()
-
-            # Populate frame dock
-            self.load_frames()
-            self.open_frame()
-
-            # Show the current/total frame position in status bar
-            self.statusbar.addPermanentWidget(self.status_frame)
+        # Show the current/total frame position in status bar
+        self.statusbar.addPermanentWidget(self.status_frame)
 
         self.dbg.stdout("Load complete.", self.dbg.success, 1)
         self.window.show()
@@ -663,7 +559,6 @@ class VisualEffectEditor(shared.TabData):
     def _init_playback_controls(self):
         """
         Connect the signals for playing back sequence effects within the editor.
-        For sequence effects only.
         """
         self.playback_paused = True
         self.playback_stop.setVisible(False)
@@ -794,20 +689,6 @@ class VisualEffectEditor(shared.TabData):
         self.modified = state
         self.window.setWindowTitle("{0}{2} — {1}".format(self.data["name"], self._("Effect Editor"), "*" if state else ""))
 
-    def _get_layer_labels(self):
-        """
-        Return a dictionary of human readable labels for layered effects.
-        """
-        return {
-            effects.LAYER_STATIC: self._("Static"),
-            effects.LAYER_GRADIENT: self._("Gradient"),
-            effects.LAYER_PULSING: self._("Pulsing"),
-            effects.LAYER_WAVE: self._("Wave"),
-            effects.LAYER_SPECTRUM: self._("Spectrum"),
-            effects.LAYER_CYCLE: self._("Cycling"),
-            effects.LAYER_SCRIPT: self._("Run Scripted Effect")
-        }
-
     def _show_file_error(self):
         """
         Alias to the _show_file_error() function from the Effects tab.
@@ -868,16 +749,6 @@ class VisualEffectEditor(shared.TabData):
     # ----------------------------
     # Common
     # ----------------------------
-    def _redraw_editor(self):
-        """
-        Alias to redraw the effect on the editor, based on the effect type.
-        """
-        aliases = {
-            effects.TYPE_LAYERED: self.open_layer,
-            effects.TYPE_SEQUENCE: self.open_frame
-        }
-        aliases[self.effect_type]()
-
     def _shift_all_positions(self, relative_x, relative_y):
         """
         Offsets the positions of LEDs by the specified relative X or Y value.
@@ -888,13 +759,8 @@ class VisualEffectEditor(shared.TabData):
         self.set_modified(True)
 
         # Load data into memory
-        if self.layered_effect:
-            print("fixme:_shift_all_positions TYPE_LAYERED")
-            raise NotImplementedError
-
-        elif self.sequence_effect:
-            frame = self.data["frames"][self.current_frame]
-            new_frame = {}
+        frame = self.data["frames"][self.current_frame]
+        new_frame = {}
 
         # Determine operations
         move_left = relative_x < 0
@@ -958,13 +824,8 @@ class VisualEffectEditor(shared.TabData):
                         del(new_frame[str(x)][str(max_y + 1)])
 
         # Save new data and refresh UI
-        if self.layered_effect:
-            print("fixme:_shift_all_positions TYPE_LAYERED")
-            raise NotImplementedError
-
-        elif self.sequence_effect:
-            self.data["frames"][self.current_frame] = new_frame
-            self.open_frame()
+        self.data["frames"][self.current_frame] = new_frame
+        self.open_frame()
 
     def shift_all_left(self):
         """
@@ -1014,12 +875,6 @@ class VisualEffectEditor(shared.TabData):
         self.metadata_editor = controller_effects.EffectMetadataEditor(self.appdata, self.data, _metadata_changed)
         self.metadata_editor.dialog.finished.connect(_metadata_closed)
 
-    def edit_triggers(self):
-        """
-        Opens a window to quickly create, modify or delete a trigger that
-        uses this effect.
-        """
-
     def _live_preview_failed(self, e):
         """
         Inform the user the live preview failed.
@@ -1049,10 +904,7 @@ class VisualEffectEditor(shared.TabData):
 
     def select_mode_draw(self):
         """
-        Select tool 1 for the visual editor.
-
-            Layered     Assign LEDs/keys to the current layer
-            Sequence    Draw colours on LEDs/keys
+        Select tool 1 for the visual editor: Draw colours on LEDs/keys
         """
         self.current_tool = VISUAL_MODE_ADD
         self.device_renderer.set_mode(VISUAL_MODE_ADD)
@@ -1061,10 +913,7 @@ class VisualEffectEditor(shared.TabData):
 
     def select_mode_eraser(self):
         """
-        Select tool 2 for the visual editor.
-
-            Layered     Unassign LEDs/keys from the current layer
-            Sequence    Clear colour on LEDs/keys
+        Select tool 2 for the visual editor: Clear colour on LEDs/keys
         """
         self.current_tool = VISUAL_MODE_DEL
         self.device_renderer.set_mode(VISUAL_MODE_DEL)
@@ -1073,10 +922,7 @@ class VisualEffectEditor(shared.TabData):
 
     def select_mode_picker(self):
         """
-        Select tool 3 for the visual editor.
-
-            Layered     n/a - Unused
-            Sequence    Grab the colour on an LED/key
+        Select tool 3 for the visual editor: Grab the colour on an LED/key
         """
         self.current_tool = VISUAL_MODE_PICK
         self.device_renderer.set_mode(VISUAL_MODE_PICK)
@@ -1169,61 +1015,7 @@ class VisualEffectEditor(shared.TabData):
         self.statusbar.showMessage(self._("Temporarily changed the graphic. To make permanent, edit the application's preferences."), 5000)
 
     # ----------------------------
-    # Specific to Layered Effects
-    # ----------------------------
-    def load_layers(self):
-        """
-        Clears and populates layers on the dock controls.
-        """
-
-    def open_layer(self):
-        """
-        Draw the selected layer for editing, and update the properties dock.
-
-        This will redraw the colours in the visual editor and physical device
-        (if preview is enabled) based on the currently selected layer.
-        """
-
-    def new_layer(self):
-        """
-        Create a new layer using default values and loads it.
-        """
-
-    def delete_layer(self):
-        """
-        Prompts for confirmation before deleting a layer.
-        """
-
-    def duplicate_layer(self):
-        """
-        Creates a new layer inheriting the data for the currently selected one
-        and loads it.
-        """
-
-    def raise_layer(self):
-        """
-        Moves the layer up by one and refreshes the visual editor.
-        """
-
-    def lower_layer(self):
-        """
-        Moves the layer down by one and refreshes the visual editor.
-        """
-
-    def assign_key_to_layer(self, x, y):
-        """
-        User clicks on a key/LED in the visual editor. Add this to the layer
-        and update the device preview.
-        """
-
-    def unassign_key_to_layer(self, x, y):
-        """
-        User clicks on a key/LED in the visual editor. Remove this from the
-        layer and update the device preview.
-        """
-
-    # ----------------------------
-    # Specific to Sequence Effects
+    # Sequence Effect Editing
     # ----------------------------
     def load_frames(self):
         """
@@ -1319,7 +1111,7 @@ class VisualEffectEditor(shared.TabData):
         for widget in [
                 self.webview, self.dock_colours,
                 self.tool_draw, self.tool_eraser, self.tool_picker,
-                self.action_edit_metadata, self.action_edit_triggers,
+                self.action_edit_metadata,
 
                 self.frame_table,
                 self.action_new_frame, self.btn_frame_new,
@@ -1374,15 +1166,6 @@ class VisualEffectEditor(shared.TabData):
         """
         colours = pref.load_file(self.paths.colours)
 
-        # Current colour (picker) and label
-        def _set_custom_colour(new_hex, data):
-            self._set_current_colour(new_hex)
-
-            # Regenerate the colour list if the list has changed.
-            if colours != pref.load_file(self.paths.colours):
-                self.dbg.stdout("Colour list changed, reloading dock...", self.dbg.action, 1)
-                self.load_colours()
-
         # Populate saved colours (and variants)
         def _mk_button(parent_widget, name, hex_value):
             button = QPushButton()
@@ -1431,7 +1214,6 @@ class VisualEffectEditor(shared.TabData):
         """
         self.set_modified(True)
 
-        current_index = self.current_frame
         new_index = self.current_frame + 1
         self.dbg.stdout("New frame at position {0}".format(new_index), self.dbg.debug, 1)
 
@@ -1837,17 +1619,11 @@ class DeviceRenderer(shared.TabData):
             x = int(pieces[1])
             y = int(pieces[2])
             callbacks = {
-                effects.TYPE_SEQUENCE: {
-                    VISUAL_MODE_ADD: self.editor.draw_LED_to_frame,
-                    VISUAL_MODE_DEL: self.editor.erase_LED_from_frame,
-                    VISUAL_MODE_PICK: self.editor.pick_LED_colour_from_frame
-                },
-                effects.TYPE_LAYERED: {
-                    VISUAL_MODE_ADD: self.editor.assign_key_to_layer,
-                    VISUAL_MODE_DEL: self.editor.unassign_key_to_layer
-                }
+                VISUAL_MODE_ADD: self.editor.draw_LED_to_frame,
+                VISUAL_MODE_DEL: self.editor.erase_LED_from_frame,
+                VISUAL_MODE_PICK: self.editor.pick_LED_colour_from_frame
             }
-            callbacks[self.editor.effect_type][self.editor.current_tool](x, y)
+            callbacks[self.editor.current_tool](x, y)
 
     def set_mode(self, mode):
         """

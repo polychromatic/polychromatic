@@ -138,18 +138,6 @@ class TestInternals(unittest.TestCase):
         state.clear_effect()
         self.assertEqual(state.get_effect(), None, "Could not clear effect state")
 
-    def test_state_set_preset(self):
-        state = procpid.DeviceSoftwareState("POLY000001")
-        state.set_preset("Untitled Effect 1", "/path/to/icon", "/path/to/effect.json")
-        self.assertEqual(state.get_preset()["name"], "Untitled Effect 1", "Could not set preset state")
-        self.assertEqual(state.get_preset()["icon"], "/path/to/icon", "Could not set preset state")
-        self.assertEqual(state.get_preset()["path"], "/path/to/effect.json", "Could not set preset state")
-
-    def test_state_clear_preset(self):
-        state = procpid.DeviceSoftwareState("POLY000001")
-        state.clear_preset()
-        self.assertEqual(state.get_preset(), None, "Could not clear preset state")
-
     def test_exception_fault_ours(self):
         error = """Traceback (most recent call last):
             File ’/usr/lib/python3.10/site-packages/polychromatic/controller/devices.py’, line 545, in _clicked_effect_button

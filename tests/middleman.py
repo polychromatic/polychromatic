@@ -70,10 +70,6 @@ class TestMiddleman(unittest.TestCase):
         unknown = self.middleman.get_unsupported_devices()
         self.assertEqual(len(unknown), 3)
 
-    def test_troubleshoot(self):
-        # TODO: Incomplete!
-        self.skipTest("")
-
     def test_restart(self):
         self.assertTrue(self.middleman.restart("dummy"))
 

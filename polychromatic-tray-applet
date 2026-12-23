@@ -853,7 +853,6 @@ if __name__ == "__main__":
     # Initialise devices
     app.init_base(__file__, sys.argv)
     app.middleman.init()
-    # TODO: Add menu option to show error details (for middleman.import_errors)
 
     # Load data into memory
     saved_colours = pref.get_colour_list(_)

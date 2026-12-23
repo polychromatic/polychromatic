@@ -24,7 +24,7 @@
     <normaloff>../img/general/effects.svg</normaloff>../img/general/effects.svg</iconset>
   </property>
   <property name="toolButtonStyle">
-   <enum>Qt::ToolButtonFollowStyle</enum>
+   <enum>Qt::ToolButtonStyle::ToolButtonFollowStyle</enum>
   </property>
   <property name="dockNestingEnabled">
    <bool>true</bool>
@@ -34,21 +34,13 @@
     <item>
      <widget class="QWebEngineView" name="MatrixWebView">
       <property name="contextMenuPolicy">
-       <enum>Qt::NoContextMenu</enum>
+       <enum>Qt::ContextMenuPolicy::NoContextMenu</enum>
       </property>
      </widget>
     </item>
    </layout>
   </widget>
   <widget class="QMenuBar" name="MenuBar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>1050</width>
-     <height>30</height>
-    </rect>
-   </property>
    <widget class="QMenu" name="menuFile">
     <property name="title">
      <string extracomment="The &amp; character is for keyboard navigation (when holding the ALT key)">&amp;File</string>
@@ -72,20 +64,13 @@
       <string extracomment="Menu bar item: To move LEDs in a specific direction">Shift LEDs</string>
      </property>
      <property name="icon">
-      <iconset theme="arrow">
-       <normaloff>.</normaloff>.</iconset>
+      <iconset theme="arrow"/>
      </property>
      <addaction name="actionShift_Left"/>
      <addaction name="actionShift_Right"/>
      <addaction name="actionShift_Up"/>
      <addaction name="actionShift_Down"/>
     </widget>
-    <addaction name="actionNew_Layer"/>
-    <addaction name="actionDelete_Layer"/>
-    <addaction name="actionDuplicate_Layer"/>
-    <addaction name="actionMove_Layer_Up"/>
-    <addaction name="actionMove_Layer_Down"/>
-    <addaction name="separator"/>
     <addaction name="actionNew_Frame"/>
     <addaction name="actionDelete_Frame"/>
     <addaction name="actionClone_Frame"/>
@@ -95,7 +80,6 @@
     <addaction name="menuShiftMenu"/>
     <addaction name="separator"/>
     <addaction name="actionEditMetadata"/>
-    <addaction name="actionEditTriggers"/>
    </widget>
    <widget class="QMenu" name="menuView">
     <property name="title">
@@ -176,277 +160,9 @@
    <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="StatusBar"/>
-  <widget class="QDockWidget" name="LayersDock">
-   <property name="floating">
-    <bool>false</bool>
-   </property>
-   <property name="features">
-    <set>QDockWidget::NoDockWidgetFeatures</set>
-   </property>
-   <property name="windowTitle">
-    <string>Layers</string>
-   </property>
-   <attribute name="dockWidgetArea">
-    <number>1</number>
-   </attribute>
-   <widget class="QWidget" name="Layers">
-    <layout class="QVBoxLayout" name="LayersDockLayout">
-     <item>
-      <widget class="QWidget" name="LayerListContainer" native="true">
-       <layout class="QHBoxLayout" name="horizontalLayout_3">
-        <property name="leftMargin">
-         <number>0</number>
-        </property>
-        <property name="topMargin">
-         <number>0</number>
-        </property>
-        <property name="rightMargin">
-         <number>0</number>
-        </property>
-        <property name="bottomMargin">
-         <number>0</number>
-        </property>
-        <item>
-         <widget class="QTreeWidget" name="LayerTree">
-          <property name="focusPolicy">
-           <enum>Qt::ClickFocus</enum>
-          </property>
-          <property name="horizontalScrollBarPolicy">
-           <enum>Qt::ScrollBarAlwaysOff</enum>
-          </property>
-          <property name="showDropIndicator" stdset="0">
-           <bool>false</bool>
-          </property>
-          <property name="dragDropOverwriteMode">
-           <bool>false</bool>
-          </property>
-          <property name="iconSize">
-           <size>
-            <width>24</width>
-            <height>24</height>
-           </size>
-          </property>
-          <property name="rootIsDecorated">
-           <bool>false</bool>
-          </property>
-          <property name="itemsExpandable">
-           <bool>false</bool>
-          </property>
-          <property name="expandsOnDoubleClick">
-           <bool>false</bool>
-          </property>
-          <attribute name="headerVisible">
-           <bool>false</bool>
-          </attribute>
-          <column>
-           <property name="text">
-            <string extracomment="Column title in effect editor">Layer</string>
-           </property>
-          </column>
-          <column>
-           <property name="text">
-            <string extracomment="Column title in effect editor">Effect</string>
-           </property>
-          </column>
-          <item>
-           <property name="text">
-            <string notr="true">WASD Keys</string>
-           </property>
-           <property name="text">
-            <string notr="true">Static</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string notr="true">Layer 3</string>
-           </property>
-           <property name="text">
-            <string notr="true">Static</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string notr="true">Layer 2</string>
-           </property>
-           <property name="text">
-            <string notr="true">Wave</string>
-           </property>
-          </item>
-         </widget>
-        </item>
-        <item>
-         <widget class="QWidget" name="LayerButtonsRight" native="true">
-          <layout class="QVBoxLayout" name="verticalLayout_4">
-           <property name="leftMargin">
-            <number>0</number>
-           </property>
-           <property name="topMargin">
-            <number>0</number>
-           </property>
-           <property name="rightMargin">
-            <number>0</number>
-           </property>
-           <property name="bottomMargin">
-            <number>0</number>
-           </property>
-           <item>
-            <widget class="QPushButton" name="LayerMoveUp">
-             <property name="toolTip">
-              <string extracomment="Appears as a tooltip or in the status bar when hovered">Raise the layer in the stack</string>
-             </property>
-             <property name="statusTip">
-              <string extracomment="Appears as a tooltip or in the status bar when hovered">Raise the layer in the stack</string>
-             </property>
-             <property name="text">
-              <string notr="true"/>
-             </property>
-             <property name="icon">
-              <iconset theme="layer-raise">
-               <normaloff>.</normaloff>.</iconset>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QPushButton" name="LayerMoveDown">
-             <property name="toolTip">
-              <string extracomment="Appears as a tooltip or in the status bar when hovered">Lower the layer in the stack</string>
-             </property>
-             <property name="statusTip">
-              <string extracomment="Appears as a tooltip or in the status bar when hovered">Lower the layer in the stack</string>
-             </property>
-             <property name="text">
-              <string notr="true"/>
-             </property>
-             <property name="icon">
-              <iconset theme="layer-lower">
-               <normaloff>.</normaloff>.</iconset>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <spacer name="verticalSpacer">
-             <property name="orientation">
-              <enum>Qt::Vertical</enum>
-             </property>
-             <property name="sizeHint" stdset="0">
-              <size>
-               <width>20</width>
-               <height>40</height>
-              </size>
-             </property>
-            </spacer>
-           </item>
-          </layout>
-         </widget>
-        </item>
-       </layout>
-      </widget>
-     </item>
-     <item>
-      <widget class="QWidget" name="LayerButtonsLeft" native="true">
-       <layout class="QHBoxLayout" name="horizontalLayout">
-        <property name="spacing">
-         <number>2</number>
-        </property>
-        <property name="leftMargin">
-         <number>0</number>
-        </property>
-        <property name="topMargin">
-         <number>0</number>
-        </property>
-        <property name="rightMargin">
-         <number>0</number>
-        </property>
-        <property name="bottomMargin">
-         <number>0</number>
-        </property>
-        <item>
-         <widget class="QPushButton" name="LayerNew">
-          <property name="toolTip">
-           <string extracomment="Appears as a tooltip or in the status bar when hovered">Create a new layer in the stack</string>
-          </property>
-          <property name="statusTip">
-           <string extracomment="Appears as a tooltip or in the status bar when hovered">Create a new layer in the stack</string>
-          </property>
-          <property name="text">
-           <string notr="true"/>
-          </property>
-          <property name="icon">
-           <iconset theme="list-add">
-            <normaloff>.</normaloff>.</iconset>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="LayerDelete">
-          <property name="toolTip">
-           <string extracomment="Appears as a tooltip or in the status bar when hovered">Delete the selected layer</string>
-          </property>
-          <property name="statusTip">
-           <string extracomment="Appears as a tooltip or in the status bar when hovered">Delete the selected layer</string>
-          </property>
-          <property name="text">
-           <string notr="true"/>
-          </property>
-          <property name="icon">
-           <iconset theme="delete">
-            <normaloff>.</normaloff>.</iconset>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="LayerDuplicate">
-          <property name="toolTip">
-           <string extracomment="Appears as a tooltip or in the status bar when hovered">Duplicate the selected layer</string>
-          </property>
-          <property name="statusTip">
-           <string extracomment="Appears as a tooltip or in the status bar when hovered">Duplicate the selected layer</string>
-          </property>
-          <property name="text">
-           <string notr="true"/>
-          </property>
-          <property name="icon">
-           <iconset theme="document-duplicate">
-            <normaloff>.</normaloff>.</iconset>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <spacer name="LayerSpacer">
-          <property name="orientation">
-           <enum>Qt::Horizontal</enum>
-          </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>40</width>
-            <height>20</height>
-           </size>
-          </property>
-         </spacer>
-        </item>
-       </layout>
-      </widget>
-     </item>
-    </layout>
-   </widget>
-  </widget>
-  <widget class="QDockWidget" name="LayerPropertiesDock">
-   <property name="features">
-    <set>QDockWidget::NoDockWidgetFeatures</set>
-   </property>
-   <property name="windowTitle">
-    <string>Properties</string>
-   </property>
-   <attribute name="dockWidgetArea">
-    <number>1</number>
-   </attribute>
-   <widget class="QWidget" name="LayerProperties">
-    <layout class="QFormLayout" name="LayerPropertiesDock_2"/>
-   </widget>
-  </widget>
   <widget class="QToolBar" name="MainToolbar">
    <property name="contextMenuPolicy">
-    <enum>Qt::NoContextMenu</enum>
+    <enum>Qt::ContextMenuPolicy::NoContextMenu</enum>
    </property>
    <property name="windowTitle">
     <string>Main Toolbar</string>
@@ -455,10 +171,10 @@
     <bool>false</bool>
    </property>
    <property name="allowedAreas">
-    <set>Qt::NoToolBarArea</set>
+    <set>Qt::ToolBarArea::NoToolBarArea</set>
    </property>
    <property name="toolButtonStyle">
-    <enum>Qt::ToolButtonTextBesideIcon</enum>
+    <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
    </property>
    <property name="floatable">
     <bool>false</bool>
@@ -489,7 +205,7 @@
     </sizepolicy>
    </property>
    <property name="features">
-    <set>QDockWidget::NoDockWidgetFeatures</set>
+    <set>QDockWidget::DockWidgetFeature::NoDockWidgetFeatures</set>
    </property>
    <property name="windowTitle">
     <string>Frames</string>
@@ -526,8 +242,7 @@
            <string>New</string>
           </property>
           <property name="icon">
-           <iconset theme="list-add">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="list-add"/>
           </property>
          </widget>
         </item>
@@ -543,8 +258,7 @@
            <string>Delete</string>
           </property>
           <property name="icon">
-           <iconset theme="delete">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="delete"/>
           </property>
          </widget>
         </item>
@@ -560,8 +274,7 @@
            <string>Clone</string>
           </property>
           <property name="icon">
-           <iconset theme="document-duplicate">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="document-duplicate"/>
           </property>
          </widget>
         </item>
@@ -577,8 +290,7 @@
            <string>Move Left</string>
           </property>
           <property name="icon">
-           <iconset theme="object-rotate-left">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="object-rotate-left"/>
           </property>
          </widget>
         </item>
@@ -594,15 +306,14 @@
            <string>Move Right</string>
           </property>
           <property name="icon">
-           <iconset theme="object-rotate-right">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="object-rotate-right"/>
           </property>
          </widget>
         </item>
         <item>
          <spacer name="horizontalSpacer">
           <property name="orientation">
-           <enum>Qt::Horizontal</enum>
+           <enum>Qt::Orientation::Horizontal</enum>
           </property>
           <property name="sizeHint" stdset="0">
            <size>
@@ -624,8 +335,7 @@
            <string>Jump to Start</string>
           </property>
           <property name="icon">
-           <iconset theme="media-skip-backward">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="media-skip-backward"/>
           </property>
          </widget>
         </item>
@@ -641,8 +351,7 @@
            <string>Previous Frame</string>
           </property>
           <property name="icon">
-           <iconset theme="media-seek-backward">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="media-seek-backward"/>
           </property>
          </widget>
         </item>
@@ -658,8 +367,7 @@
            <string>Play</string>
           </property>
           <property name="icon">
-           <iconset theme="media-playback-start">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="media-playback-start"/>
           </property>
          </widget>
         </item>
@@ -675,8 +383,7 @@
            <string>Pause</string>
           </property>
           <property name="icon">
-           <iconset theme="media-playback-stop">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="media-playback-stop"/>
           </property>
          </widget>
         </item>
@@ -692,8 +399,7 @@
            <string>Next Frame</string>
           </property>
           <property name="icon">
-           <iconset theme="media-seek-forward">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="media-seek-forward"/>
           </property>
          </widget>
         </item>
@@ -709,15 +415,14 @@
            <string>Jump to End</string>
           </property>
           <property name="icon">
-           <iconset theme="media-skip-forward">
-            <normaloff>.</normaloff>.</iconset>
+           <iconset theme="media-skip-forward"/>
           </property>
          </widget>
         </item>
         <item>
          <spacer name="horizontalSpacer_3">
           <property name="orientation">
-           <enum>Qt::Horizontal</enum>
+           <enum>Qt::Orientation::Horizontal</enum>
           </property>
           <property name="sizeHint" stdset="0">
            <size>
@@ -752,7 +457,7 @@
            <string>Frames per second to play the sequence.
 
 Note that frame rates that are too high may not
-play properly due to bottlenecks with the driver, 
+play properly due to bottlenecks with the driver,
 lighting firmware or software. This may potentially
 shorten the LED's lifespan.</string>
           </property>
@@ -785,31 +490,31 @@ shorten the LED's lifespan.</string>
         </size>
        </property>
        <property name="frameShape">
-        <enum>QFrame::NoFrame</enum>
+        <enum>QFrame::Shape::NoFrame</enum>
        </property>
        <property name="verticalScrollBarPolicy">
-        <enum>Qt::ScrollBarAlwaysOff</enum>
+        <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
        </property>
        <property name="horizontalScrollBarPolicy">
-        <enum>Qt::ScrollBarAsNeeded</enum>
+        <enum>Qt::ScrollBarPolicy::ScrollBarAsNeeded</enum>
        </property>
        <property name="sizeAdjustPolicy">
-        <enum>QAbstractScrollArea::AdjustToContents</enum>
+        <enum>QAbstractScrollArea::SizeAdjustPolicy::AdjustToContents</enum>
        </property>
        <property name="editTriggers">
-        <set>QAbstractItemView::NoEditTriggers</set>
+        <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
        </property>
        <property name="showDropIndicator" stdset="0">
         <bool>false</bool>
        </property>
        <property name="selectionMode">
-        <enum>QAbstractItemView::SingleSelection</enum>
+        <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
        </property>
        <property name="selectionBehavior">
-        <enum>QAbstractItemView::SelectColumns</enum>
+        <enum>QAbstractItemView::SelectionBehavior::SelectColumns</enum>
        </property>
        <property name="verticalScrollMode">
-        <enum>QAbstractItemView::ScrollPerPixel</enum>
+        <enum>QAbstractItemView::ScrollMode::ScrollPerPixel</enum>
        </property>
        <property name="wordWrap">
         <bool>false</bool>
@@ -838,7 +543,7 @@ shorten the LED's lifespan.</string>
     </size>
    </property>
    <property name="features">
-    <set>QDockWidget::NoDockWidgetFeatures</set>
+    <set>QDockWidget::DockWidgetFeature::NoDockWidgetFeatures</set>
    </property>
    <property name="windowTitle">
     <string>Colours</string>
@@ -962,7 +667,7 @@ shorten the LED's lifespan.</string>
            <item row="1" column="3">
             <spacer name="horizontalSpacer_4">
              <property name="orientation">
-              <enum>Qt::Horizontal</enum>
+              <enum>Qt::Orientation::Horizontal</enum>
              </property>
              <property name="sizeHint" stdset="0">
               <size>
@@ -998,8 +703,7 @@ shorten the LED's lifespan.</string>
               <string notr="true"/>
              </property>
              <property name="icon">
-              <iconset theme="list-remove">
-               <normaloff>.</normaloff>.</iconset>
+              <iconset theme="list-remove"/>
              </property>
              <property name="iconSize">
               <size>
@@ -1021,8 +725,7 @@ shorten the LED's lifespan.</string>
               <string notr="true"/>
              </property>
              <property name="icon">
-              <iconset theme="list-add">
-               <normaloff>.</normaloff>.</iconset>
+              <iconset theme="list-add"/>
              </property>
              <property name="iconSize">
               <size>
@@ -1044,8 +747,7 @@ shorten the LED's lifespan.</string>
               <string notr="true"/>
              </property>
              <property name="icon">
-              <iconset theme="list-remove">
-               <normaloff>.</normaloff>.</iconset>
+              <iconset theme="list-remove"/>
              </property>
              <property name="iconSize">
               <size>
@@ -1067,8 +769,7 @@ shorten the LED's lifespan.</string>
               <string notr="true"/>
              </property>
              <property name="icon">
-              <iconset theme="list-remove">
-               <normaloff>.</normaloff>.</iconset>
+              <iconset theme="list-remove"/>
              </property>
              <property name="iconSize">
               <size>
@@ -1090,8 +791,7 @@ shorten the LED's lifespan.</string>
               <string notr="true"/>
              </property>
              <property name="icon">
-              <iconset theme="list-add">
-               <normaloff>.</normaloff>.</iconset>
+              <iconset theme="list-add"/>
              </property>
              <property name="iconSize">
               <size>
@@ -1120,8 +820,7 @@ shorten the LED's lifespan.</string>
               <string notr="true"/>
              </property>
              <property name="icon">
-              <iconset theme="list-add">
-               <normaloff>.</normaloff>.</iconset>
+              <iconset theme="list-add"/>
              </property>
              <property name="iconSize">
               <size>
@@ -1161,23 +860,15 @@ shorten the LED's lifespan.</string>
            </size>
           </property>
           <property name="frameShape">
-           <enum>QFrame::NoFrame</enum>
+           <enum>QFrame::Shape::NoFrame</enum>
           </property>
           <property name="horizontalScrollBarPolicy">
-           <enum>Qt::ScrollBarAlwaysOff</enum>
+           <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
           </property>
           <property name="widgetResizable">
            <bool>true</bool>
           </property>
           <widget class="QWidget" name="SavedColoursWidget">
-           <property name="geometry">
-            <rect>
-             <x>0</x>
-             <y>0</y>
-             <width>277</width>
-             <height>170</height>
-            </rect>
-           </property>
            <layout class="QVBoxLayout" name="verticalLayout_3">
             <property name="spacing">
              <number>0</number>
@@ -1206,8 +897,7 @@ shorten the LED's lifespan.</string>
   </widget>
   <action name="actionSaveApply">
    <property name="icon">
-    <iconset theme="checkmark">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="checkmark"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item">Save and Close</string>
@@ -1224,8 +914,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionSave">
    <property name="icon">
-    <iconset theme="document-save">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="document-save"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item or dialog button">Save</string>
@@ -1242,8 +931,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionRevert">
    <property name="icon">
-    <iconset theme="document-revert">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="document-revert"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item - User wishes to discard their changes">Revert</string>
@@ -1260,8 +948,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionExit">
    <property name="icon">
-    <iconset theme="application-exit">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="application-exit"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item">Close and Discard Changes</string>
@@ -1281,8 +968,7 @@ shorten the LED's lifespan.</string>
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset theme="draw-freehand">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="draw-freehand"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item">Draw</string>
@@ -1302,8 +988,7 @@ shorten the LED's lifespan.</string>
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset theme="color-picker">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="color-picker"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item">Picker</string>
@@ -1323,8 +1008,7 @@ shorten the LED's lifespan.</string>
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset theme="draw-eraser">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="draw-eraser"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item">Eraser</string>
@@ -1347,8 +1031,7 @@ shorten the LED's lifespan.</string>
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset theme="graphics">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="graphics"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar toggle">Device Graphic</string>
@@ -1365,8 +1048,7 @@ shorten the LED's lifespan.</string>
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset theme="table">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="table"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar toggle">Grid</string>
@@ -1380,8 +1062,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionEditMetadata">
    <property name="icon">
-    <iconset theme="tag">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="tag"/>
    </property>
    <property name="text">
     <string>Edit Metadata...</string>
@@ -1396,88 +1077,15 @@ shorten the LED's lifespan.</string>
     <string notr="true">Ctrl+I</string>
    </property>
   </action>
-  <action name="actionDuplicate_Layer">
-   <property name="icon">
-    <iconset theme="document-duplicate">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Duplicate Layer</string>
-   </property>
-   <property name="toolTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Duplicate the selected layer</string>
-   </property>
-   <property name="statusTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Duplicate the selected layer</string>
-   </property>
-   <property name="shortcut">
-    <string notr="true">Ctrl+D</string>
-   </property>
-  </action>
-  <action name="actionDelete_Layer">
-   <property name="icon">
-    <iconset theme="delete">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Delete Layer</string>
-   </property>
-   <property name="toolTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Permanently delete the selected layer</string>
-   </property>
-   <property name="statusTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Permanently delete the selected layer</string>
-   </property>
-   <property name="shortcut">
-    <string extracomment="Keyboard Shortcut">Del</string>
-   </property>
-  </action>
-  <action name="actionMove_Layer_Up">
-   <property name="icon">
-    <iconset theme="layer-raise">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Raise Layer</string>
-   </property>
-   <property name="toolTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Raise the layer in the stack</string>
-   </property>
-   <property name="statusTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Raise the layer in the stack</string>
-   </property>
-   <property name="shortcut">
-    <string extracomment="Keyboard Shortcut">Alt+Up</string>
-   </property>
-  </action>
-  <action name="actionMove_Layer_Down">
-   <property name="icon">
-    <iconset theme="layer-lower">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Lower Layer</string>
-   </property>
-   <property name="toolTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Lower the layer in the stack</string>
-   </property>
-   <property name="statusTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Lower the layer in the stack</string>
-   </property>
-   <property name="shortcut">
-    <string extracomment="Keyboard Shortcut">Alt+Down</string>
-   </property>
-  </action>
   <action name="actionShift_Left">
    <property name="icon">
-    <iconset theme="arrow-left">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="arrow-left"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item: To move LEDs in a specific direction">Shift Left</string>
    </property>
    <property name="statusTip">
-    <string extracomment="Appears in the status bar when hovered">Push all LEDs on this layer/frame by one column to the left</string>
+    <string extracomment="Appears in the status bar when hovered">Push all LEDs on this frame by one column to the left</string>
    </property>
    <property name="shortcut">
     <string extracomment="Keyboard Shortcut">Ctrl+Shift+Left</string>
@@ -1485,14 +1093,13 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionShift_Right">
    <property name="icon">
-    <iconset theme="arrow-right">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="arrow-right"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item: To move LEDs in a specific direction">Shift Right</string>
    </property>
    <property name="statusTip">
-    <string extracomment="Appears in the status bar when hovered">Push all LEDs on this layer/frame by one column to the right</string>
+    <string extracomment="Appears in the status bar when hovered">Push all LEDs on this frame by one column to the right</string>
    </property>
    <property name="shortcut">
     <string extracomment="Keyboard Shortcut">Ctrl+Shift+Right</string>
@@ -1500,14 +1107,13 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionShift_Up">
    <property name="icon">
-    <iconset theme="arrow-up">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="arrow-up"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item: To move LEDs in a specific direction">Shift Up</string>
    </property>
    <property name="statusTip">
-    <string extracomment="Appears in the status bar when hovered">Push all LEDs on this layer/frame by one row upwards</string>
+    <string extracomment="Appears in the status bar when hovered">Push all LEDs on this frame by one row upwards</string>
    </property>
    <property name="shortcut">
     <string extracomment="Keyboard Shortcut">Ctrl+Shift+Up</string>
@@ -1515,41 +1121,21 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionShift_Down">
    <property name="icon">
-    <iconset theme="arrow-down">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="arrow-down"/>
    </property>
    <property name="text">
     <string extracomment="Menu bar item: To move LEDs in a specific direction">Shift Down</string>
    </property>
    <property name="statusTip">
-    <string extracomment="Appears in the status bar when hovered">Push all LEDs on this layer/frame by one row downwards</string>
+    <string extracomment="Appears in the status bar when hovered">Push all LEDs on this frame by one row downwards</string>
    </property>
    <property name="shortcut">
     <string extracomment="Keyboard Shortcut">Ctrl+Shift+Down</string>
    </property>
   </action>
-  <action name="actionNew_Layer">
-   <property name="icon">
-    <iconset theme="list-add">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>New Layer...</string>
-   </property>
-   <property name="toolTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Create a new layer in the stack</string>
-   </property>
-   <property name="statusTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Create a new layer in the stack</string>
-   </property>
-   <property name="shortcut">
-    <string notr="true">Ctrl+N</string>
-   </property>
-  </action>
   <action name="actionZoomIn">
    <property name="icon">
-    <iconset theme="zoom-in">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="zoom-in"/>
    </property>
    <property name="text">
     <string>Zoom In</string>
@@ -1563,8 +1149,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionZoomOut">
    <property name="icon">
-    <iconset theme="zoom-out">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="zoom-out"/>
    </property>
    <property name="text">
     <string>Zoom Out</string>
@@ -1578,8 +1163,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionZoomReset">
    <property name="icon">
-    <iconset theme="zoom-original">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="zoom-original"/>
    </property>
    <property name="text">
     <string>Reset Zoom</string>
@@ -1593,8 +1177,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionMove_Frame_Left">
    <property name="icon">
-    <iconset theme="object-rotate-left">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="object-rotate-left"/>
    </property>
    <property name="text">
     <string>Move Frame Left</string>
@@ -1611,8 +1194,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionMove_Frame_Right">
    <property name="icon">
-    <iconset theme="object-rotate-right">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="object-rotate-right"/>
    </property>
    <property name="text">
     <string>Move Frame Right</string>
@@ -1629,8 +1211,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionOnlineHelp">
    <property name="icon">
-    <iconset theme="help-browser">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="help-browser"/>
    </property>
    <property name="text">
     <string>Online Help</string>
@@ -1668,28 +1249,9 @@ shorten the LED's lifespan.</string>
     <string>About</string>
    </property>
   </action>
-  <action name="actionEditTriggers">
-   <property name="icon">
-    <iconset theme="automated-tasks">
-     <normaloff>.</normaloff>.</iconset>
-   </property>
-   <property name="text">
-    <string>Edit Triggers...</string>
-   </property>
-   <property name="toolTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Configure automation for this effect, such as time of day, or when a process is running</string>
-   </property>
-   <property name="statusTip">
-    <string extracomment="Appears as a tooltip or in the status bar when hovered">Configure automation for this effect, such as time of day, or when a process is running</string>
-   </property>
-   <property name="shortcut">
-    <string notr="true"/>
-   </property>
-  </action>
   <action name="actionNew_Frame">
    <property name="icon">
-    <iconset theme="list-add">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="list-add"/>
    </property>
    <property name="text">
     <string>New Frame</string>
@@ -1706,8 +1268,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionDelete_Frame">
    <property name="icon">
-    <iconset theme="delete">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="delete"/>
    </property>
    <property name="text">
     <string>Delete Frame</string>
@@ -1724,8 +1285,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionClone_Frame">
    <property name="icon">
-    <iconset theme="document-duplicate">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="document-duplicate"/>
    </property>
    <property name="text">
     <string>Clone Frame</string>
@@ -1775,8 +1335,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionPlay">
    <property name="icon">
-    <iconset theme="media-playback-start">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="media-playback-start"/>
    </property>
    <property name="text">
     <string>Play</string>
@@ -1793,8 +1352,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionStop">
    <property name="icon">
-    <iconset theme="media-playback-stop">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="media-playback-stop"/>
    </property>
    <property name="text">
     <string>Stop</string>
@@ -1811,8 +1369,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionPreviousFrame">
    <property name="icon">
-    <iconset theme="media-seek-backward">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="media-seek-backward"/>
    </property>
    <property name="text">
     <string>Previous Frame</string>
@@ -1829,8 +1386,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionNextFrame">
    <property name="icon">
-    <iconset theme="media-seek-forward">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="media-seek-forward"/>
    </property>
    <property name="text">
     <string>Next Frame</string>
@@ -1847,8 +1403,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionJumpStart">
    <property name="icon">
-    <iconset theme="media-skip-backward">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="media-skip-backward"/>
    </property>
    <property name="text">
     <string>Jump to Start</string>
@@ -1865,8 +1420,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionJumpEnd">
    <property name="icon">
-    <iconset theme="media-skip-forward">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="media-skip-forward"/>
    </property>
    <property name="text">
     <string>Jump to End</string>
@@ -1886,8 +1440,7 @@ shorten the LED's lifespan.</string>
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset theme="media-playlist-repeat">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="media-playlist-repeat"/>
    </property>
    <property name="text">
     <string>Loop</string>
@@ -1904,8 +1457,7 @@ shorten the LED's lifespan.</string>
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset theme="input-keyboard">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="input-keyboard"/>
    </property>
    <property name="text">
     <string>Show Key Labels</string>
@@ -1919,8 +1471,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionOpenColourPicker">
    <property name="icon">
-    <iconset theme="color">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="color"/>
    </property>
    <property name="text">
     <string>Open Colour Picker</string>
@@ -1934,8 +1485,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionIncreaseHue">
    <property name="icon">
-    <iconset theme="arrow-up">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="arrow-up"/>
    </property>
    <property name="text">
     <string>Increase Hue</string>
@@ -1949,8 +1499,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionDecreaseHue">
    <property name="icon">
-    <iconset theme="arrow-down">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="arrow-down"/>
    </property>
    <property name="text">
     <string>Decrease Hue</string>
@@ -1964,8 +1513,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionIncreaseSaturation">
    <property name="icon">
-    <iconset theme="arrow-up">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="arrow-up"/>
    </property>
    <property name="text">
     <string>Increase Saturation</string>
@@ -1979,8 +1527,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionDecreaseSaturation">
    <property name="icon">
-    <iconset theme="arrow-down">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="arrow-down"/>
    </property>
    <property name="text">
     <string>Decrease Saturation</string>
@@ -1994,8 +1541,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionIncreaseLightness">
    <property name="icon">
-    <iconset theme="arrow-up">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="arrow-up"/>
    </property>
    <property name="text">
     <string>Increase Lightness</string>
@@ -2009,8 +1555,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionDecreaseLightness">
    <property name="icon">
-    <iconset theme="arrow-down">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="arrow-down"/>
    </property>
    <property name="text">
     <string>Decrease Lightness</string>
@@ -2024,8 +1569,7 @@ shorten the LED's lifespan.</string>
   </action>
   <action name="actionManageSavedColours">
    <property name="icon">
-    <iconset theme="document-edit">
-     <normaloff>.</normaloff>.</iconset>
+    <iconset theme="document-edit"/>
    </property>
    <property name="text">
     <string>Edit Saved Colours</string>

@@ -38,9 +38,6 @@ class MenuBar(PolychromaticBase):
         # Bind global menu bar items to their events
         # -- File
         self._bind_item("actionNewEffect", self.new_effect)
-        self._bind_item("actionImportEffect", self.import_effect)
-        self._bind_item("actionNewPreset", self.new_preset)
-        self._bind_item("actionNewPresetNow", self.new_preset_now)
 
         # -- View
         self._bind_item("actionHideMenuBar", self.hide_menu_bar)
@@ -87,14 +84,9 @@ class MenuBar(PolychromaticBase):
 
         # -- File
         _set_icon("actionNewEffect", "general", "effects")
-        _set_icon("actionImportEffect", "general", "import")
-        _set_icon("actionNewPreset", "general", "presets")
-        _set_icon("actionNewPresetNow", "devices", "all")
         _set_icon("actionQuitApp", "general", "exit")
 
         # -- Edit
-        _set_icon("actionDuplicate", "general", "clone")
-        _set_icon("actionDelete", "general", "delete")
         _set_icon("actionRefreshTab", "general", "refresh")
         _set_icon("actionForceRefresh", "general", "refresh")
         _set_icon("actionPreferences", "general", "preferences")
@@ -102,8 +94,6 @@ class MenuBar(PolychromaticBase):
         # -- View
         _set_icon("actionDevices", "general", "devices")
         _set_icon("actionEffects", "general", "effects")
-        _set_icon("actionPresets", "general", "presets")
-        _set_icon("actionTriggers", "general", "triggers")
         _set_icon("actionReinstateMenuBar", "general", "pin")
         _set_icon("actionHideMenuBar", "general", "pin")
 
@@ -130,15 +120,6 @@ class MenuBar(PolychromaticBase):
 
     def new_effect(self):
         self.appdata.tab_effects.new_file()
-
-    def import_effect(self):
-        self.appdata.tab_effects.import_effect()
-
-    def new_preset(self):
-        print("stub:menubar.new_preset")
-
-    def new_preset_now(self):
-        print("stub:menubar.new_preset_now")
 
     def hide_menu_bar(self):
         """
@@ -214,8 +195,6 @@ class MenuBar(PolychromaticBase):
             indexes = {
                 0: "/controller/devices/",
                 1: "/controller/effects/",
-                2: "/controller/presets/",
-                3: "/controller/triggers/"
             }
             context = indexes[current_tab]
 
@@ -348,7 +327,6 @@ class MenuBarOpenRazer(MenuBar):
     Options for the OpenRazer backend under the Tools menu. When the backend is
     not present, there may be a limited set of options.
     """
-    # TODO: Refactor later. Move to separate window.
     def __init__(self, appdata, widgets):
         self.human_name = "OpenRazer"
         self.appdata = appdata

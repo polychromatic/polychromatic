@@ -181,9 +181,6 @@ class DevicesTab(shared.TabData):
         and current state of the selected device.
         """
         badges = []
-        # TODO: Need new state class
-        #current_sw_effect = device["state"]["effect"]
-        #current_preset = device["state"]["preset"]
 
         # Go through each zone and find out if things are the same
         effects_used = []
@@ -274,14 +271,11 @@ class DevicesTab(shared.TabData):
                 "icon": common.get_icon("general", icon),
             })
 
-        # TODO: Add additional preset state
-
         if device.real_image:
             real_image = shared.get_real_device_image(device.real_image)
         else:
             real_image = common.get_icon("devices", "noimage")
 
-        # TODO: Move buttons to toolbar
         buttons = [
             {
                 "id": "device-info",
@@ -392,8 +386,6 @@ class DevicesTab(shared.TabData):
                 # -- Mouse DPI
                 if device.dpi:
                     widgets.append(self.special_controls.create_dpi_control(device, self._refresh_summary_widget))
-
-                # TODO: Button to set compatible software effects - or as "Custom" effect?
 
                 # -- Information about OpenRazer daemon's built-in macro feature (deprecated)
                 if device.has_macro_keys:

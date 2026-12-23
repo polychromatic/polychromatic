@@ -21,8 +21,7 @@ A multipurpose "helper" process that runs in the background to control separate
 operations of Polychromatic, such as:
 
 - Playing a "software" effect for a particular device.
-- Autostart the tray applet and resume previous software settings.
-- Monitor and process automatic rules (triggers).
+- Autostart the tray applet and resume any previous software effects.
 
 The helper intends to be as lightweight and minimal as possible as there could
 be multple helper processes running simultaneously. It also is designed to be
@@ -31,18 +30,19 @@ track alive or dead processes.
 """
 import argparse
 import glob
-import setproctitle
-import os
-import time
 import importlib
+import os
 import signal
 import sys
+import time
 
-from polychromatic.base import PolychromaticBase
+import setproctitle
+
 import polychromatic.common as common
 import polychromatic.effects as effects
 import polychromatic.preferences as preferences
 import polychromatic.procpid as procpid
+from polychromatic.base import PolychromaticBase
 
 VERSION = "0.9.8"
 
@@ -62,9 +62,6 @@ class PolychromaticHelper(PolychromaticBase):
         if self.args.autostart:
             self.autostart()
 
-        elif self.args.monitor_triggers:
-            self.monitor_triggers()
-
         elif self.args.run_fx and self.args.device_serial or self.args.device_name:
             self.run_fx(self.args.run_fx, self.args.device_name, self.args.device_serial)
 
@@ -83,7 +80,6 @@ class PolychromaticHelper(PolychromaticBase):
 
         # Operations
         parser.add_argument("--autostart", action="store_true")
-        parser.add_argument("--monitor-triggers", action="store_true")
         parser.add_argument("--run-fx", action="store")
 
         # Custom effects only
@@ -119,9 +115,7 @@ class PolychromaticHelper(PolychromaticBase):
         have started before spawning additional processes:
 
         - If enabled, start the tray applet.
-        - If a 'login' preset is set, activate that.
-            - If not, apply any devices previously in an software effect state.
-        - If triggers are set up, start a process to monitor processes.
+        - If any devices were previously in a software effect state, play those effects.
 
         This instance will exit as soon as the checks have completed.
         """
@@ -137,32 +131,17 @@ class PolychromaticHelper(PolychromaticBase):
             self.dbg.stdout("Timed out waiting for backends to load, or they are unavailable.", self.dbg.error)
 
         # Determine what to do for devices upon login.
-        # TODO: Refactor into functions
-        login_trigger_set = False
         state_files = glob.glob(os.path.join(self.paths.states, "*.json"))
 
-        # -- Clear the preset states
-        #    There is no guarantee the hardware matched the previous preset
+        # -- Resume effect states (if any)
+        procmgr = procpid.ProcessManager("helper")
         for device_json in state_files:
             serial = os.path.basename(device_json).replace(".json", "")
             state = procpid.DeviceSoftwareState(serial)
-            state.clear_preset()
-
-        # -- Activate the login preset (if enabled)
-        if login_trigger_set:
-            self.dbg.stdout("Activating login trigger...", self.dbg.action, 1)
-            print("stub:login trigger")
-
-        # -- Resume effect states (if any)
-        if not login_trigger_set:
-            procmgr = procpid.ProcessManager("helper")
-            for device_json in state_files:
-                serial = os.path.basename(device_json).replace(".json", "")
-                state = procpid.DeviceSoftwareState(serial)
-                effect = state.get_effect()
-                if effect:
-                    self.dbg.stdout("Resuming effect '{0}' on device serial '{1}'.".format(effect["name"], serial), self.dbg.action, 1)
-                    procmgr.start_component(["--run-fx", effect["path"], "--device-serial", serial])
+            effect = state.get_effect()
+            if effect:
+                self.dbg.stdout("Resuming effect '{0}' on device serial '{1}'.".format(effect["name"], serial), self.dbg.action, 1)
+                procmgr.start_component(["--run-fx", effect["path"], "--device-serial", serial])
 
         # Start Tray Applet
         if self.preferences["tray"]["autostart"]:
@@ -176,16 +155,6 @@ class PolychromaticHelper(PolychromaticBase):
                 process.start_component()
             else:
                 self.dbg.stdout("Tray applet not installed. Skipping.", self.dbg.warning, 1)
-
-    def monitor_triggers(self):
-        """
-        Triggers may monitor different entities (e.g. time, a file or event)
-        and this process will switch to a different preset when the conditions
-        match.
-
-        This process should always be running when there is at least one trigger set.
-        """
-        print("stub:Helpers.monitor_triggers")
 
     def run_fx(self, path, name, serial):
         """
@@ -232,25 +201,13 @@ class PolychromaticHelper(PolychromaticBase):
 
         self.dbg.stdout(f"{device.name}: Starting playback: {effect_name}", self.dbg.success, 1)
         playback = EffectPlayback(device, device.matrix, effect_data)
-
-        if effect_type == effects.TYPE_LAYERED:
-            raise NotImplementedError()
-        elif effect_type == effects.TYPE_SCRIPTED:
-            raise NotImplementedError()
-        elif effect_type == effects.TYPE_SEQUENCE:
-            playback.play_sequence()
-        else:
-            self.dbg.stdout("Unknown effect type!", self.dbg.error)
-            sys.exit(1)
+        playback.play_sequence()
 
 
 class EffectPlayback(PolychromaticBase):
     """
     Handles the background processing of Polychromatic's formats of effects.
-
-    - 'Sequence' is a very simple series of frames.
-    - 'Scripted' have control over the fx object for more complex processing.
-    - 'Layered' is a computed set of scripted effects processed on a layer basis.
+    There is only one type: "Sequence"
     """
     def __init__(self, device, matrix, data):
         """

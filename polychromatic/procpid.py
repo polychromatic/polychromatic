@@ -27,13 +27,11 @@ class ProcessManager():
       |- Controller           Refresh current device and/or device list.
       |- Tray                 Reload, device list changed.
       |- Helper (FX)          Reload, current effect data changed.
-      |- Helper (Triggers)    Reload, trigger data changed.
 
     - USR2 "Stop"
       |- Controller           (n/a)
       |- Tray                 Exit tray applet
       |- Helper (FX)          Stop playing effect
-      |- Helper (Triggers)    Stop monitoring triggers
     """
     def __init__(self, component=None):
         self.pid_dir = self._get_pid_dir()
@@ -250,12 +248,9 @@ class ProcessManager():
 
 class DeviceSoftwareState(object):
     """
-    Tracks the active custom software effect or preset for a specified device,
-    such as when a custom effect is currently being played and/or a preset is
-    currently in use.
+    Tracks the active custom software effect for a specified device.
 
-    This is metadata presented to the user and internally to know the last
-    effect or preset (when autostarting)
+    This is metadata presented to the user and internally to know the last effect.
 
     The "state" is stored in a JSON file named after the device's serial number.
     {
@@ -263,11 +258,6 @@ class DeviceSoftwareState(object):
             "name": "Human readable name",
             "icon": "<absolute path>",
             "path": "<path to effect JSON>"
-        },
-        "preset": {
-            "name": "Human readable name",
-            "icon": "<absolute path>",
-            "path": "<path to preset JSON>"
         }
     }
     """
@@ -294,43 +284,6 @@ class DeviceSoftwareState(object):
     def _write_state(self):
         with open(self.state_path, "w") as f:
             f.write(json.dumps(self.state))
-
-    def get_preset(self):
-        """
-        Returns the metadata of the preset that is currently representing this
-        device's current status.
-
-        If no preset is set, this will return None.
-        """
-        try:
-            return {
-                "name": self.state["preset"]["name"],
-                "icon": self.state["preset"]["icon"],
-                "path": self.state["preset"]["path"]
-            }
-        except KeyError:
-            return None
-
-    def set_preset(self, name, icon, path):
-        """
-        This device is now aligned to the properties of a saved preset.
-        """
-        self.state["preset"] = {}
-        self.state["preset"]["name"] = name
-        self.state["preset"]["icon"] = icon
-        self.state["preset"]["path"] = path
-        self._write_state()
-
-    def clear_preset(self):
-        """
-        This device no longer matches the preset state.
-        """
-        try:
-            del(self.state["preset"])
-            self._write_state()
-        except KeyError:
-            # Does not exist.
-            pass
 
     def get_effect(self):
         """

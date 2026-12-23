@@ -26,7 +26,6 @@ Actions=devices;effects;tray-applet;
 StartupWMClass=polychromatic-controller
 Keywords=RGB;Razer;Chroma;
 Keywords[ru]=RGB;Razer;Chroma;OpenRazer;подсветка;освещение;свет;цвет;эффекты;клавиатура;мышь;коврик;периферия;устройства;
-#presets;triggers;
 
 [Desktop Action devices]
 Name=Configure Devices
@@ -49,22 +48,6 @@ Name[ru]=Изменить эффекты
 Name[zh_CN]=编辑灯效
 Icon=/usr/share/polychromatic/img/general/effects.svg
 Exec=polychromatic-controller --open effects
-
-#[Desktop Action presets]
-#Name=Edit Presets
-#Name[de]=Voreinstellungen bearbeiten
-#Name[fr]=Modifier les présélections
-#Name[nl]=Voorinstellingen bewerken
-#Icon=/usr/share/polychromatic/img/general/presets.svg
-#Exec=polychromatic-controller --open presets
-
-#[Desktop Action triggers]
-#Name=Edit Triggers
-#Name[de]=Auslöser bearbeiten
-#Name[fr]=Modifier les déclencheurs
-#Name[nl]=Triggers bewerken
-#Icon=/usr/share/polychromatic/img/general/triggers.svg
-#Exec=polychromatic-controller --open triggers
 
 [Desktop Action tray-applet]
 Name=Tray Applet

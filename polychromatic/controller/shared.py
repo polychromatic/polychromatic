@@ -449,8 +449,7 @@ class PolychromaticWidgets(PolychromaticBase):
 
     def create_summary_widget(self, icon_path, title, indicators=[], buttons=[]):
         """
-        Returns a summary widget presenting an overview of the selected device,
-        effect or preset.
+        Returns a summary widget presenting an overview of the selected device or effect.
 
         Params:
             icon_path           (str)   Absolute path to the icon to use.
@@ -1112,8 +1111,7 @@ class ColourPicker(PolychromaticBase):
 
 class IconPicker(PolychromaticBase):
     """
-    The icon picker dialog allows the user to choose an icon for an effect,
-    preset or tray applet.
+    The icon picker dialog allows the user to choose an icon for an effect or tray applet.
 
     For convenience, installed applications and Steam games will be listed as
     icon sources (excluded in tray applet)
@@ -1580,7 +1578,7 @@ class CommonFileTab(TabData):
     Shared class that implements an interactive file management interface for
     features that use a FlatFileManagement() system.
 
-    Each feature (e.g. effects, presets) should re-implement the functions
+    Each feature (e.g. effects) should re-implement the functions
     where appropriate and specific to different tab interfaces.
     """
     def __init__(self, appdata, filemgr_class, content_widget_name, tree_widget_name):
@@ -1773,20 +1771,9 @@ class CommonFileTab(TabData):
             new_item.setSelected(True)
             self.open_file(new_item.action_data)
 
-        # FIXME: Incomplete features not ready
-        msgs = {
-            "effects": self._("Permanently delete this effect?\n'[]'\n\nPresets and triggers that use this effect will be unlinked.").replace("[]", name),
-            "presets": self._("Permanently delete this preset?\n'[]'\n\nTriggers that use this preset will no longer function.").replace("[]", name),
-        }
-
-        msgs = {
-            "effects": self._("Permanently delete this effect? \n'[]'").replace("[]", name),
-            "presets": self._("Permanently delete this preset? \n'[]'").replace("[]", name),
-        }
-
         self.widgets.open_dialog(self.widgets.dialog_warning,
                                  self._("Confirm Deletion"),
-                                 msgs[self.feature],
+                                 self._("Permanently delete this effect? \n'[]'").replace("[]", name),
                                  buttons=[QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No],
                                  default_button=QMessageBox.StandardButton.Yes,
                                  actions={QMessageBox.StandardButton.Yes: _file_delete_confirmed})
