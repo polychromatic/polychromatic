@@ -7,9 +7,9 @@ This module controls the 'Effects' tab of the Controller GUI.
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QGroupBox,
-                             QLabel, QLineEdit, QMessageBox, QPushButton,
-                             QRadioButton, QSizePolicy, QTextEdit, QToolButton)
+from PyQt6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QLabel,
+                             QLineEdit, QPushButton, QRadioButton, QSizePolicy,
+                             QTextEdit)
 
 from .. import common, effects, procpid
 from . import editor, shared

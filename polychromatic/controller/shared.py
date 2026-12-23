@@ -15,14 +15,14 @@ from PyQt6.QtCore import QMargins, QSize, Qt
 from PyQt6.QtGui import (QAction, QColor, QFont, QIcon, QImage, QMovie,
                          QPainter, QPalette, QPixmap)
 from PyQt6.QtSvg import QSvgRenderer
-from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDialog, QComboBox,
-                             QDialog, QDialogButtonBox, QDockWidget,
-                             QDoubleSpinBox, QFileDialog, QFormLayout,
-                             QGridLayout, QGroupBox, QHBoxLayout, QLabel,
-                             QLineEdit, QMainWindow, QMenu, QMenuBar,
-                             QMessageBox, QPushButton, QRadioButton,
-                             QSizePolicy, QSpinBox, QTabWidget, QTextEdit,
-                             QToolBar, QToolButton, QTreeWidget,
+from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox,
+                             QColorDialog, QComboBox, QDialog,
+                             QDialogButtonBox, QDockWidget, QDoubleSpinBox,
+                             QFileDialog, QFormLayout, QGridLayout, QGroupBox,
+                             QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+                             QMenu, QMenuBar, QMessageBox, QPushButton,
+                             QRadioButton, QSizePolicy, QSpinBox, QTabWidget,
+                             QTextEdit, QToolBar, QToolButton, QTreeWidget,
                              QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from .. import common, fileman

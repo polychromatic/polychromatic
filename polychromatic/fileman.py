@@ -7,7 +7,6 @@ Provides a common class for handling save data and effects JSON files.
 import glob
 import json
 import os
-import shutil
 
 from . import common
 from .base import PolychromaticBase as PolychromaticBase

@@ -8,15 +8,13 @@ import copy
 import os
 import time
 
-from PyQt6.QtCore import (QItemSelectionModel, QRect, QSize, QThread, QTimer,
-                          QUrl)
+from PyQt6.QtCore import QItemSelectionModel, QRect, QSize, QTimer, QUrl
 from PyQt6.QtGui import QAction, QColor, QFont, QIcon
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWidgets import (QCheckBox, QColorDialog, QDockWidget, QLabel,
                              QLineEdit, QMainWindow, QMenu, QMenuBar,
                              QMessageBox, QPushButton, QSpinBox, QStatusBar,
-                             QTableWidget, QToolBar, QToolButton, QTreeWidget,
-                             QWidget)
+                             QTableWidget, QToolBar, QToolButton, QWidget)
 
 from .. import common, effects
 from .. import preferences as pref

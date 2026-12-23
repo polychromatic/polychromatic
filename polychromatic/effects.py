@@ -6,7 +6,6 @@ Handles the processing of custom software effects and device mapping.
 
 import json
 import os
-import shutil
 
 from . import common, fileman
 

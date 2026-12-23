@@ -10,10 +10,9 @@ import webbrowser
 
 from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtGui import QAction, QIcon
-from PyQt6.QtWidgets import (QButtonGroup, QDialog, QLabel, QListWidget,
-                             QListWidgetItem, QMenuBar, QMessageBox,
-                             QPushButton, QTextEdit, QTreeWidget,
-                             QTreeWidgetItem, QWidget)
+from PyQt6.QtWidgets import (QDialog, QLabel, QListWidget, QListWidgetItem,
+                             QMenuBar, QMessageBox, QPushButton, QTextEdit,
+                             QTreeWidget, QTreeWidgetItem, QWidget)
 
 from .. import common, preferences, procpid
 from ..base import PolychromaticBase

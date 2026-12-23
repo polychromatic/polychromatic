@@ -24,14 +24,13 @@ import os
 import signal
 import sys
 import time
-import webbrowser
 
 import setproctitle
 from PyQt6 import QtCore, uic
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QAction, QFont, QFontDatabase, QIcon
-from PyQt6.QtWidgets import (QApplication, QLabel, QMainWindow, QMessageBox,
-                             QPushButton, QTabWidget, QToolButton, QWidget)
+from PyQt6.QtWidgets import (QApplication, QLabel, QMainWindow, QPushButton,
+                             QTabWidget, QToolButton, QWidget)
 
 import polychromatic.common as common
 import polychromatic.controller as controller

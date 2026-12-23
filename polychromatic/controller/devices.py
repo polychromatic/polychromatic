@@ -8,17 +8,15 @@ import json
 import os
 import shutil
 import subprocess
-import time
 import webbrowser
 
-from PyQt6.QtCore import QMargins, QSize, Qt, QThread, QTimer
-from PyQt6.QtGui import QAction, QIcon
-from PyQt6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox,
-                             QComboBox, QDialog, QDialogButtonBox, QHBoxLayout,
-                             QLabel, QPushButton, QRadioButton, QSizePolicy,
-                             QSlider, QTableWidget, QTableWidgetItem,
-                             QToolButton, QTreeWidget, QTreeWidgetItem,
-                             QWidget)
+from PyQt6.QtCore import QMargins, QSize, Qt, QTimer
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog,
+                             QDialogButtonBox, QHBoxLayout, QLabel,
+                             QPushButton, QRadioButton, QSizePolicy, QSlider,
+                             QTableWidget, QTableWidgetItem, QToolButton,
+                             QTreeWidget, QTreeWidgetItem, QWidget)
 
 from polychromatic.backends._backend import compare_version_strings
 from polychromatic.procpid import DeviceSoftwareState
