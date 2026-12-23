@@ -29,6 +29,28 @@ class OpenRazerBackend(Backend):
     - 'rzone' refers to an openrazer.client.fx.RazerFX (main) or
                            openrazer.client.fx.SingleLed object (e.g. logo)
     """
+    # Known wireless mouse PIDs compatible with Razer HyperPolling Wireless Dongle,
+    # Mouse Dock Pro, and Mouse Dock V2 Pro. Users may also supply any custom 16-bit hex PID.
+    HYPERPOLLING_COMPATIBLE_DEVICES = [
+        {"name": "Razer Basilisk V3 Pro", "pid": "0x00AB"},
+        {"name": "Razer Basilisk V3 Pro 35K", "pid": "0x00CD"},
+        {"name": "Razer Basilisk V3 Pro 35K Phantom Green Edition", "pid": "0x00D7"},
+        {"name": "Razer Cobra HyperSpeed", "pid": "0x00DB"},
+        {"name": "Razer Cobra Pro", "pid": "0x00B0"},
+        {"name": "Razer DeathAdder V3 HyperSpeed", "pid": "0x00C5"},
+        {"name": "Razer DeathAdder V3 Pro", "pid": "0x00B7"},
+        {"name": "Razer DeathAdder V3 Pro (Alt)", "pid": "0x00C3"},
+        {"name": "Razer DeathAdder V4 Pro", "pid": "0x00BF"},
+        {"name": "Razer Naga V2 Pro", "pid": "0x00A8"},
+        {"name": "Razer Pro Click V2", "pid": "0x00D1"},
+        {"name": "Razer Pro Click V2 Vertical Edition", "pid": "0x00C8"},
+        {"name": "Razer Viper Mini Signature Edition", "pid": "0x009F"},
+        {"name": "Razer Viper V2 Pro", "pid": "0x00A6"},
+        {"name": "Razer Viper V3 Pro", "pid": "0x00C1"},
+        {"name": "Razer Viper V3 Pro SE", "pid": "0x00DF"},
+        {"name": "Razer Viper V4 Pro", "pid": "0x00E6"},
+    ]
+
     def __init__(self, *args):
         super().__init__(*args)
         self.backend_id = "openrazer"
@@ -236,6 +258,9 @@ class OpenRazerBackend(Backend):
         if rdevice.has("lighting_led_matrix"):
             device.matrix = self._get_matrix_object(rdevice, device)
 
+        if self._has_wireless_pairing(rdevice):
+            device.wireless_pairing = self._get_wireless_pairing_object(rdevice)
+
         # Initialize zones
         device.zones = self._get_zone_objects(rdevice)
         main_zone = device.zones[0]
@@ -319,6 +344,129 @@ class OpenRazerBackend(Backend):
             battery.is_removable = True
 
         return battery
+
+    @staticmethod
+    def _normalize_usb_pid(pid):
+        """
+        Validate and normalize a USB Product ID into the canonical "0xXXXX" form
+        expected by OpenRazer's pairing API.
+        """
+        if not isinstance(pid, str):
+            raise ValueError("Product ID must be a hexadecimal string (e.g. 0x00CD)")
+
+        raw = pid.strip()
+        if raw.lower().startswith("0x"):
+            hex_part = raw[2:]
+        else:
+            hex_part = raw
+
+        if not hex_part or len(hex_part) > 4:
+            raise ValueError("Invalid USB Product ID: {0}".format(pid))
+
+        try:
+            value = int(hex_part, 16)
+        except ValueError as e:
+            raise ValueError("Invalid USB Product ID: {0}".format(pid)) from e
+
+        if value <= 0 or value > 0xFFFF:
+            raise ValueError("USB Product ID out of range: {0}".format(pid))
+
+        return "0x{0:04X}".format(value)
+
+    def _has_wireless_pairing(self, rdevice):
+        """
+        Returns True if the OpenRazer device exposes HyperPolling / dock wireless
+        pairing and unpairing capabilities.
+        """
+        if rdevice.has("hyperpolling_pair"):
+            return True
+
+        # Backwards compatibility: older openrazer.client versions may not register
+        # the "hyperpolling_pair" capability even when the running daemon exposes
+        # setHyperPollingPair / setHyperPollingUnpair on razer.device.misc.
+        if hasattr(rdevice, "_has_feature"):
+            try:
+                return bool(rdevice._has_feature(
+                    "razer.device.misc",
+                    ("setHyperPollingPair", "setHyperPollingUnpair")
+                ))
+            except Exception as e:
+                self.debug("Could not introspect wireless pairing support for {0}: {1}".format(rdevice.name, e))
+
+        return False
+
+    def _has_wireless_paired_devices(self, rdevice):
+        """
+        Returns True if the OpenRazer device supports querying currently paired
+        wireless peripherals.
+        """
+        if rdevice.has("hyperpolling_paired_devices"):
+            return True
+
+        if hasattr(rdevice, "_has_feature"):
+            try:
+                return bool(rdevice._has_feature(
+                    "razer.device.misc",
+                    "getHyperPollingPairedDevices"
+                ))
+            except Exception as e:
+                self.debug("Could not introspect paired devices support for {0}: {1}".format(rdevice.name, e))
+
+        return False
+
+    def _get_wireless_pairing_object(self, rdevice):
+        """
+        Returns a Backend.DeviceItem.WirelessPairing object.
+        """
+        backend = self
+        pid_to_name = {
+            item["pid"].upper(): item["name"]
+            for item in backend.HYPERPOLLING_COMPATIBLE_DEVICES
+        }
+
+        class WirelessPairing(Backend.DeviceItem.WirelessPairing):
+            def __init__(self, rdevice):
+                super().__init__()
+                self._rdevice = rdevice
+                self.compatible_devices = list(backend.HYPERPOLLING_COMPATIBLE_DEVICES)
+                self.can_list_paired = backend._has_wireless_paired_devices(rdevice)
+
+            def get_paired_devices(self):
+                if not self.can_list_paired:
+                    return []
+
+                if self._rdevice.has("hyperpolling_paired_devices"):
+                    raw_pids = self._rdevice.get_hyperpolling_paired_devices()
+                else:
+                    raw_pids = self._rdevice._dbus_interfaces["device"].getHyperPollingPairedDevices()
+
+                paired = []
+                for raw_pid in raw_pids:
+                    try:
+                        normalized = backend._normalize_usb_pid(str(raw_pid))
+                    except ValueError:
+                        continue
+                    paired.append({
+                        "name": pid_to_name.get(normalized.upper(), ""),
+                        "pid": normalized,
+                    })
+                return paired
+
+            def pair(self, pid):
+                normalized = backend._normalize_usb_pid(pid)
+                if self._rdevice.has("hyperpolling_pair"):
+                    self._rdevice.set_hyperpolling_pair(normalized)
+                else:
+                    self._rdevice._dbus_interfaces["device"].setHyperPollingPair(normalized)
+
+            def unpair(self, pid):
+                normalized = backend._normalize_usb_pid(pid)
+                if self._rdevice.has("hyperpolling_pair"):
+                    self._rdevice.set_hyperpolling_unpair(normalized)
+                else:
+                    self._rdevice._dbus_interfaces["device"].setHyperPollingUnpair(normalized)
+
+        return WirelessPairing(rdevice)
 
     def _get_dpi_object(self, rdevice):
         """
