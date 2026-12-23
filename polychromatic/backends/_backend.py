@@ -272,6 +272,10 @@ class Backend(BackendBase):
             """Only used by OpenRazer"""
             raise NotImplementedError
 
+        def set_device_mode(self, mode: int):
+            """Only used by OpenRazer"""
+            raise NotImplementedError
+
         class Battery(object):
             """
             An object storing battery information with a function for refreshing.

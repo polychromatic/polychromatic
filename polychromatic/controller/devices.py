@@ -11,12 +11,12 @@ import subprocess
 import webbrowser
 
 from PyQt6.QtCore import QMargins, QSize, Qt, QTimer
-from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QCursor, QIcon
 from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog,
-                             QDialogButtonBox, QHBoxLayout, QLabel,
+                             QDialogButtonBox, QHBoxLayout, QLabel, QMenu,
                              QPushButton, QRadioButton, QSizePolicy, QSlider,
                              QTableWidget, QTableWidgetItem, QToolButton,
-                             QTreeWidget, QTreeWidgetItem, QWidget)
+                             QToolTip, QTreeWidget, QTreeWidgetItem, QWidget)
 
 from polychromatic.backends._backend import compare_version_strings
 from polychromatic.backends.openrazer import OpenRazerBackend
@@ -980,6 +980,7 @@ class DevicesTab(shared.TabData):
         # Dialog Controls
         dialog = shared.get_ui_widget(self.appdata, "device-info", QDialog)
         tree = dialog.findChild(QTreeWidget, "DeviceTree")
+        dialog_btns = dialog.findChild(QWidget, "DialogButtons")
         btn_close = dialog.findChild(QPushButton, "Close")
         btn_test_matrix = dialog.findChild(QPushButton, "TestMatrix")
 
@@ -1157,8 +1158,51 @@ class DevicesTab(shared.TabData):
         device = self.current_device
         btn_close.clicked.connect(_close)
         btn_test_matrix.clicked.connect(_test_matrix)
-        dialog.open()
+
+        def _set_device_mode(mode):
+            device.set_device_mode(mode)
+            _populate_tree()
+
+        # Device configuration options
+        def _create_config_menu():
+            btn_configure = QToolButton()
+            configure_menu = QMenu(btn_configure)
+            device_mode_menu = QMenu(_("Change Device Mode"), configure_menu)
+            device_mode_menu.setIcon(QIcon(device.form_factor["icon"]))
+            device_mode_menu.setToolTipsVisible(True)
+            device_mode_menu.setToolTipDuration(1)
+            configure_menu.addMenu(device_mode_menu)
+
+            # Tooltip should appear instantly
+            device_mode_menu.hovered.connect(
+                lambda action: QToolTip.showText(
+                    QCursor.pos(), action.toolTip(), device_mode_menu
+                )
+            )
+            device_mode_menu.aboutToHide.connect(QToolTip.hideText)
+
+            set_normal_mode = device_mode_menu.addAction("Normal (0x00)")
+            set_normal_mode.setToolTip(_("Firmware provides all the functionality, which may be limited.\n\nDevices start in this mode after a power cycle, until Razer\nSynapse (or OpenRazer) puts the device in Driver mode."))
+            set_normal_mode.triggered.connect(lambda checked=False: _set_device_mode(0))
+
+            set_driver_mode = device_mode_menu.addAction("Driver (0x03)")
+            set_driver_mode.setToolTip(_("A software driver is managing the device.\n\nSpecial buttons may (or may not) work in this mode.\nThis mode is used by Razer Synapse and some OpenRazer devices."))
+            set_driver_mode.triggered.connect(lambda checked=False: _set_device_mode(3))
+
+            configure_openrazer = configure_menu.addAction(_("Configure OpenRazer"))
+            configure_openrazer.setIcon(self.widgets.get_icon_qt("logo", "openrazer"))
+            configure_openrazer.triggered.connect(self.appdata.menubar.openrazer.configure)
+
+            btn_configure.setMenu(configure_menu)
+            btn_configure.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+            btn_configure.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+            btn_configure.setText(_("Configure"))
+            dialog_btns.layout().insertWidget(0, btn_configure)
+
+        # Show time!
+        _create_config_menu()
         _populate_tree()
+        dialog.open()
 
     def _test_device_matrix(self, device):
         """

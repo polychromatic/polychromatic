@@ -224,6 +224,13 @@ class OpenRazerBackend(Backend):
                 except Exception as e:
                     return ""
 
+            def set_device_mode(self, mode: int):
+                """
+                Sets the firmware mode of the device.
+                Usually 0x00 or 0x03. There's a second parameter which is always 0.
+                """
+                rdevice._dbus_interfaces["device"].setDeviceMode(mode, 0) # pylint: disable=protected-access
+
         device = OpenRazerDeviceItem()
         device._rdevice = rdevice
         device.name = str(rdevice.name)
