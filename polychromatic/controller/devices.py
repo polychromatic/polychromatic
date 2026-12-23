@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog,
                              QTreeWidget, QTreeWidgetItem, QWidget)
 
 from polychromatic.backends._backend import compare_version_strings
+from polychromatic.backends.openrazer import OpenRazerBackend
 from polychromatic.procpid import DeviceSoftwareState
 
 from .. import bulkapply, common
@@ -1030,6 +1031,11 @@ class DevicesTab(shared.TabData):
                 hw.addChild(mkitem(_("Firmware Version"), device.firmware_version))
             if device.keyboard_layout:
                 hw.addChild(mkitem(_("Keyboard Layout"), device.keyboard_layout))
+
+            device_mode = device.get_device_mode()
+            if device_mode:
+                hw.addChild(mkitem(_("Device Mode"), device_mode))
+
             tree.addTopLevelItem(hw)
 
             # Software Effects

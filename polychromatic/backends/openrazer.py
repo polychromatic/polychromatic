@@ -209,6 +209,21 @@ class OpenRazerBackend(Backend):
                 if self.battery:
                     self.battery.refresh()
 
+            def get_device_mode(self) -> str:
+                """
+                Returns the current driver mode of the device.
+                """
+                try:
+                    mode = rdevice._dbus_interfaces["device"].getDeviceMode() # pylint: disable=protected-access
+                    mode = int(str(mode)[0])
+                    if mode == 0:
+                        return "Normal (0x00)"
+                    elif mode == 3:
+                        return "Driver (0x03)"
+                    return "Unknown (0x{0:02X})".format(mode)
+                except Exception as e:
+                    return ""
+
         device = OpenRazerDeviceItem()
         device._rdevice = rdevice
         device.name = str(rdevice.name)
