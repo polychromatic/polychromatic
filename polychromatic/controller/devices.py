@@ -58,6 +58,12 @@ class DevicesTab(shared.TabData):
         # Avoid garbage collection cleaning up invisible controls
         self.btn_grps = {}
 
+        # Keep the battery status up-to-date while a device is open
+        self.battery_timer = QTimer()
+        self.battery_timer.setInterval(15000)
+        self.battery_timer.timeout.connect(self._refresh_battery)
+        self.battery_timer.start()
+
     def set_tab(self):
         """
         Device tab opened. Populate the device and task lists, and open the
@@ -429,6 +435,27 @@ class DevicesTab(shared.TabData):
         self.summary_widget.deleteLater()
         self.summary_widget = new_widget
 
+    def _refresh_battery(self):
+        """
+        Update the summary heading if the battery status has changed.
+        """
+        if not self.summary_widget or not self.summary_widget.isVisible():
+            return
+
+        battery = self.current_device.battery
+        if not battery:
+            return
+
+        before = (battery.percentage, battery.is_charging)
+        try:
+            battery.refresh()
+        except Exception as e:
+            self.dbg.stdout(f"Could not refresh battery: {e}", self.dbg.warning, 1)
+            return
+
+        if (battery.percentage, battery.is_charging) != before:
+            self._refresh_summary_widget()
+
     def _create_row_control(self, option):
         """
         Returns a list of widgets for the specified option.
@@ -692,6 +719,7 @@ class DevicesTab(shared.TabData):
         Params:
             message_id      (int)   An self.err_* integer.
         """
+        self.summary_widget = None
         self.SidebarTree.parent().hide()
 
         layout = self.Contents.layout()
@@ -799,6 +827,7 @@ class DevicesTab(shared.TabData):
         """
         Show guidance on a device that could be controlled, but isn't possible right now.
         """
+        self.summary_widget = None
         layout = self.Contents.layout()
         layout.setContentsMargins(0, 0, 0, 0)
         shared.clear_layout(layout)
@@ -883,6 +912,7 @@ class DevicesTab(shared.TabData):
         """
         Show options that change the device state for all connected devices.
         """
+        self.summary_widget = None
         self.set_cursor_busy()
         layout = self.Contents.layout()
         layout.setContentsMargins(15, 15, 15, 15)
