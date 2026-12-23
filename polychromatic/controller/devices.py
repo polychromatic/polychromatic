@@ -243,7 +243,11 @@ class DevicesTab(shared.TabData):
             })
 
         if device.battery:
-            label = f"{str(device.battery.percentage)}%"
+            if device.battery.percentage < 0:
+                label = self._("Unknown")
+            else:
+                label = f"{str(device.battery.percentage)}%"
+
             if device.battery.percentage >= 90:
                 icon = "battery-100"
             elif device.battery.percentage >= 70:
@@ -1028,7 +1032,9 @@ class DevicesTab(shared.TabData):
             if device.battery:
                 battery = mkitem(_("Battery"))
                 # TODO: Determine battery icon from a new icon class (reusual)
-                if device.battery.is_charging:
+                if device.battery.percentage < 0:
+                    battery.addChild(mkitem(_("Status"), _("Unknown")))
+                elif device.battery.is_charging:
                     battery.addChild(mkitem(_("Status"), _("Charging (0%)").replace("0", str(device.battery.percentage))))
                 else:
                     battery.addChild(mkitem(_("Status"), _("Discharging (0%)").replace("0", str(device.battery.percentage))))

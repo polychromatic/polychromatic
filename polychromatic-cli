@@ -399,7 +399,10 @@ if args.list_options:
 
         if device.battery:
             battery_label = f"{str(device.battery.percentage)}%"
-            if device.battery.percentage <= 15:
+            if device.battery.percentage < 0:
+                battery_label = _("Unknown")
+                battery_colour = dbg.warning
+            elif device.battery.percentage <= 15:
                 battery_colour = dbg.error
             elif device.battery.percentage >= 50:
                 battery_colour = dbg.success

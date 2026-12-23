@@ -274,7 +274,7 @@ class Backend(BackendBase):
             """
             def __init__(self):
                 self.is_charging = False
-                self.percentage = -1
+                self.percentage = -1    # Negative when unknown, e.g. device is off
                 self.is_removable = False
 
             def refresh(self):
