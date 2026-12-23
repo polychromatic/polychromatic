@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-10 18:59+0100\n"
+"POT-Creation-Date: 2026-12-23 16:15+0000\n"
 "PO-Revision-Date: 2026-01-10 21:11+0100\n"
 "Last-Translator: foXaCe\n"
 "Language-Team: \n"
@@ -23,8 +23,7 @@ msgstr ""
 msgid "About the Application"
 msgstr "À propos de l'application"
 
-#: about.ui.h:2 device-info.ui.h:7 inspect-matrix.ui.h:3 procviewer.ui.h:12
-#: troubleshooter.ui.h:9
+#: about.ui.h:2
 msgid "Close"
 msgstr "Fermer"
 
@@ -61,9 +60,7 @@ msgstr "Actuel"
 msgid "Opens the system's colour picker"
 msgstr "Ouvrir le sélecteur de couleurs du système"
 
-#: colour-picker.ui.h:6 polychromatic/controller/devices.py:1330
-#: polychromatic/controller/editor.py:1407
-#: polychromatic/controller/effects.py:229
+#: colour-picker.ui.h:6
 msgid "Edit"
 msgstr "Éditer"
 
@@ -72,12 +69,11 @@ msgstr "Éditer"
 msgid "Save this colour to the saved colour list"
 msgstr "Sauvegarder cette couleur dans la liste des couleurs sauvegardées"
 
-#: colour-picker.ui.h:9 custom-dpi.ui.h:10
+#: colour-picker.ui.h:9
 msgid "Add"
 msgstr "Ajouter"
 
-#: colour-picker.ui.h:10 editor.ui.h:83 polychromatic/controller/editor.py:1562
-#: polychromatic/controller/preferences.py:257 preferences.ui.h:55
+#: colour-picker.ui.h:10
 msgid "Saved Colours"
 msgstr "Couleurs enregistrées"
 
@@ -108,7 +104,7 @@ msgstr "Renommer la couleur sélectionnée"
 msgid "Forget selected colour"
 msgstr "Oublier la couleur sauvegardée"
 
-#: custom-dpi.ui.h:1 polychromatic/controller/devices.py:1331
+#: custom-dpi.ui.h:1
 msgid "Edit DPI Stages"
 msgstr "Éditer les niveaux du DPI"
 
@@ -125,8 +121,7 @@ msgstr "Activer les niveaux personnalisés"
 msgid "Enter a DPI number or comma separated X,Y numbers"
 msgstr "Saisissez un nombre DPI ou des nombres X,Y séparés par une virgule"
 
-#. Second column header for Device Info
-#: custom-dpi.ui.h:6 device-info.ui.h:5
+#: custom-dpi.ui.h:6
 msgid "Value"
 msgstr "Valeur"
 
@@ -160,7 +155,7 @@ msgstr ""
 "Ce périphérique ne prend pas en charge la synchronisation avec les boutons "
 "physique du DPI."
 
-#: device-info.ui.h:1 polychromatic/controller/devices.py:1077
+#: device-info.ui.h:1
 msgid "Device Information"
 msgstr "Information sur l'appareil"
 
@@ -169,7 +164,7 @@ msgstr "Information sur l'appareil"
 msgid "Data"
 msgstr "Donnée"
 
-#: device-info.ui.h:6 polychromatic/controller/devices.py:1145
+#: device-info.ui.h:6
 msgid "Inspect Matrix"
 msgstr "Inspecter la matrice"
 
@@ -185,17 +180,17 @@ msgstr "Verrouiller les axes X/Y"
 msgid "Lock"
 msgstr "Verrouiller"
 
-#: editor.ui.h:1 polychromatic/controller/editor.py:795
+#: editor.ui.h:1
 msgid "Effect Editor"
 msgstr "Éditeur d'effet"
 
 #. The & character is for keyboard navigation (when holding the ALT key)
-#: editor.ui.h:3 main.ui.h:12
+#: editor.ui.h:3
 msgid "&File"
 msgstr "&Fichier"
 
 #. The & character is for keyboard navigation (when holding the ALT key)
-#: editor.ui.h:5 main.ui.h:21
+#: editor.ui.h:5
 msgid "&Edit"
 msgstr "&Éditer"
 
@@ -205,12 +200,12 @@ msgid "Shift LEDs"
 msgstr "Déplacer les LEDs"
 
 #. The & character is for keyboard navigation (when holding the ALT key)
-#: editor.ui.h:9 main.ui.h:14
+#: editor.ui.h:9
 msgid "&View"
 msgstr "&Vue"
 
 #. The & character is for keyboard navigation (when holding the ALT key)
-#: editor.ui.h:11 main.ui.h:16
+#: editor.ui.h:11
 msgid "&Help"
 msgstr "&Aide"
 
@@ -223,170 +218,126 @@ msgstr "&Outil"
 msgid "Playback"
 msgstr "Relecture"
 
-#: editor.ui.h:15 polychromatic-cli:426 polychromatic/controller/devices.py:893
-#: polychromatic/controller/devices.py:1018
+#: editor.ui.h:15
 msgid "Colours"
 msgstr "Couleurs"
 
 #: editor.ui.h:16
-msgid "Layers"
-msgstr "Calques"
-
-#. Column title in effect editor
-#: editor.ui.h:18
-msgid "Layer"
-msgstr "Calque"
-
-#. Column title in effect editor
-#: editor.ui.h:20 polychromatic/controller/devices.py:546
-#: polychromatic/controller/devices.py:1036
-msgid "Effect"
-msgstr "Effet"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:22
-msgid "Raise the layer in the stack"
-msgstr "Monter le calque dans la pile"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:24
-msgid "Lower the layer in the stack"
-msgstr "Descendre le calque dans la pile"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:26
-msgid "Create a new layer in the stack"
-msgstr "Créer un nouveau calque dans la pile"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:28
-msgid "Delete the selected layer"
-msgstr "Supprimer le calque sélectionné"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:30
-msgid "Duplicate the selected layer"
-msgstr "Dupliquer le calque sélectionné"
-
-#: editor.ui.h:31
-msgid "Properties"
-msgstr "Propriétés"
-
-#: editor.ui.h:32
 msgid "Main Toolbar"
 msgstr "Barre d'outils principale"
 
-#: editor.ui.h:33
+#: editor.ui.h:17
 msgid "Frames"
 msgstr "Frames"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:35
+#: editor.ui.h:19
 msgid "Create a blank frame after the current position"
 msgstr "Créer un frame vide après la position actuelle"
 
-#: editor.ui.h:36
+#: editor.ui.h:20
 msgid "New"
 msgstr "Nouveau"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:38
+#: editor.ui.h:22
 msgid "Permanently delete this frame"
 msgstr "Supprimer cette frame de manière permanente"
 
-#: editor.ui.h:39 main.ui.h:41 polychromatic/controller/effects.py:243
+#: editor.ui.h:23
 msgid "Delete"
 msgstr "Supprimer"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:41
+#: editor.ui.h:25
 msgid "Create a copy of the current frame after this position"
 msgstr "Créer une copie de la frame actuelle après cette position"
 
-#: editor.ui.h:42 polychromatic/controller/effects.py:236
+#: editor.ui.h:26
 msgid "Clone"
 msgstr "Cloner"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:44
+#: editor.ui.h:28
 msgid "Place this frame a step before the current position"
 msgstr "Placer cette frame un pas en avant de la position actuelle"
 
-#: editor.ui.h:45
+#: editor.ui.h:29
 msgid "Move Left"
 msgstr "Déplacer à gauche"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:47
+#: editor.ui.h:31
 msgid "Place this frame a step after the current position"
 msgstr "Placer cette frame un pas après la position actuelle"
 
-#: editor.ui.h:48
+#: editor.ui.h:32
 msgid "Move Right"
 msgstr "Déplacer à droite"
 
-#: editor.ui.h:49
+#: editor.ui.h:33
 msgid "Jump to the start of the sequence"
 msgstr "Sauter au début de la séquence"
 
-#: editor.ui.h:50
+#: editor.ui.h:34
 msgid "Jump to Start"
 msgstr "Sauter au début"
 
-#: editor.ui.h:51
+#: editor.ui.h:35
 msgid "Step backward one frame"
 msgstr "Retour arrière d'une image"
 
-#: editor.ui.h:52
+#: editor.ui.h:36
 msgid "Previous Frame"
 msgstr "Image Précédante"
 
-#: editor.ui.h:53
+#: editor.ui.h:37
 msgid "Preview the effect from the beginning"
 msgstr "Prévisualiser l'effet depuis le début"
 
-#: editor.ui.h:54 polychromatic/controller/effects.py:222
+#: editor.ui.h:38
 msgid "Play"
 msgstr "Lecture"
 
-#: editor.ui.h:55
+#: editor.ui.h:39
 msgid "Stop playback"
 msgstr "Arrêt du ralenti"
 
-#: editor.ui.h:56
+#: editor.ui.h:40
 msgid "Pause"
 msgstr "Pause"
 
-#: editor.ui.h:57
+#: editor.ui.h:41
 msgid "Step forward one frame"
 msgstr "Avancer d'une image"
 
-#: editor.ui.h:58
+#: editor.ui.h:42
 msgid "Next Frame"
 msgstr "Prochaine Image"
 
-#: editor.ui.h:59
+#: editor.ui.h:43
 msgid "Jump to the last frame of the sequence"
 msgstr "Aller à la dernière image de la séquence"
 
-#: editor.ui.h:60
+#: editor.ui.h:44
 msgid "Jump to End"
 msgstr "Aller à la fin"
 
-#: editor.ui.h:61
+#: editor.ui.h:45
 msgid "Toggle whether this effect should loop"
 msgstr "Basculer si cet effet doit boucler"
 
-#: editor.ui.h:62
+#: editor.ui.h:46
 msgid "Loop"
 msgstr "Boucle"
 
-#: editor.ui.h:63
+#: editor.ui.h:47
+#, fuzzy
 msgid ""
 "Frames per second to play the sequence.\n"
 "\n"
 "Note that frame rates that are too high may not\n"
-"play properly due to bottlenecks with the driver, \n"
+"play properly due to bottlenecks with the driver,\n"
 "lighting firmware or software. This may potentially\n"
 "shorten the LED's lifespan."
 msgstr ""
@@ -397,47 +348,47 @@ msgstr ""
 "le firmware ou l'éclairage logiciel. Cela peut potentiellement\n"
 "raccourcir la durée de vie de la LED."
 
-#: editor.ui.h:69
+#: editor.ui.h:53
 msgid "Frames per second to play the sequence"
 msgstr "Image par seconde pour lire la séquence"
 
-#: editor.ui.h:70
+#: editor.ui.h:54
 msgid "fps"
 msgstr "fps"
 
-#: editor.ui.h:71
+#: editor.ui.h:55
 msgid "Current Colour"
 msgstr "Couleur Actuelle"
 
 #. Tooltip when hovering over the \"custom\" button
-#: editor.ui.h:73
+#: editor.ui.h:57
 msgid "Open System Colour Picker"
 msgstr "Ouvrir le sélecteur de couleurs du système"
 
 #. Status bar hint when hovering over the \"custom\" button
-#: editor.ui.h:75
+#: editor.ui.h:59
 msgid "Choose a custom colour using the system's colour picker"
 msgstr ""
 "Choisissez une couleur personnalisée à l'aide du sélecteur de couleurs du "
 "système"
 
-#: editor.ui.h:76
+#: editor.ui.h:60
 msgid "Increase the Hue"
 msgstr "Augmenter la teinte"
 
-#: editor.ui.h:77
+#: editor.ui.h:61
 msgid "Hue"
 msgstr "Teinte"
 
-#: editor.ui.h:78
+#: editor.ui.h:62
 msgid "Saturation"
 msgstr "Saturation"
 
-#: editor.ui.h:79
+#: editor.ui.h:63
 msgid "Decrease"
 msgstr "Diminuer"
 
-#: editor.ui.h:80
+#: editor.ui.h:64
 msgid ""
 "Protip: You can scroll over these buttons to quickly change the "
 "corresponding HSL attribute!"
@@ -445,93 +396,93 @@ msgstr ""
 "Astuce : Vous pouvez faire défiler ces boutons pour changer rapidement "
 "l'attribut HSL correspondant !"
 
-#: editor.ui.h:81
+#: editor.ui.h:65
 msgid "Increase"
 msgstr "Augmenter"
 
-#: editor.ui.h:82
+#: editor.ui.h:66
 msgid "Lightness"
 msgstr "Luminosité"
 
 #. Menu bar item
-#: editor.ui.h:85
+#: editor.ui.h:69
 msgid "Save and Close"
 msgstr "Sauvegarder et Fermer"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:87
+#: editor.ui.h:71
 msgid "Save the effect to disk, and close the editor"
 msgstr "Sauvegarder l'effet sur le disque, et fermer l'éditeur"
 
 #. Menu bar item or dialog button
-#: editor.ui.h:89
+#: editor.ui.h:73
 msgid "Save"
 msgstr "Sauvegarder"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:91
+#: editor.ui.h:75
 msgid "Save any unsaved data to disk, just in case!"
 msgstr ""
 "Sauvegarder toutes les données non enregistrées sur le disque, juste au cas "
 "où !"
 
 #. Menu bar item - User wishes to discard their changes
-#: editor.ui.h:93 polychromatic/controller/editor.py:862
+#: editor.ui.h:77
 msgid "Revert"
 msgstr "Inversion"
 
-#: editor.ui.h:94
+#: editor.ui.h:78
 msgid "Undo any changes and reload from disk"
 msgstr "Annuler toutes les modifications"
 
 #. Menu bar item
-#: editor.ui.h:96
+#: editor.ui.h:80
 msgid "Close and Discard Changes"
 msgstr "Fermer et Abandonner les modifications"
 
-#: editor.ui.h:97
+#: editor.ui.h:81
 msgid "Close the editor and discard any unsaved changes"
 msgstr "Fermer l'éditeur et abandonner les modifications non enregistrées"
 
 #. Menu bar item
-#: editor.ui.h:99
+#: editor.ui.h:83
 msgid "Draw"
 msgstr "Dessiner"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:101
+#: editor.ui.h:85
 msgid "Draw the selected colour to LEDs by clicking or dragging over them"
 msgstr ""
 "Dessiner la couleur sélectionnée aux LED en cliquant ou en glissant dessus"
 
 #. Menu bar item
-#: editor.ui.h:103
+#: editor.ui.h:87
 msgid "Picker"
 msgstr "Pipette"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:105
+#: editor.ui.h:89
 msgid "Take an existing colour from an LED to draw with"
 msgstr "Prendre une couleur existante à partir d'une LED pour dessiner avec"
 
 #. Menu bar item
-#: editor.ui.h:107
+#: editor.ui.h:91
 msgid "Eraser"
 msgstr "Effacer"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:109
+#: editor.ui.h:93
 msgid "Erase the colour from an LED by clicking or dragging over them"
 msgstr ""
 "Effacer la couleur sélectionnée d'une LED en cliquant ou en glissant dessus"
 
 #. Menu bar toggle
-#: editor.ui.h:111
+#: editor.ui.h:95
 msgid "Device Graphic"
 msgstr "Périphérique Graphique"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:113
+#: editor.ui.h:97
 msgid ""
 "Present the LEDs as a graphical represention of the actual hardware (where "
 "available)"
@@ -540,279 +491,219 @@ msgstr ""
 "(quand disponible)"
 
 #. Menu bar toggle
-#: editor.ui.h:115
+#: editor.ui.h:99
 msgid "Grid"
 msgstr "Grille"
 
-#: editor.ui.h:116
+#: editor.ui.h:100
 msgid "Present the LEDs in a grid"
 msgstr "Présentation des LED dans une grille"
 
-#: editor.ui.h:117
+#: editor.ui.h:101
 msgid "Edit Metadata..."
 msgstr "Éditer les métadonnées..."
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:119
+#: editor.ui.h:103
 msgid "Edit the name, icon and other related data for this effect"
 msgstr "Éditer le nom, l'icône ou autre donnée en rapport avec cet effet"
 
-#: editor.ui.h:120
-msgid "Duplicate Layer"
-msgstr "Dupliquer le calque"
-
-#: editor.ui.h:121
-msgid "Delete Layer"
-msgstr "Supprimer  le calque"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:123
-msgid "Permanently delete the selected layer"
-msgstr "Suppression permanente du calque sélectionné"
-
-#. Keyboard Shortcut
-#: editor.ui.h:125
-msgid "Del"
-msgstr "Sup"
-
-#: editor.ui.h:126
-msgid "Raise Layer"
-msgstr "Monter le calque"
-
-#. Keyboard Shortcut
-#: editor.ui.h:128
-msgid "Alt+Up"
-msgstr "Alt+Up"
-
-#: editor.ui.h:129
-msgid "Lower Layer"
-msgstr "Descendre le calque"
-
-#. Keyboard Shortcut
-#: editor.ui.h:131
-msgid "Alt+Down"
-msgstr "Alt+Down"
-
 #. Menu bar item: To move LEDs in a specific direction
-#: editor.ui.h:133
+#: editor.ui.h:105
 msgid "Shift Left"
 msgstr "Décaler Gauche"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:135
-msgid "Push all LEDs on this layer/frame by one column to the left"
+#: editor.ui.h:107
+#, fuzzy
+msgid "Push all LEDs on this frame by one column to the left"
 msgstr ""
 "Décaler toutes les LED sur ce calque/cadre d'une colonne vers la gauche"
 
 #. Keyboard Shortcut
-#: editor.ui.h:137
+#: editor.ui.h:109
 msgid "Ctrl+Shift+Left"
 msgstr "Ctrl+Shift+Left"
 
 #. Menu bar item: To move LEDs in a specific direction
-#: editor.ui.h:139
+#: editor.ui.h:111
 msgid "Shift Right"
 msgstr "Décaler Droite"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:141
-msgid "Push all LEDs on this layer/frame by one column to the right"
+#: editor.ui.h:113
+#, fuzzy
+msgid "Push all LEDs on this frame by one column to the right"
 msgstr ""
 "Décaler toutes les LED sur ce calque/cadre d'une colonne vers la droite"
 
 #. Keyboard Shortcut
-#: editor.ui.h:143
+#: editor.ui.h:115
 msgid "Ctrl+Shift+Right"
 msgstr "Ctrl+Shift+Right"
 
 #. Menu bar item: To move LEDs in a specific direction
-#: editor.ui.h:145
+#: editor.ui.h:117
 msgid "Shift Up"
 msgstr "Décaler vers le Haut"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:147
-msgid "Push all LEDs on this layer/frame by one row upwards"
+#: editor.ui.h:119
+#, fuzzy
+msgid "Push all LEDs on this frame by one row upwards"
 msgstr "Décaler toutes les LED sur ce calque/cadre d'une rangée vers le haut"
 
 #. Keyboard Shortcut
-#: editor.ui.h:149
+#: editor.ui.h:121
 msgid "Ctrl+Shift+Up"
 msgstr "Ctrl+Shift+Up"
 
 #. Menu bar item: To move LEDs in a specific direction
-#: editor.ui.h:151
+#: editor.ui.h:123
 msgid "Shift Down"
 msgstr "Décaler vers le Bas"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:153
-msgid "Push all LEDs on this layer/frame by one row downwards"
+#: editor.ui.h:125
+#, fuzzy
+msgid "Push all LEDs on this frame by one row downwards"
 msgstr "Décaler toutes les LED sur ce calque/cadre d'une rangée vers le bas"
 
 #. Keyboard Shortcut
-#: editor.ui.h:155
+#: editor.ui.h:127
 msgid "Ctrl+Shift+Down"
 msgstr "Ctrl+Shift+Down"
 
-#: editor.ui.h:156
-msgid "New Layer..."
-msgstr "Nouveau Calque..."
-
-#: editor.ui.h:157
+#: editor.ui.h:128
 msgid "Zoom In"
 msgstr "Augmenter"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:159
+#: editor.ui.h:130
 msgid "Enlarge the graphic or grid in the viewport"
 msgstr "Élargir le graphique ou la grille dans la fenêtre"
 
-#: editor.ui.h:160
+#: editor.ui.h:131
 msgid "Zoom Out"
 msgstr "Diminuer"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:162
+#: editor.ui.h:133
 msgid "Shrink the graphic or grid in the viewport"
 msgstr "Réduire le graphique ou la grille dans la fenêtre"
 
-#: editor.ui.h:163
+#: editor.ui.h:134
 msgid "Reset Zoom"
 msgstr "Rénitialiser le zoom"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:165
+#: editor.ui.h:136
 msgid "Reset the size of the graphic or grid in the viewport"
 msgstr "Rénitialiser la taille du graphique ou de la grille dans la fenêtre"
 
-#: editor.ui.h:166
+#: editor.ui.h:137
 msgid "Move Frame Left"
 msgstr "Déplacer les frames vers la droite"
 
 #. Keyboard Shortcut
-#: editor.ui.h:168
+#: editor.ui.h:139
 msgid "Alt+Left"
 msgstr "Alt + flèche de gauche"
 
-#: editor.ui.h:169
+#: editor.ui.h:140
 msgid "Move Frame Right"
 msgstr "Déplacer les frames vers la droite"
 
 #. Keyboard Shortcut
-#: editor.ui.h:171
+#: editor.ui.h:142
 msgid "Alt+Right"
 msgstr "Alt + flèche de droite"
 
-#: editor.ui.h:172 main.ui.h:23 polychromatic/controller/devices.py:685
-#: polychromatic/controller/devices.py:742
-#: polychromatic/controller/devices.py:746
-#: polychromatic/controller/devices.py:750
-#: polychromatic/controller/devices.py:800
-#: polychromatic/controller/devices.py:817
-#: polychromatic/controller/menubar.py:207
+#: editor.ui.h:143
 msgid "Online Help"
 msgstr "Aide en ligne"
 
-#: editor.ui.h:173 main.ui.h:27 polychromatic/controller/menubar.py:225
-#: polychromatic/controller/menubar.py:465
+#: editor.ui.h:144
 msgid "Website"
 msgstr "Site internet"
 
-#: editor.ui.h:174 main.ui.h:30 polychromatic/controller/menubar.py:229
+#: editor.ui.h:145
 msgid "What's New?"
 msgstr "Quad de noeuf ?"
 
-#: editor.ui.h:175 main.ui.h:24
+#: editor.ui.h:146
 msgid "Report a Bug"
 msgstr "Rapporter un bug"
 
-#: editor.ui.h:176 main.ui.h:26 polychromatic/controller/menubar.py:241
-#: polychromatic/controller/menubar.py:339
+#: editor.ui.h:147
 msgid "Donate"
 msgstr "Faire une donation"
 
-#: editor.ui.h:177 main.ui.h:28
+#: editor.ui.h:148
 msgid "About"
 msgstr "À propos de"
 
-#: editor.ui.h:178
-msgid "Edit Triggers..."
-msgstr "Modifier les déclencheurs..."
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:180
-msgid ""
-"Configure automation for this effect, such as time of day, or when a process "
-"is running"
-msgstr ""
-"Configurer l'automatisation pour cet effet, comme l'heure du jour, ou quand "
-"un processus est en cours"
-
-#: editor.ui.h:181
+#: editor.ui.h:149
 msgid "New Frame"
 msgstr "Nouvelle Image"
 
-#: editor.ui.h:182 polychromatic/controller/editor.py:1465
+#: editor.ui.h:150
 msgid "Delete Frame"
 msgstr "Supprimer l'Image"
 
-#: editor.ui.h:183
+#: editor.ui.h:151
 msgid "Clone Frame"
 msgstr "Cloner l'Image"
 
-#: editor.ui.h:184
+#: editor.ui.h:152
 msgid "Start playback"
 msgstr "Démarrer la lecture"
 
-#. Button to stop all background tasks
-#: editor.ui.h:185 procviewer.ui.h:11
+#: editor.ui.h:153
 msgid "Stop"
 msgstr "Stop"
 
-#: editor.ui.h:186
+#: editor.ui.h:154
 msgid "Pause playback"
 msgstr "Mettre en pause"
 
 #. Keyboard Shortcut
-#: editor.ui.h:188 polychromatic/backends/openrazer.py:513
-#: polychromatic/backends/openrazer.py:862
+#: editor.ui.h:156
 msgid "Left"
 msgstr "Gauche"
 
 #. Keyboard Shortcut
-#: editor.ui.h:190 polychromatic/backends/openrazer.py:515
-#: polychromatic/backends/openrazer.py:860
+#: editor.ui.h:158
 msgid "Right"
 msgstr "Droite"
 
 #. Keyboard Shortcut
-#: editor.ui.h:192
+#: editor.ui.h:160
 msgid "Home"
 msgstr "Début"
 
 #. Keyboard Shortcut
-#: editor.ui.h:194
+#: editor.ui.h:162
 msgid "End"
 msgstr "Fin"
 
-#: editor.ui.h:195
+#: editor.ui.h:163
 msgid "Show Key Labels"
 msgstr "Montrer les labels des touches"
 
-#: editor.ui.h:196
+#: editor.ui.h:164
 msgid "Show or hide the labels and symbols on keys"
 msgstr "Montrer ou cacher les labels et les symboles sur les touches"
 
-#: editor.ui.h:197
+#: editor.ui.h:165
 msgid "Open Colour Picker"
 msgstr "Ouvrir le sélecteur de couleurs"
 
-#: editor.ui.h:198
+#: editor.ui.h:166
 msgid "Increase Hue"
 msgstr "Augmenter la teinte"
 
-#: editor.ui.h:199
+#: editor.ui.h:167
 msgid ""
 "Changes the HSL attribute for the current colour. Useful for blending "
 "colours!"
@@ -820,35 +711,35 @@ msgstr ""
 "Changer l'attribut HSL de la couleur actuelle. Utile pour mélanger les "
 "couleurs !"
 
-#: editor.ui.h:200
+#: editor.ui.h:168
 msgid "Decrease Hue"
 msgstr "Diminuer la teinte"
 
-#: editor.ui.h:201
+#: editor.ui.h:169
 msgid "Increase Saturation"
 msgstr "Augmenter la saturation"
 
-#: editor.ui.h:202
+#: editor.ui.h:170
 msgid "Decrease Saturation"
 msgstr "Diminuer la saturation"
 
-#: editor.ui.h:203
+#: editor.ui.h:171
 msgid "Increase Lightness"
 msgstr "Augmenter la Clarté"
 
-#: editor.ui.h:204
+#: editor.ui.h:172
 msgid "Decrease Lightness"
 msgstr "Diminuer la Clarté"
 
-#: editor.ui.h:205
+#: editor.ui.h:173
 msgid "Edit Saved Colours"
 msgstr "Éditer les Couleurs Sauvegardées"
 
-#: editor.ui.h:206 polychromatic/controller/editor.py:1408
+#: editor.ui.h:174
 msgid "Modify or reorder your saved colours"
 msgstr "Modifier ou réorganiser les couleurs sauvegardées"
 
-#: effect-metadata-editor.ui.h:1 polychromatic/controller/effects.py:312
+#: effect-metadata-editor.ui.h:1
 msgid "Edit Metadata"
 msgstr "Éditer les Métadonnées"
 
@@ -856,8 +747,7 @@ msgstr "Éditer les Métadonnées"
 msgid "Effect Details"
 msgstr "Détails de l'effet"
 
-#: effect-metadata-editor.ui.h:3 polychromatic-cli:339
-#: polychromatic/controller/devices.py:956
+#: effect-metadata-editor.ui.h:3
 msgid "Name"
 msgstr "Nom"
 
@@ -865,19 +755,19 @@ msgstr "Nom"
 msgid "Author"
 msgstr "Auteur"
 
-#: effect-metadata-editor.ui.h:5 preferences.ui.h:45
+#: effect-metadata-editor.ui.h:5
 msgid "Icon"
 msgstr "Icône"
 
-#: effect-metadata-editor.ui.h:6 polychromatic/controller/effects.py:290
+#: effect-metadata-editor.ui.h:6
 msgid "Summary"
 msgstr "Résumé"
 
-#: effect-metadata-editor.ui.h:7 polychromatic/controller/devices.py:955
+#: effect-metadata-editor.ui.h:7
 msgid "Hardware"
 msgstr "Matériel"
 
-#: effect-metadata-editor.ui.h:8 procviewer.ui.h:6
+#: effect-metadata-editor.ui.h:8
 msgid "Device"
 msgstr "Périphérique"
 
@@ -904,8 +794,7 @@ msgstr ""
 "Attention ! Les GIF animés ne sont pas pris en compte par tous les "
 "environnement de bureau."
 
-#: icon-picker.ui.h:3 polychromatic/controller/procviewer.py:158
-#: preferences.ui.h:37
+#: icon-picker.ui.h:3
 msgid "Tray Applet"
 msgstr "Applet de la zone de notification"
 
@@ -944,7 +833,7 @@ msgstr ""
 "dessous pour allumer les LED sur le périphérique."
 
 #. Generic loading text
-#: loading.ui.h:2 polychromatic/controller/procviewer.py:133
+#: loading.ui.h:2
 msgid "Please wait..."
 msgstr "Merci de patienter..."
 
@@ -952,174 +841,152 @@ msgstr "Merci de patienter..."
 msgid "Polychromatic"
 msgstr "Polychromatic"
 
-#: main.ui.h:2 polychromatic/controller/devices.py:65 preferences.ui.h:13
+#: main.ui.h:2
 msgid "Devices"
 msgstr "Périphériques"
 
-#: main.ui.h:3 polychromatic/controller/devices.py:885
-#: polychromatic/controller/effects.py:25 polychromatic-tray-applet:472
-#: polychromatic-tray-applet:588 preferences.ui.h:25
+#: main.ui.h:3
 msgid "Effects"
 msgstr "Effets"
 
-#: main.ui.h:4 preferences.ui.h:26
-msgid "Presets"
-msgstr "Préselections"
-
-#: main.ui.h:5 preferences.ui.h:27
-msgid "Triggers"
-msgstr "Déclencheurs"
-
 #. Heading containing buttons for the specific feature
-#: main.ui.h:7
+#: main.ui.h:5
 msgid "Tasks"
 msgstr "Tâches"
 
 #. Button to a section for activating settings to all devices
-#: main.ui.h:9 polychromatic-tray-applet:357
+#: main.ui.h:7
 msgid "Apply to All"
 msgstr "Appliquer à tous"
 
-#: main.ui.h:10
+#: main.ui.h:8
 msgid "Close Application"
 msgstr "Fermer l'application"
 
 #. The & character is for keyboard navigation (when holding the ALT key)
-#: main.ui.h:18
+#: main.ui.h:16
 msgid "&Tools"
 msgstr "&Outils"
 
-#: main.ui.h:19
+#: main.ui.h:17
 msgid "OpenRazer"
 msgstr "OpenRazer"
 
-#: main.ui.h:22
+#: main.ui.h:20
 msgid "New Effect..."
 msgstr "Nouvel effet..."
 
-#: main.ui.h:25 polychromatic/controller/menubar.py:152
+#: main.ui.h:23
 msgid "Hide Menu Bar"
 msgstr "Cacher la barre de menu"
 
-#: main.ui.h:29 polychromatic-tray-applet:320 polychromatic-tray-applet:389
+#: main.ui.h:27
 msgid "Quit"
 msgstr "Quitter"
 
-#: main.ui.h:31
+#: main.ui.h:29
 msgid "Restart Daemon"
 msgstr "Redémarrer le daemon"
 
-#: main.ui.h:32
+#: main.ui.h:30
 msgid "Open Log..."
 msgstr "Ouvrir les Journaux..."
 
-#: main.ui.h:33
+#: main.ui.h:31
 msgid "Configure..."
 msgstr "Configurer..."
 
-#: main.ui.h:34
+#: main.ui.h:32
 msgid "About OpenRazer"
 msgstr "À propos d'OpenRazer"
 
-#: main.ui.h:35
-msgid "New Preset..."
-msgstr "Nouvelle présélection..."
-
-#: main.ui.h:36
-msgid "New Preset from Current Devices..."
-msgstr "Nouvelle présélection des périphériques actuels..."
-
-#: main.ui.h:37
+#: main.ui.h:33
 msgid "Restart Tray Applet"
 msgstr "Redémarrage de l'applet système"
 
-#: main.ui.h:38
+#: main.ui.h:34
 msgid "View Background Tasks"
 msgstr "Visualisez les tâches en arrière-plan"
 
-#: main.ui.h:39
+#: main.ui.h:35
 msgid "Keep the Menu Bar"
 msgstr "Conservez la barre de menu"
 
-#: main.ui.h:40
-msgid "Duplicate"
-msgstr "Dupliquer"
-
-#: main.ui.h:42 preferences.ui.h:1
+#: main.ui.h:36
 msgid "Preferences"
 msgstr "Préférences"
 
-#: main.ui.h:43 polychromatic/controller/devices.py:677
-#: polychromatic/controller/devices.py:691
-#: polychromatic/controller/devices.py:785
-#: polychromatic/controller/devices.py:811 polychromatic-tray-applet:317
-#: polychromatic-tray-applet:353
+#: main.ui.h:37
 msgid "Troubleshoot"
 msgstr "Résolution de problèmes"
 
-#: main.ui.h:44 polychromatic-tray-applet:316 polychromatic-tray-applet:352
-#: procviewer.ui.h:7
+#: main.ui.h:38
 msgid "Refresh"
 msgstr "Rafraîchir"
 
-#: main.ui.h:45
-msgid "Import Effect..."
-msgstr "Importer un effet..."
-
-#: main.ui.h:46 polychromatic/controller/menubar.py:180
+#: main.ui.h:39
 msgid "Force Refresh"
 msgstr "Forcer le rafraîchissement"
 
-#: main.ui.h:47 polychromatic/controller/menubar.py:237
-#: polychromatic/controller/menubar.py:338
+#: main.ui.h:40
 msgid "Translate"
 msgstr "Traduire"
 
-#: new-effect.ui.h:1 polychromatic/controller/effects.py:33
-#: polychromatic/controller/effects.py:68
-#: polychromatic/controller/effects.py:96
-#: polychromatic/controller/effects.py:494
-#: polychromatic/controller/effects.py:510
-msgid "New Effect"
-msgstr "Nouvel effet"
-
-#. Shown when creating a new effect
-#: new-effect.ui.h:3
-msgid "Please choose the type of effect to create."
-msgstr "S'il vous plaît, choisissez le type d'effet à créer."
-
-#: new-effect.ui.h:4
-msgid "Create simple effects using a layer-based system"
-msgstr "Création d'un effet simple à partir du système de calques"
-
-#. Button when creating a new effect
-#: new-effect.ui.h:6 polychromatic/controller/effects.py:259
-msgid "Layered"
-msgstr "Superposé"
-
-#: new-effect.ui.h:7
-msgid "Create an animated (or static) using frames and pixels"
+#: app.polychromatic.controller.metainfo.xml.in:6
+msgid "RGB lighting management software for OpenRazer"
 msgstr ""
-"Création d'un animé (ou statique) en utilisant les images et les pixels"
 
-#. Button when creating a new effect
-#: new-effect.ui.h:9 polychromatic/controller/effects.py:261
-msgid "Sequence"
-msgstr "Séquence"
+#: app.polychromatic.controller.metainfo.xml.in:31
+msgid ""
+"Polychromatic is a front-end for configuring Razer peripherals: keyboards, "
+"mice, keypads, headsets, laptops and more!"
+msgstr ""
 
-#: new-effect.ui.h:10
-msgid "Write the effect using the Python programming language"
-msgstr "Écrire l'effet en utilisant le langage de programmation Python"
+#: app.polychromatic.controller.metainfo.xml.in:35
+msgid ""
+"The application utilizes the effects and settings available on the firmware, "
+"including DPI, polling rate, brightness and device-specific hardware "
+"functions like Game Mode. It can view device information like firmware "
+"version, serial number, battery levels and can test individually addressable "
+"LEDs."
+msgstr ""
 
-#. Button when creating a new effect
-#: new-effect.ui.h:12 polychromatic/controller/effects.py:260
-msgid "Script"
-msgstr "Script"
+#: app.polychromatic.controller.metainfo.xml.in:42
+msgid ""
+"Create your own lighting effects and animations using the effect editor. "
+"Great for key mapping a game, application or for ambiance."
+msgstr ""
 
-#. Shown when creating a new effect
-#: new-effect.ui.h:14
-msgid "Hover for more details"
-msgstr "Survoler pour plus de détails"
+#: app.polychromatic.controller.metainfo.xml.in:46
+msgid ""
+"Requires OpenRazer to be installed on the host distribution. Device support "
+"is dependant on the version of OpenRazer installed."
+msgstr ""
+
+#: app.polychromatic.controller.metainfo.xml.in:55
+msgid "The Devices tab showing the current keyboard effect"
+msgstr ""
+
+#: app.polychromatic.controller.metainfo.xml.in:59
+msgid "Drawing a custom effect in the Effect Editor"
+msgstr ""
+
+#: app.polychromatic.controller.metainfo.xml.in:63
+msgid "DPI and firmware options for a connected mouse"
+msgstr ""
+
+#: app.polychromatic.controller.metainfo.xml.in:67
+msgid "The Effects tab showing a custom effect"
+msgstr ""
+
+#: app.polychromatic.controller.metainfo.xml.in:76
+msgid "Settings"
+msgstr ""
+
+#: app.polychromatic.controller.metainfo.xml.in:77
+#, fuzzy
+msgid "HardwareSettings"
+msgstr "Matériel"
 
 #: openrazer-config.ui.h:1
 msgid "OpenRazer Configuration"
@@ -1220,249 +1087,242 @@ msgstr "Taux de rafraîchissement de l'ondulation"
 msgid "seconds"
 msgstr "secondes"
 
-#: polychromatic/backends/openrazer.py:415
-#: polychromatic/controller/devices.py:999
-#: polychromatic/controller/devices.py:1339 polychromatic-tray-applet:438
+#: polychromatic/backends/openrazer.py:442
 msgid "DPI"
 msgstr "DPI"
 
-#: polychromatic/backends/openrazer.py:493
+#: polychromatic/backends/openrazer.py:520
 msgid "Scroll Wheel"
 msgstr "Molette de la souris"
 
-#: polychromatic/backends/openrazer.py:499
+#: polychromatic/backends/openrazer.py:526
 msgid "Logo"
 msgstr "Logo"
 
-#: polychromatic/backends/openrazer.py:503
+#: polychromatic/backends/openrazer.py:530
 msgid "Hex Ring"
 msgstr "Anneau Hexadécimal"
 
-#: polychromatic/backends/openrazer.py:507
+#: polychromatic/backends/openrazer.py:534
 msgid "Laptop Lid"
 msgstr "Couvercle Portable"
 
-#: polychromatic/backends/openrazer.py:517
+#: polychromatic/backends/openrazer.py:544
 msgid "Backlight"
 msgstr "Rétro-éclairage"
 
-#: polychromatic/backends/openrazer.py:519
+#: polychromatic/backends/openrazer.py:546
 msgid "Charging"
 msgstr "Chargement"
 
-#: polychromatic/backends/openrazer.py:521
+#: polychromatic/backends/openrazer.py:548
 msgid "Fast Charging"
 msgstr "Recharge rapide"
 
-#: polychromatic/backends/openrazer.py:523
+#: polychromatic/backends/openrazer.py:550
 msgid "Fully Charging"
 msgstr "Chargé completement"
 
-#: polychromatic/backends/openrazer.py:695
-#: polychromatic/backends/openrazer.py:714
-#: polychromatic/controller/devices.py:884 polychromatic-tray-applet:587
+#: polychromatic/backends/openrazer.py:729
+#: polychromatic/backends/openrazer.py:748
 msgid "Brightness"
 msgstr "Luminosité"
 
-#: polychromatic/backends/openrazer.py:718
-#: polychromatic/backends/openrazer.py:792 polychromatic-tray-applet:556
+#: polychromatic/backends/openrazer.py:752
+#: polychromatic/backends/openrazer.py:826
 msgid "On"
 msgstr "Activé"
 
-#: polychromatic/backends/openrazer.py:719
-#: polychromatic/backends/openrazer.py:768 polychromatic-tray-applet:557
+#: polychromatic/backends/openrazer.py:753
+#: polychromatic/backends/openrazer.py:802
 msgid "Off"
 msgstr "Désactivé"
 
-#. Preferences Label
-#: polychromatic/backends/openrazer.py:720 preferences.ui.h:39
+#: polychromatic/backends/openrazer.py:754
 msgid "Enabled"
 msgstr "Activé"
 
-#: polychromatic/backends/openrazer.py:812
-#: polychromatic/controller/editor.py:806
+#: polychromatic/backends/openrazer.py:846
 msgid "Spectrum"
 msgstr "Spectral"
 
-#: polychromatic/backends/openrazer.py:836
-#: polychromatic/controller/editor.py:805
+#: polychromatic/backends/openrazer.py:870
 msgid "Wave"
 msgstr "Vague"
 
-#: polychromatic/backends/openrazer.py:848
+#: polychromatic/backends/openrazer.py:882
 msgid "Up"
 msgstr "Haut"
 
-#: polychromatic/backends/openrazer.py:850
+#: polychromatic/backends/openrazer.py:884
 msgid "Down"
 msgstr "Bas"
 
-#: polychromatic/backends/openrazer.py:854
-#: polychromatic/backends/openrazer.py:893
+#: polychromatic/backends/openrazer.py:888
+#: polychromatic/backends/openrazer.py:927
 msgid "Clockwise"
 msgstr "Horaire"
 
-#: polychromatic/backends/openrazer.py:856
-#: polychromatic/backends/openrazer.py:899
+#: polychromatic/backends/openrazer.py:890
+#: polychromatic/backends/openrazer.py:933
 msgid "Anti-clockwise"
 msgstr "Anti-horaire"
 
-#: polychromatic/backends/openrazer.py:888
+#: polychromatic/backends/openrazer.py:922
 msgid "Wheel"
 msgstr "Roue"
 
-#: polychromatic/backends/openrazer.py:935
+#: polychromatic/backends/openrazer.py:969
 msgid "Ripple"
 msgstr "Ondulation"
 
-#: polychromatic/backends/openrazer.py:941
-#: polychromatic/backends/openrazer.py:1123
-#: polychromatic/backends/openrazer.py:1227
+#: polychromatic/backends/openrazer.py:975
+#: polychromatic/backends/openrazer.py:1162
+#: polychromatic/backends/openrazer.py:1266
 msgid "Random"
 msgstr "Aléatoire"
 
-#: polychromatic/backends/openrazer.py:948
-#: polychromatic/backends/openrazer.py:1137
-#: polychromatic/backends/openrazer.py:1236
+#: polychromatic/backends/openrazer.py:982
+#: polychromatic/backends/openrazer.py:1176
+#: polychromatic/backends/openrazer.py:1275
 msgid "Single"
 msgstr "Simple"
 
-#: polychromatic/backends/openrazer.py:980
+#: polychromatic/backends/openrazer.py:1014
 msgid "Reactive"
 msgstr "Réactive"
 
-#: polychromatic/backends/openrazer.py:985
+#: polychromatic/backends/openrazer.py:1019
 msgid "Fast (0.5s)"
 msgstr "Rapide(0.5s)"
 
-#: polychromatic/backends/openrazer.py:991
+#: polychromatic/backends/openrazer.py:1025
 msgid "Medium (1s)"
 msgstr "Moyen(1s)"
 
-#: polychromatic/backends/openrazer.py:997
+#: polychromatic/backends/openrazer.py:1031
 msgid "Slow (1.5s)"
 msgstr "Lent(1.5s)"
 
-#: polychromatic/backends/openrazer.py:1002
+#: polychromatic/backends/openrazer.py:1036
 msgid "Very Slow (2s)"
 msgstr "Très Lent(2s)"
 
-#: polychromatic/backends/openrazer.py:1035
+#: polychromatic/backends/openrazer.py:1069
 msgid "Blinking"
 msgstr "Clignotant"
 
-#: polychromatic/backends/openrazer.py:1060
-#: polychromatic/backends/openrazer.py:1315
-#: polychromatic/controller/editor.py:802
+#: polychromatic/backends/openrazer.py:1094
+#: polychromatic/backends/openrazer.py:1354
 msgid "Static"
 msgstr "Statique"
 
-#: polychromatic/backends/openrazer.py:1117 tests/internals.py:38
+#: polychromatic/backends/openrazer.py:1156
 msgid "Breath"
 msgstr "Respiration"
 
-#: polychromatic/backends/openrazer.py:1130
+#: polychromatic/backends/openrazer.py:1169
 msgid "Mono"
 msgstr "Mono"
 
-#: polychromatic/backends/openrazer.py:1146
-#: polychromatic/backends/openrazer.py:1247
+#: polychromatic/backends/openrazer.py:1185
+#: polychromatic/backends/openrazer.py:1286
 msgid "Dual"
 msgstr "Double"
 
-#: polychromatic/backends/openrazer.py:1154
+#: polychromatic/backends/openrazer.py:1193
 msgid "Triple"
 msgstr "Triple"
 
-#: polychromatic/backends/openrazer.py:1213
+#: polychromatic/backends/openrazer.py:1252
 msgid "Starlight"
 msgstr "Scintillement"
 
-#: polychromatic/backends/openrazer.py:1217
+#: polychromatic/backends/openrazer.py:1256
 msgid "Fast"
 msgstr "Rapide"
 
-#: polychromatic/backends/openrazer.py:1218
+#: polychromatic/backends/openrazer.py:1257
 msgid "Medium"
 msgstr "Moyen"
 
-#: polychromatic/backends/openrazer.py:1219
+#: polychromatic/backends/openrazer.py:1258
 msgid "Slow"
 msgstr "Lent"
 
-#: polychromatic/backends/openrazer.py:1311
+#: polychromatic/backends/openrazer.py:1350
 msgid "Pulsate"
 msgstr "Pulsation"
 
-#: polychromatic/backends/openrazer.py:1349
+#: polychromatic/backends/openrazer.py:1388
 msgid "X Hz (Y msec latency)"
 msgstr "X Hz (Y msec de latence)"
 
-#: polychromatic/backends/openrazer.py:1378
+#: polychromatic/backends/openrazer.py:1417
 msgid "Poll Rate"
 msgstr "Fréquence d'interrogation"
 
-#: polychromatic/backends/openrazer.py:1399
+#: polychromatic/backends/openrazer.py:1438
 msgid "Game Mode"
 msgstr "Mode Jeux"
 
-#: polychromatic/backends/openrazer.py:1400
+#: polychromatic/backends/openrazer.py:1439
 msgid "Disable Alt+Tab, Alt+F4 and Win keys"
 msgstr "Désactiver les clés Alt+Tab, Alt+F4 et Win"
 
-#: polychromatic/backends/openrazer.py:1443
+#: polychromatic/backends/openrazer.py:1483
 msgid "Sleep mode after"
 msgstr "Mode hibernation après"
 
-#: polychromatic/backends/openrazer.py:1445
+#: polychromatic/backends/openrazer.py:1485
 msgid "minute"
 msgstr "minute"
 
-#: polychromatic/backends/openrazer.py:1446
+#: polychromatic/backends/openrazer.py:1486
 msgid "minutes"
 msgstr "minutes"
 
-#: polychromatic/backends/openrazer.py:1478
+#: polychromatic/backends/openrazer.py:1519
 msgid "Enter low power at"
 msgstr "Entrer en mode basse consommation à"
 
-#: polychromatic/backends/openrazer.py:1493
+#: polychromatic/backends/openrazer.py:1534
 msgid "Tactile"
 msgstr "Tactile"
 
-#: polychromatic/backends/openrazer.py:1498
+#: polychromatic/backends/openrazer.py:1539
 msgid "Free Spin"
 msgstr "Rotation libre"
 
-#: polychromatic/backends/openrazer.py:1514
+#: polychromatic/backends/openrazer.py:1555
 msgid "Scroll Mode"
 msgstr "Mode de défilement"
 
-#: polychromatic/backends/openrazer.py:1534
+#: polychromatic/backends/openrazer.py:1575
 msgid "Scroll Acceleration"
 msgstr "Accélération du défilement"
 
-#: polychromatic/backends/openrazer.py:1536
+#: polychromatic/backends/openrazer.py:1577
 msgid "Enable scroll acceleration"
 msgstr "Activer l'accélération du défilement"
 
-#: polychromatic/backends/openrazer.py:1554
+#: polychromatic/backends/openrazer.py:1595
 msgid "Smart Reel"
 msgstr "Molette intelligente"
 
-#: polychromatic/backends/openrazer.py:1556
+#: polychromatic/backends/openrazer.py:1597
 msgid "Enable smart reel"
 msgstr "Activer la molette intelligente"
 
-#: polychromatic/backends/openrazer.py:1568
+#: polychromatic/backends/openrazer.py:1609
 msgid "Typing (Increased debounce delay)"
 msgstr "Frappe (délai anti-rebond augmenté)"
 
-#: polychromatic/backends/openrazer.py:1573
+#: polychromatic/backends/openrazer.py:1614
 msgid "Gaming (Faster triggering)"
 msgstr "Jeu (déclenchement plus rapide)"
 
-#: polychromatic/backends/openrazer.py:1589
+#: polychromatic/backends/openrazer.py:1630
 msgid "Optimise for"
 msgstr "Optimiser pour"
 
@@ -1546,13 +1406,11 @@ msgstr "Pour définir des effets matériels, utilisez plutôt --option (-o)"
 msgid "Set dots per inch."
 msgstr "Définir les points par pouce."
 
-#: polychromatic-cli:241 polychromatic-controller:482
-#: polychromatic-tray-applet:777
+#: polychromatic-cli:241
 msgid "Print program version and exit"
 msgstr "Afficher la version du programme et quitter"
 
-#: polychromatic-cli:245 polychromatic-controller:481
-#: polychromatic-tray-applet:775
+#: polychromatic-cli:245
 msgid "Show this help message and exit"
 msgstr "Afficher ce message d'aide et quitter"
 
@@ -1560,7 +1418,7 @@ msgstr "Afficher ce message d'aide et quitter"
 msgid "Do not print with pretty columns"
 msgstr "Ne pas imprimer avec des colonnes formatées"
 
-#: polychromatic-cli:253 polychromatic-controller:484
+#: polychromatic-cli:253
 msgid "Force a specific language, e.g. de_DE"
 msgstr "Forcer une langue spécifique, p.ex. de_DE"
 
@@ -1596,28 +1454,27 @@ msgstr "Facteurs de forme disponibles :"
 msgid "No devices connected."
 msgstr "Aucun appareil connecté."
 
-#: polychromatic-cli:340 polychromatic/controller/devices.py:962
+#: polychromatic-cli:340
 msgid "Form Factor"
 msgstr "Facteur de forme"
 
 #: polychromatic-cli:341 polychromatic-cli:379
-#: polychromatic/controller/devices.py:963
 msgid "Serial"
 msgstr "Numéro de série"
 
-#: polychromatic-cli:342 polychromatic/controller/devices.py:1025
+#: polychromatic-cli:342
 msgid "Zones"
 msgstr "Zones"
 
-#: polychromatic-cli:355 polychromatic-tray-applet:348
+#: polychromatic-cli:355
 msgid "Unrecognised:"
 msgstr "Non reconnu :"
 
-#: polychromatic-cli:382 polychromatic/controller/devices.py:965
+#: polychromatic-cli:382
 msgid "Firmware Version"
 msgstr "Version du firmware"
 
-#: polychromatic-cli:385 polychromatic/controller/devices.py:967
+#: polychromatic-cli:385
 msgid "Keyboard Layout"
 msgstr "Agencement du clavier"
 
@@ -1638,7 +1495,6 @@ msgid "columns"
 msgstr "colonnes"
 
 #: polychromatic-cli:392 polychromatic-cli:395 polychromatic-cli:398
-#: polychromatic/controller/devices.py:971
 msgid "Custom Effects"
 msgstr "Effets personnalisés"
 
@@ -1646,7 +1502,7 @@ msgstr "Effets personnalisés"
 msgid "Unsupported"
 msgstr "Non pris en charge"
 
-#: polychromatic-cli:395 polychromatic/controller/devices.py:943
+#: polychromatic-cli:395
 msgid "Yes"
 msgstr "Oui"
 
@@ -1654,67 +1510,69 @@ msgstr "Oui"
 msgid "Yes, Limited RGB"
 msgstr "Oui, RGB limité"
 
-#: polychromatic-cli:411 polychromatic/controller/devices.py:988
+#: polychromatic-cli:403
+msgid "Unknown"
+msgstr "Inconnu"
+
+#: polychromatic-cli:414
 msgid "Battery"
 msgstr "Batterie"
 
-#: polychromatic-cli:419
+#: polychromatic-cli:422
 msgid "Supports DPI (--dpi) between 1 and 2"
 msgstr "Prend en charge le DPI (--dpi) entre 1 et 2"
 
-#: polychromatic-cli:423
+#: polychromatic-cli:426
 msgid "Zone"
 msgstr "Zone"
 
-#: polychromatic-cli:424
+#: polychromatic-cli:427
 msgid "Option"
 msgstr "Option"
 
-#: polychromatic-cli:425 polychromatic/controller/devices.py:1049
+#: polychromatic-cli:428
 msgid "Parameters"
 msgstr "Paramètres"
 
-#: polychromatic-cli:469
+#: polychromatic-cli:472
 msgid "DPI is not supported. Or, it may need to be set using -o/--option."
 msgstr ""
 "Le DPI n'est pas pris en charge. Ou, il peut être nécessaire de le définir "
 "en utilisant -o/--option."
 
-#: polychromatic-cli:475
+#: polychromatic-cli:478
 msgid "DPI too high:"
 msgstr "DPI trop haut :"
 
-#: polychromatic-cli:475 polychromatic/controller/devices.py:1014
-#: polychromatic/controller/devices.py:1062
+#: polychromatic-cli:478
 msgid "Maximum"
 msgstr "Maximum"
 
-#: polychromatic-cli:479
+#: polychromatic-cli:482
 msgid "DPI too low:"
 msgstr "DPI trop bas :"
 
-#: polychromatic-cli:479 polychromatic/controller/devices.py:1013
-#: polychromatic/controller/devices.py:1061
+#: polychromatic-cli:482
 msgid "Minimum"
 msgstr "Minimum"
 
-#: polychromatic-cli:494
+#: polychromatic-cli:497
 msgid "Failed to set DPI due to an error:"
 msgstr "impossible de mettre le DPI dû à une erreur :"
 
-#: polychromatic-cli:520
+#: polychromatic-cli:523
 msgid "Unable to locate the effect '[]'"
 msgstr "Impossible de localiser l'effet '[]'"
 
-#: polychromatic-cli:552
+#: polychromatic-cli:555
 msgid "3 byte hexadecimal values are unsupported."
 msgstr "Les valeurs hexadécimales de 3 octets ne sont pas prises en charge."
 
-#: polychromatic-cli:555
+#: polychromatic-cli:558
 msgid "Colour [] is not a valid hex value."
 msgstr "La couleur [] n'est pas une valeur hexadécimale valide."
 
-#: polychromatic-cli:562
+#: polychromatic-cli:565
 msgid ""
 "Please specify --option (-o). Use --list-options (-k) to view available "
 "combinations."
@@ -1722,158 +1580,180 @@ msgstr ""
 "Veuillez spécifier --option (-o). Utilisez --list-options (-k) pour voir les "
 "combinaisons disponibles."
 
-#: polychromatic-cli:600
+#: polychromatic-cli:603
 msgid "Failed to set option"
 msgstr "Échec de la définition de l'option"
 
-#: polychromatic-cli:617
+#: polychromatic-cli:620
 msgid "No such zone"
 msgstr "Aucune zone de ce type"
 
-#: polychromatic-cli:623
+#: polychromatic-cli:626
 msgid "No such option"
 msgstr "Aucune option de ce type"
 
-#: polychromatic-cli:629
+#: polychromatic-cli:632
 msgid "Missing --colours (-c) for option"
 msgstr "Il manque --colours (-c) pour l'option"
 
-#: polychromatic-cli:633 polychromatic-cli:662
+#: polychromatic-cli:636 polychromatic-cli:665
 msgid "Too many colours specified. Ignoring excess."
 msgstr "Trop de couleurs spécifiées. Les excédents sont ignorés."
 
-#: polychromatic-cli:636
+#: polychromatic-cli:639
 msgid "Insufficient --colours (-c) for option"
 msgstr "Nombre insuffisant de --colours (-c) pour l'option"
 
-#: polychromatic-cli:637 polychromatic-cli:666
+#: polychromatic-cli:640 polychromatic-cli:669
 msgid "Required colours:"
 msgstr "Couleurs requises :"
 
-#: polychromatic-cli:647 polychromatic-cli:674 polychromatic-cli:689
+#: polychromatic-cli:650 polychromatic-cli:677 polychromatic-cli:692
 msgid "Missing --parameter (-p) for option"
 msgstr "Il manque --parameter (-p) pour l'option"
 
-#: polychromatic-cli:648 polychromatic-cli:653 polychromatic-cli:675
-#: polychromatic-cli:684 polychromatic-cli:690
+#: polychromatic-cli:651 polychromatic-cli:656 polychromatic-cli:678
+#: polychromatic-cli:687 polychromatic-cli:693
 msgid "Available parameters:"
 msgstr "Paramètres disponibles :"
 
-#: polychromatic-cli:652
+#: polychromatic-cli:655
 msgid "Unsupported parameter"
 msgstr "Paramètre non pris en charge"
 
-#: polychromatic-cli:658
+#: polychromatic-cli:661
 msgid "Missing --colours (-c) for parameter"
 msgstr "Il manque --colours (-c) pour le paramètre"
 
-#: polychromatic-cli:665
+#: polychromatic-cli:668
 msgid "Insufficient --colours (-c) for parameter"
 msgstr "paramètres pour --colours (-c) insuffisant"
 
-#: polychromatic-cli:683
+#: polychromatic-cli:686
 msgid "Invalid parameter"
 msgstr "Paramètre invalide"
 
-#: polychromatic/common.py:126
+#: polychromatic/common.py:133
 msgid "USB Accessory"
 msgstr "Accessoire USB"
 
-#: polychromatic/common.py:127
+#: polychromatic/common.py:134
 msgid "Display"
 msgstr "Affichage"
 
-#: polychromatic/common.py:128
+#: polychromatic/common.py:135
 msgid "Fan"
 msgstr "Ventilateur"
 
-#: polychromatic/common.py:129
+#: polychromatic/common.py:136
 msgid "Graphics Card"
 msgstr "Carte Graphique"
 
-#: polychromatic/common.py:130
+#: polychromatic/common.py:137
 msgid "Headset"
 msgstr "Casque"
 
-#: polychromatic/common.py:131
+#: polychromatic/common.py:138
 msgid "Keyboard"
 msgstr "Clavier"
 
-#: polychromatic/common.py:132
+#: polychromatic/common.py:139
 msgid "Keypad"
 msgstr "Pavé Numérique"
 
-#: polychromatic/common.py:133
+#: polychromatic/common.py:140
 msgid "Laptop"
 msgstr "Portable"
 
-#: polychromatic/common.py:134
+#: polychromatic/common.py:141
 msgid "Mousemat"
 msgstr "Tapis de Souris"
 
-#: polychromatic/common.py:135
+#: polychromatic/common.py:142
 msgid "Mouse"
 msgstr "Souris"
 
-#: polychromatic/common.py:136
+#: polychromatic/common.py:143
+msgid "Microphone"
+msgstr ""
+
+#: polychromatic/common.py:144
 msgid "Memory"
 msgstr "Mémoire"
 
-#: polychromatic/common.py:137
+#: polychromatic/common.py:145
 msgid "Speaker"
 msgstr "Haut-Parleur"
 
-#: polychromatic/common.py:138
+#: polychromatic/common.py:146
 msgid "Stand"
 msgstr "Supporter"
 
-#: polychromatic/common.py:139
+#: polychromatic/common.py:147
 msgid "Unrecognised"
 msgstr "Non reconnu"
 
-#: polychromatic/common.py:159 polychromatic/preferences.py:449
+#: polychromatic/common.py:167
 msgid "Green"
 msgstr "Vert"
 
-#: polychromatic/controller/devices.py:206
-#: polychromatic/controller/devices.py:225
+#: polychromatic/controller/devices.py:212
+#: polychromatic/controller/devices.py:231
 msgid "(Varies)"
 msgstr "(Variable)"
 
-#: polychromatic/controller/devices.py:274
+#: polychromatic/controller/devices.py:281
 msgid "Device Info"
 msgstr "Info du périphérique"
 
-#: polychromatic/controller/devices.py:590
+#: polychromatic/controller/devices.py:310
+#, fuzzy
+msgid "Unable to open device"
+msgstr "Définir l'option sur le périphérique"
+
+#: polychromatic/controller/devices.py:310
+#: polychromatic/controller/devices.py:801
+msgid "The last line of the exception was:"
+msgstr "L'exception de la dernière ligne était :"
+
+#: polychromatic/controller/devices.py:312
+msgid "Retry"
+msgstr ""
+
+#: polychromatic/controller/devices.py:608
+#: polychromatic/controller/devices.py:1103
+msgid "Effect"
+msgstr "Effet"
+
+#: polychromatic/controller/devices.py:652
 msgid "Effect Mode"
 msgstr "Mode Efffet"
 
-#: polychromatic/controller/devices.py:598 polychromatic-tray-applet:487
-#: polychromatic-tray-applet:589
+#: polychromatic/controller/devices.py:660
 msgid "Primary Colour"
 msgstr "Couleur primaire"
 
-#: polychromatic/controller/devices.py:599
+#: polychromatic/controller/devices.py:661
 msgid "Secondary Colour"
 msgstr "Couleur secondaire"
 
-#: polychromatic/controller/devices.py:600
+#: polychromatic/controller/devices.py:662
 msgid "Tertiary Colour"
 msgstr "Troisième couleur"
 
-#: polychromatic/controller/devices.py:606
+#: polychromatic/controller/devices.py:668
 msgid "Colour 4"
 msgstr "Couleur 4"
 
-#: polychromatic/controller/devices.py:617
+#: polychromatic/controller/devices.py:679
 msgid "Change []"
 msgstr "Changer []"
 
-#: polychromatic/controller/devices.py:632 polychromatic-tray-applet:617
+#: polychromatic/controller/devices.py:694
 msgid "Request Failed"
 msgstr "Échec de la requête"
 
-#: polychromatic/controller/devices.py:633 polychromatic-tray-applet:618
+#: polychromatic/controller/devices.py:695
 msgid ""
 "There's a fault with Polychromatic's integration with [OpenRazer] for this "
 "device or option."
@@ -1881,7 +1761,7 @@ msgstr ""
 "Il y a un problème avec l'intégration de Polychromatic avec [OpenRazer] pour "
 "ce périphérique ou cette option."
 
-#: polychromatic/controller/devices.py:634
+#: polychromatic/controller/devices.py:696
 msgid ""
 "To help fix this, please check Polychromatic's issue tracker and create a "
 "new issue if a similar one does not exist."
@@ -1890,11 +1770,11 @@ msgstr ""
 "problèmes de Polychromatic et créer un nouveau problème si un problème "
 "similaire n'existe pas."
 
-#: polychromatic/controller/devices.py:638 polychromatic-tray-applet:621
+#: polychromatic/controller/devices.py:700
 msgid "Communication Error"
 msgstr "Erreur de communication"
 
-#: polychromatic/controller/devices.py:639
+#: polychromatic/controller/devices.py:701
 msgid ""
 "An error occurred outside of Polychromatic's control when this command was "
 "sent to [OpenRazer]."
@@ -1902,7 +1782,7 @@ msgstr ""
 "Une erreur s'est produite en dehors du contrôle de Polychromatic lorsque "
 "cette commande a été envoyée à [OpenRazer]."
 
-#: polychromatic/controller/devices.py:640
+#: polychromatic/controller/devices.py:702
 msgid ""
 "Try restarting [OpenRazer] and Polychromatic and give it another go. If this "
 "error appears again, it might need fixing in [OpenRazer]."
@@ -1911,44 +1791,44 @@ msgstr ""
 "erreur apparaît à nouveau, il peut être nécessaire de la corriger dans "
 "[OpenRazer]."
 
-#: polychromatic/controller/devices.py:663
+#: polychromatic/controller/devices.py:726
 msgid "No devices connected"
 msgstr "Pas de périphériques connectés"
 
-#: polychromatic/controller/devices.py:664
+#: polychromatic/controller/devices.py:727
 msgid "No backends loaded"
 msgstr "Pas de backends chargé"
 
-#: polychromatic/controller/devices.py:665
+#: polychromatic/controller/devices.py:728
 msgid "No backends installed"
 msgstr "Pas de backends installé"
 
-#: polychromatic/controller/devices.py:669
+#: polychromatic/controller/devices.py:732
 msgid ""
 "Plug in a compatible device to control its lighting effects and features"
 msgstr ""
 "Connectez un périphérique compatible afin de contrôler ses effets lumineux "
 "et ses fonctionnalités"
 
-#: polychromatic/controller/devices.py:670
+#: polychromatic/controller/devices.py:733
 msgid "Consult the logs and troubleshooter for hints on fixing this problem"
 msgstr ""
 "Consultez les journaux et l'outil de dépannage pour obtenir des conseils sur "
 "la résolution de ce problème"
 
-#: polychromatic/controller/devices.py:671
+#: polychromatic/controller/devices.py:734
 msgid "Install a compatible backend to configure lighting effects"
 msgstr "Installez un backend compatible pour configurer les effets d'éclairage"
 
-#: polychromatic/controller/devices.py:700
+#: polychromatic/controller/devices.py:763
 msgid "Show Error Details"
 msgstr "Afficher le détail des erreurs"
 
-#: polychromatic/controller/devices.py:736
+#: polychromatic/controller/devices.py:799
 msgid "Backend Error: []"
 msgstr "Erreur du backend : []"
 
-#: polychromatic/controller/devices.py:737
+#: polychromatic/controller/devices.py:800
 msgid ""
 "An error occurred trying to load []. The error below may provide a clue to "
 "what happened."
@@ -1956,11 +1836,7 @@ msgstr ""
 "Une erreur est survenue en essayant de charger []. L'erreur en dessous "
 "pourrait fournie une idée de ce qui s'est passé."
 
-#: polychromatic/controller/devices.py:738
-msgid "The last line of the exception was:"
-msgstr "L'exception de la dernière ligne était :"
-
-#: polychromatic/controller/devices.py:771
+#: polychromatic/controller/devices.py:835
 msgid ""
 "Upgrade OpenRazer to use this device.\n"
 "\n"
@@ -1970,25 +1846,25 @@ msgstr ""
 "\n"
 "Car cette version de OpenRazer (v?.?.?) ne reconnait pas ce périphérique."
 
-#: polychromatic/controller/devices.py:773
+#: polychromatic/controller/devices.py:837
 msgid "Finish setting up OpenRazer (v1.0.0) to use this device."
 msgstr ""
 "Finissez la configuration de OpenRazer (v1.0.0+) pour utiliser ce "
 "périphérique."
 
-#: polychromatic/controller/devices.py:778
+#: polychromatic/controller/devices.py:842
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: polychromatic/controller/devices.py:793
+#: polychromatic/controller/devices.py:857
 msgid "Download Instructions"
 msgstr "Télécharger les instructions"
 
-#: polychromatic/controller/devices.py:807
+#: polychromatic/controller/devices.py:871
 msgid "Unsupported Device"
 msgstr "Appareil non pris en charge"
 
-#: polychromatic/controller/devices.py:808
+#: polychromatic/controller/devices.py:872
 msgid ""
 "This device needs support adding in OpenRazer before it can be used in "
 "Polychromatic."
@@ -1996,164 +1872,161 @@ msgstr ""
 "Ce périphérique nécessite l'ajout d'une prise en charge à OpenRazer avant de "
 "pouvoir être utilisé dans Polychromatic."
 
-#: polychromatic/controller/devices.py:828
+#: polychromatic/controller/devices.py:892
 msgid "Troubleshooting Guide"
 msgstr "Guide de résolution de problèmes"
 
-#: polychromatic/controller/devices.py:848
+#: polychromatic/controller/devices.py:913
 msgid "Not available for all connected devices"
 msgstr "Non disponible pour tous les périphériques connectés"
 
-#: polychromatic/controller/devices.py:946
+#: polychromatic/controller/devices.py:1011
 msgid "No"
 msgstr "Non"
 
-#: polychromatic/controller/devices.py:957
+#: polychromatic/controller/devices.py:1022
 msgid "Backend"
 msgstr "Backend"
 
-#: polychromatic/controller/devices.py:973
+#: polychromatic/controller/devices.py:1038
 msgid "Supported"
 msgstr "Supporté"
 
-#: polychromatic/controller/devices.py:976
-#: polychromatic/controller/effects.py:543
+#: polychromatic/controller/devices.py:1041
 msgid "1 row"
 msgstr "1 ligne"
 
-#: polychromatic/controller/devices.py:976
-#: polychromatic/controller/effects.py:543
+#: polychromatic/controller/devices.py:1041
 msgid "2 rows"
 msgstr "2 lignes"
 
-#: polychromatic/controller/devices.py:977
-#: polychromatic/controller/effects.py:544
+#: polychromatic/controller/devices.py:1042
 msgid "1 column"
 msgstr "1 colonne"
 
-#: polychromatic/controller/devices.py:977
-#: polychromatic/controller/effects.py:544
+#: polychromatic/controller/devices.py:1042
 msgid "2 columns"
 msgstr "2 colonnes"
 
-#: polychromatic/controller/devices.py:978
+#: polychromatic/controller/devices.py:1043
 msgid "Matrix Dimensions"
 msgstr "Dimensions de la matrice"
 
-#: polychromatic/controller/devices.py:981
-#: polychromatic/controller/devices.py:983
+#: polychromatic/controller/devices.py:1046
+#: polychromatic/controller/devices.py:1048
 msgid "Colour Range"
 msgstr "Plage de couleurs"
 
-#: polychromatic/controller/devices.py:981
+#: polychromatic/controller/devices.py:1046
 msgid "256 colours"
 msgstr "256 couleurs"
 
-#: polychromatic/controller/devices.py:983
+#: polychromatic/controller/devices.py:1048
 msgid "16 million colours"
 msgstr "16 millions de couleurs"
 
-#: polychromatic/controller/devices.py:991
-#: polychromatic/controller/devices.py:993
+#: polychromatic/controller/devices.py:1056
+#: polychromatic/controller/devices.py:1058
+#: polychromatic/controller/devices.py:1060
 msgid "Status"
 msgstr "Statut"
 
-#: polychromatic/controller/devices.py:991
+#: polychromatic/controller/devices.py:1058
 msgid "Charging (0%)"
 msgstr "En charge (0%)"
 
-#: polychromatic/controller/devices.py:993
+#: polychromatic/controller/devices.py:1060
 msgid "Discharging (0%)"
 msgstr "En décharge (0%)"
 
-#: polychromatic/controller/devices.py:994
-#: polychromatic/controller/devices.py:1045
+#: polychromatic/controller/devices.py:1061
+#: polychromatic/controller/devices.py:1112
 msgid "Type"
 msgstr "Type"
 
-#: polychromatic/controller/devices.py:994
+#: polychromatic/controller/devices.py:1061
 msgid "Removable"
 msgstr "Amovible"
 
-#: polychromatic/controller/devices.py:994
+#: polychromatic/controller/devices.py:1061
 msgid "Rechargable"
 msgstr "Rechargeable"
 
-#: polychromatic/controller/devices.py:1000
+#: polychromatic/controller/devices.py:1067
 msgid "Current DPI"
 msgstr "DPI actuel"
 
-#: polychromatic/controller/devices.py:1005
+#: polychromatic/controller/devices.py:1072
 msgid "Default Stages"
 msgstr "Niveau par défaut"
 
-#: polychromatic/controller/devices.py:1009
-#: polychromatic/controller/devices.py:1011
+#: polychromatic/controller/devices.py:1076
+#: polychromatic/controller/devices.py:1078
 msgid "Custom Stages"
 msgstr "Niveau personnalisées"
 
-#: polychromatic/controller/devices.py:1011
+#: polychromatic/controller/devices.py:1078
 msgid "(Not set)"
 msgstr "(Non défini)"
 
-#: polychromatic/controller/devices.py:1012
+#: polychromatic/controller/devices.py:1079
 msgid "Supports Sync?"
 msgstr "Supporte la synchronisation ?"
 
-#: polychromatic/controller/devices.py:1021
+#: polychromatic/controller/devices.py:1088
 msgid "Input 0"
 msgstr "Entrée 0"
 
-#: polychromatic/controller/devices.py:1038
+#: polychromatic/controller/devices.py:1105
 msgid "Toggle"
 msgstr "Basculer"
 
-#: polychromatic/controller/devices.py:1040
+#: polychromatic/controller/devices.py:1107
 msgid "Slider"
 msgstr "Curseur"
 
-#: polychromatic/controller/devices.py:1042
+#: polychromatic/controller/devices.py:1109
 msgid "Dropdown"
 msgstr "Déroulant"
 
-#: polychromatic/controller/devices.py:1044
+#: polychromatic/controller/devices.py:1111
 msgid "Option ID"
 msgstr "Option ID"
 
-#: polychromatic/controller/devices.py:1046
-#: polychromatic/controller/devices.py:1053
+#: polychromatic/controller/devices.py:1113
+#: polychromatic/controller/devices.py:1120
 msgid "Active"
 msgstr "Active"
 
-#: polychromatic/controller/devices.py:1052
+#: polychromatic/controller/devices.py:1119
 msgid "Parameter ID"
 msgstr "Paramètre ID"
 
-#: polychromatic/controller/devices.py:1060
+#: polychromatic/controller/devices.py:1127
 msgid "Current Value"
 msgstr "Valeur Actuelle"
 
-#: polychromatic/controller/devices.py:1063
+#: polychromatic/controller/devices.py:1130
 msgid "Interval"
 msgstr "Interval"
 
-#: polychromatic/controller/devices.py:1133
+#: polychromatic/controller/devices.py:1200
 msgid "Coordinate: X,Y"
 msgstr "Coordonnée : X,Y"
 
-#: polychromatic/controller/devices.py:1135
+#: polychromatic/controller/devices.py:1202
 msgid "Coordinate: (Multiple)"
 msgstr "Coordonnées : (Multiple)"
 
-#: polychromatic/controller/devices.py:1350
+#: polychromatic/controller/devices.py:1420
 msgid "Open Input Remapper"
 msgstr "Ouvrir le remappeur d'entrée"
 
-#: polychromatic/controller/devices.py:1365
+#: polychromatic/controller/devices.py:1435
 msgid "About Macro Recording"
 msgstr "À propos de l'enregistrement des Macros"
 
-#: polychromatic/controller/devices.py:1366
+#: polychromatic/controller/devices.py:1436
 msgid ""
 "OpenRazer provides a simple on-the-fly macro recording feature.\n"
 "\n"
@@ -2179,58 +2052,56 @@ msgstr ""
 "La vitesse de lecture sera instantanée, ce qui peut poser problème avec "
 "certains logiciels/jeux."
 
-#: polychromatic/controller/devices.py:1374
+#: polychromatic/controller/devices.py:1444
 msgid "Usage Instructions"
 msgstr "Instructions d'utilisation"
 
-#: polychromatic/controller/devices.py:1380
+#: polychromatic/controller/devices.py:1450
 msgid "Macros"
 msgstr "Macros"
 
-#: polychromatic/controller/devices.py:1422
+#: polychromatic/controller/devices.py:1492
 msgid "Up to 123 DPI"
 msgstr "Jusqu'à 123 DPI"
 
-#: polychromatic/controller/devices.py:1549
+#: polychromatic/controller/devices.py:1619
 msgid "DPI stages were successfully synchronised to the hardware."
 msgstr "Les étapes DPI ont été synchronisées avec succès sur le matériel."
 
-#: polychromatic/controller/editor.py:570
+#: polychromatic/controller/editor.py:472
 msgid "Columns: []"
 msgstr "Colonnes : []"
 
-#: polychromatic/controller/editor.py:571
+#: polychromatic/controller/editor.py:473
 msgid "Rows: []"
 msgstr "Lignes : []"
 
-#: polychromatic/controller/editor.py:574
+#: polychromatic/controller/editor.py:476
 msgid "(Not Set)"
 msgstr "(Non défini)"
 
-#: polychromatic/controller/editor.py:619
+#: polychromatic/controller/editor.py:513
 msgid "Missing Device"
 msgstr "Périphérique manquant"
 
-#: polychromatic/controller/editor.py:620
+#: polychromatic/controller/editor.py:514
 msgid ""
 "This effect is designed for a device named '[]', but it wasn't detected."
 msgstr ""
 "Cet effet est conçu pour un périphérique nommé '[]', mais il n'a pas été "
 "détecté."
 
-#: polychromatic/controller/editor.py:621
-#: polychromatic/controller/editor.py:633
-#: polychromatic/controller/editor.py:1039
+#: polychromatic/controller/editor.py:515
+#: polychromatic/controller/editor.py:527
+#: polychromatic/controller/editor.py:892
 msgid "Live preview has been disabled for this session."
 msgstr "La prévisualisation en direct été désactivé pour cette session."
 
-#: polychromatic/controller/editor.py:631
-#: polychromatic/controller/shared.py:1672
-#: polychromatic/controller/shared.py:1681
+#: polychromatic/controller/editor.py:525
 msgid "File Error"
 msgstr "Erreur du fichier"
 
-#: polychromatic/controller/editor.py:632
+#: polychromatic/controller/editor.py:526
 msgid ""
 "The device '[]' is assigned to this effect, but does not support individual "
 "addressable LEDs."
@@ -2238,72 +2109,54 @@ msgstr ""
 "Le périphérique '[]' est attribué à cet effet, mais ne supporte pas les LED "
 "adressables individuelles."
 
-#: polychromatic/controller/editor.py:757
+#: polychromatic/controller/editor.py:650
 msgid "Unsaved Changes"
 msgstr "Changement(s) non-enregistré(s)"
 
-#: polychromatic/controller/editor.py:758
+#: polychromatic/controller/editor.py:651
 msgid "This effect was modified. Would you like to save these changes?"
 msgstr "Cet effet a été modifié. Voulez-vous sauver ces  modifications ?"
 
-#: polychromatic/controller/editor.py:803
-msgid "Gradient"
-msgstr "Graduel"
-
-#: polychromatic/controller/editor.py:804
-msgid "Pulsing"
-msgstr "Pulsations"
-
-#: polychromatic/controller/editor.py:807
-msgid "Cycling"
-msgstr "Cycles"
-
-#: polychromatic/controller/editor.py:808
-msgid "Run Scripted Effect"
-msgstr "Lancer un effet scripté"
-
-#: polychromatic/controller/editor.py:836
-#: polychromatic/controller/preferences.py:212
+#: polychromatic/controller/editor.py:715
 msgid "Save Error"
 msgstr "Erreur enregistrée"
 
-#: polychromatic/controller/editor.py:837
-#: polychromatic/controller/preferences.py:213
+#: polychromatic/controller/editor.py:716
 msgid "Save failed. Please check the permissions and try again."
 msgstr ""
 "Échec de la sauvegarde. S'il vous-plaît vérifier les permissions et essayer "
 "encore."
 
-#: polychromatic/controller/editor.py:842
+#: polychromatic/controller/editor.py:721
 msgid "Saved to: []"
 msgstr "Sauvegarder dans : []"
 
-#: polychromatic/controller/editor.py:863
+#: polychromatic/controller/editor.py:742
 msgid "Reload the effect from disk? Any unsaved data will be lost!"
 msgstr ""
 "Recharger l'effet à partir du disque ? Toutes les données non sauvegardées  "
 "seront perdue !"
 
-#: polychromatic/controller/editor.py:1037
+#: polychromatic/controller/editor.py:890
 msgid "Backend Error"
 msgstr "Erreur backend"
 
-#: polychromatic/controller/editor.py:1038
+#: polychromatic/controller/editor.py:891
 msgid "An error occurred while sending the frame to the hardware."
 msgstr "Une erreur s'est produite lors de l'envoi de la trame au matériel."
 
-#: polychromatic/controller/editor.py:1136
+#: polychromatic/controller/editor.py:980
 msgid "Temporarily changed the graphic. To make permanent, edit the metadata."
 msgstr ""
 "Temporairement changé le graphique. Pour rendre permanent, éditer les "
 "métadonnées."
 
-#: polychromatic/controller/editor.py:1143
-#: polychromatic/controller/editor.py:1155
+#: polychromatic/controller/editor.py:987
+#: polychromatic/controller/editor.py:999
 msgid "Loading..."
 msgstr "Chargement..."
 
-#: polychromatic/controller/editor.py:1169
+#: polychromatic/controller/editor.py:1013
 msgid ""
 "Temporarily changed the graphic. To make permanent, edit the application's "
 "preferences."
@@ -2311,15 +2164,15 @@ msgstr ""
 "Le graphique a été changé temporairement. Pour le rendre permanent, éditer "
 "les préférences de l'application."
 
-#: polychromatic/controller/editor.py:1284
+#: polychromatic/controller/editor.py:1074
 msgid "Frame [1] of [10]"
 msgstr "Trame [1] à [10]"
 
-#: polychromatic/controller/editor.py:1466
+#: polychromatic/controller/editor.py:1246
 msgid "Permanently delete this frame? There is no undo."
 msgstr "Supprimer définitivement cette trame ? Aucune annulation possible."
 
-#: polychromatic/controller/editor.py:1467
+#: polychromatic/controller/editor.py:1247
 msgid ""
 "Tip: This confirmation can be suppressed via the Editor tab under "
 "Preferences."
@@ -2327,15 +2180,15 @@ msgstr ""
 "Astuce : Cette confirmation peut être supprimée par l'onglet Éditeur dans "
 "les Préférences."
 
-#: polychromatic/controller/editor.py:1548
+#: polychromatic/controller/editor.py:1328
 msgid "Choose Brush Colour"
 msgstr "Choisissez la couleur du pinceau"
 
-#: polychromatic/controller/editor.py:1579
+#: polychromatic/controller/editor.py:1359
 msgid "Out of Bounds"
 msgstr "Hors limites"
 
-#: polychromatic/controller/editor.py:1580
+#: polychromatic/controller/editor.py:1360
 msgid ""
 "There isn't a position for (X,Y) for this device. The graphic contains "
 "incorrect metadata or is incompatible for use with this device."
@@ -2343,26 +2196,26 @@ msgstr ""
 "Il n'y a pas de position (X,Y) pour ce périphérique. Le graphique contient "
 "des données incorrectes ou est incompatible avec ce périphérique."
 
-#: polychromatic/controller/editor.py:1602
+#: polychromatic/controller/editor.py:1382
 msgid "This LED is empty - nothing to erase here!"
 msgstr "Cette LED est vide - rien à effacer ici !"
 
-#: polychromatic/controller/editor.py:1623
+#: polychromatic/controller/editor.py:1403
 msgid "This LED is empty - no colour to pick here!"
 msgstr "Cette LED est vide - aucune couleur à prendre ici !"
 
-#: polychromatic/controller/editor.py:1771
+#: polychromatic/controller/editor.py:1551
 msgid "Controller Error"
 msgstr "Erreur de contrôleur"
 
-#: polychromatic/controller/editor.py:1772
+#: polychromatic/controller/editor.py:1552
 msgid ""
 "Failed to load the Qt Web Engine. Unfortunately, editing won't be possible."
 msgstr ""
 "Echec du chargement de Qt Web Engine. Malheureusement, l'édition ne sera pas "
 "possible."
 
-#: polychromatic/controller/editor.py:1773
+#: polychromatic/controller/editor.py:1553
 msgid ""
 "Make sure the application (and its dependencies) are installed and "
 "configured correctly."
@@ -2370,16 +2223,16 @@ msgstr ""
 "Assurez-vous que l'application (ainsi que ces dépendances) sont installées "
 "et configurées correctement."
 
-#: polychromatic/controller/editor.py:1811
+#: polychromatic/controller/editor.py:1591
 msgid "Missing File"
 msgstr "Fichier manquant"
 
-#: polychromatic/controller/editor.py:1812
+#: polychromatic/controller/editor.py:1592
 msgid "This effect is mapped to a graphic named '[]', but it's not installed."
 msgstr ""
 "Cet effet est mappé à un graphique nommé '[]', mais il n'est pas installé."
 
-#: polychromatic/controller/editor.py:1813
+#: polychromatic/controller/editor.py:1593
 msgid ""
 "The grid will be used instead. A different graphic can be chosen by editing "
 "the metadata."
@@ -2387,41 +2240,53 @@ msgstr ""
 "La grille sera utilisée à la place. Un graphique différent peut être choisi "
 "en modifiant les métadonnées."
 
-#: polychromatic/controller/effects.py:51
+#: polychromatic/controller/effects.py:32
+#: polychromatic/controller/effects.py:65
+#: polychromatic/controller/effects.py:86
+#: polychromatic/controller/effects.py:397
+#: polychromatic/controller/effects.py:413
+msgid "New Effect"
+msgstr "Nouvel effet"
+
+#: polychromatic/controller/effects.py:48
 msgid "It's empty here!"
 msgstr "C'est vide ici, dit donc !"
 
-#: polychromatic/controller/effects.py:52
+#: polychromatic/controller/effects.py:49
 msgid "Error loading effect"
 msgstr "Erreur du chargement de l'effet"
 
-#: polychromatic/controller/effects.py:56
+#: polychromatic/controller/effects.py:53
 msgid "Your own software effects appear here. Try creating one!"
 msgstr "Vos propres effets logiciels apparaissent ici. Essayez d'en créer un !"
 
-#: polychromatic/controller/effects.py:57
+#: polychromatic/controller/effects.py:54
 msgid "There's invalid data in this file. The file might be corrupt."
 msgstr ""
 "Des données sont invalides dans ce fichier. Le fichier est  peut-être "
 "corrompu."
 
-#: polychromatic/controller/effects.py:97
+#: polychromatic/controller/effects.py:87
 msgid ""
 "No devices found. New effects require a compatible device to be present."
 msgstr ""
 "Aucun périphérique trouvé. Les nouveaux effets nécessitent la présence d'un "
 "matériel compatible."
 
-#: polychromatic/controller/effects.py:98
+#: polychromatic/controller/effects.py:88
 msgid "Make sure the device is connected and the backend is working."
 msgstr "Assurez-vous que l'appareil est connecté et que le backend fonctionne."
 
-#: polychromatic/controller/effects.py:298
-#: polychromatic/controller/effects.py:333
+#: polychromatic/controller/effects.py:189
+msgid "Sequence"
+msgstr "Séquence"
+
+#: polychromatic/controller/effects.py:219
+#: polychromatic/controller/effects.py:254
 msgid "File In Use"
 msgstr "Fichier en cours d'utilisation"
 
-#: polychromatic/controller/effects.py:299
+#: polychromatic/controller/effects.py:220
 msgid ""
 "This file is being edited in another window. Please switch to that window to "
 "make changes."
@@ -2429,22 +2294,22 @@ msgstr ""
 "Le fichier a été modifié dans une autre fenêtre. S'il vous-plaît basculer à "
 "cette fenêtre pour appliquer les changements."
 
-#: polychromatic/controller/effects.py:317
+#: polychromatic/controller/effects.py:238
 msgid "Other Actions"
 msgstr "Autres actions"
 
-#: polychromatic/controller/effects.py:334
+#: polychromatic/controller/effects.py:255
 msgid ""
 "This file is being edited in another window. Please close that editor first."
 msgstr ""
 "Le fichier a été modifié dans une autre fenêtre. Fermez d'abord s'il vous "
 "-plaît l'éditeur."
 
-#: polychromatic/controller/effects.py:414
+#: polychromatic/controller/effects.py:324
 msgid "Choose Effect Icon"
 msgstr "Choisissez l'effet"
 
-#: polychromatic/controller/effects.py:511
+#: polychromatic/controller/effects.py:414
 msgid ""
 "No compatible devices found. Only individually addressable LED capable "
 "hardware can be used for effects."
@@ -2452,17 +2317,17 @@ msgstr ""
 "Aucuns périphériques compatible trouvé. Seul le matériel compatible avec les "
 "LED adressables individuellement peut être utilisé pour les effets."
 
-#: polychromatic/controller/menubar.py:153
+#: polychromatic/controller/menubar.py:133
 msgid "The menu bar is now hidden. To temporarily reveal, press Alt."
 msgstr ""
 "La barre du menu est maintenant cachée. Pour l'annuler temporairement, "
 "appuyez sur Alt."
 
-#: polychromatic/controller/menubar.py:181
+#: polychromatic/controller/menubar.py:161
 msgid "Please close all editor windows before executing this action."
 msgstr "Merci de fermer toutes les fenêtres avant de démarrer cette action."
 
-#: polychromatic/controller/menubar.py:204
+#: polychromatic/controller/menubar.py:184
 msgid ""
 "Polychromatic is about to open a web page for this resource. Unfortunately, "
 "it is only available in English at this time."
@@ -2470,37 +2335,37 @@ msgstr ""
 "Polychromatic est sur le point d'ouvrir une page Web pour cette ressource. "
 "Malheureusement, il n'est disponible qu'en anglais pour le moment."
 
-#: polychromatic/controller/menubar.py:233
+#: polychromatic/controller/menubar.py:211
 msgid "Report Bug"
 msgstr "Rapporter un bogue"
 
-#: polychromatic/controller/menubar.py:322
+#: polychromatic/controller/menubar.py:300
 msgid "About []"
 msgstr "À propos de []"
 
-#: polychromatic/controller/menubar.py:335
+#: polychromatic/controller/menubar.py:313
 msgid "Documentation"
 msgstr "Documentation"
 
-#: polychromatic/controller/menubar.py:336
-#: polychromatic/controller/menubar.py:466
+#: polychromatic/controller/menubar.py:314
+#: polychromatic/controller/menubar.py:443
 msgid "Source Code"
 msgstr "Code source"
 
-#: polychromatic/controller/menubar.py:337
-#: polychromatic/controller/menubar.py:467
+#: polychromatic/controller/menubar.py:315
+#: polychromatic/controller/menubar.py:444
 msgid "Release Notes"
 msgstr "Notes de version"
 
-#: polychromatic/controller/menubar.py:409
+#: polychromatic/controller/menubar.py:386
 msgid "Restarting the backend/application..."
 msgstr "Redémarrage du backend/application..."
 
-#: polychromatic/controller/menubar.py:420
+#: polychromatic/controller/menubar.py:397
 msgid "Reload application?"
 msgstr "Recharger l'application ?"
 
-#: polychromatic/controller/menubar.py:421
+#: polychromatic/controller/menubar.py:398
 msgid ""
 "To apply these changes, a daemon process needs to restart. This will also "
 "restart Polychromatic. Any unsaved data will be lost."
@@ -2509,19 +2374,19 @@ msgstr ""
 "redémarrera également Polychromatic. Toutes les données non sauvegardées "
 "seront perdues."
 
-#: polychromatic-controller:136 polychromatic/controller/preferences.py:148
+#: polychromatic-controller:131
 msgid "Not available under Flatpak"
 msgstr "Non disponible sous Flatpak"
 
-#: polychromatic-controller:315
+#: polychromatic-controller:302
 msgid "Polychromatic Error"
 msgstr "Oups, Polychromatic à eu une erreur"
 
-#: polychromatic-controller:316
+#: polychromatic-controller:303
 msgid "Unable to load the tab properly due to an error."
 msgstr "Impossible de charger correctement l'onglet en raison d'une erreur."
 
-#: polychromatic-controller:317
+#: polychromatic-controller:304
 msgid ""
 "See below for technical details. Consider reporting this as a bug on this "
 "project's issue tracker."
@@ -2529,19 +2394,20 @@ msgstr ""
 "Voir ci-dessous pour les détails techniques. Envisagez de signaler cela "
 "comme un bogue sur le gestionnaire de problèmes de ce projet."
 
-#: polychromatic-controller:412
+#: polychromatic-controller:378
 msgid "Save Data Version Mismatch"
 msgstr "Version des données sauvegardées incompatible"
 
-#: polychromatic-controller:413
+#: polychromatic-controller:379
+#, fuzzy
 msgid ""
-"Polychromatic's configuration (including your effects and presets) have been "
-"previously saved in a newer version of this software."
+"Polychromatic's settings and effects have been previously saved in a newer "
+"version of this software."
 msgstr ""
 "La configuration de Polychromatic (y compris vos effets et préréglages) a "
 "été précédemment sauvegardée dans une version plus récente de ce logiciel."
 
-#: polychromatic-controller:414
+#: polychromatic-controller:380
 msgid ""
 "While this older software version may run as expected, there is no guarantee "
 "everything will work as a result of this newer save data. This installation "
@@ -2552,39 +2418,45 @@ msgstr ""
 "données de sauvegarde plus récentes. Cette installation n'est pas prise en "
 "charge."
 
-#: polychromatic-controller:415
+#: polychromatic-controller:381
+#, fuzzy
 msgid ""
-"Consider updating the application, ignore this message or delete: ~/.config/"
-"polychromatic"
+"Consider updating the application, or ignore this message, or delete: "
+"~/.config/polychromatic"
 msgstr ""
 "Envisagez de mettre à jour l'application, ignorez ce message ou supprimez : "
 "~/.config/polychromatic"
 
-#: polychromatic-controller:450
+#: polychromatic-controller:416
 msgid "Application"
 msgstr "Application"
 
-#: polychromatic-controller:480 polychromatic-tray-applet:774
+#: polychromatic-controller:443
 msgid "Optional arguments"
 msgstr "Arguments optionnels"
 
-#: polychromatic-controller:483 polychromatic-tray-applet:776
+#: polychromatic-controller:446
 msgid "Be verbose to stdout"
 msgstr "Être verbeux vers stdout"
 
-#: polychromatic-controller:485
+#: polychromatic-controller:448
 msgid "Open a specific tab or feature"
 msgstr "Ouvrir un onglet ou une fonctionnalité spécifique"
 
-#: polychromatic/controller/preferences.py:97
+#: polychromatic/controller/preferences.py:103
 msgid "Choose Tray Applet Icon"
 msgstr "Choisissez l'icône de l'applet de la barre d'état"
 
-#: polychromatic/controller/preferences.py:237
+#: polychromatic/controller/preferences.py:188
+#, fuzzy
+msgid "Follow System Language"
+msgstr "Suivre le style du système"
+
+#: polychromatic/controller/preferences.py:281
 msgid "Restart Required"
 msgstr "Redémarrage requis"
 
-#: polychromatic/controller/preferences.py:238
+#: polychromatic/controller/preferences.py:282
 msgid ""
 "To apply these changes, the application must be restarted. Any unsaved "
 "changes will be lost."
@@ -2592,17 +2464,15 @@ msgstr ""
 "Pour appliquer ces modifications, l'application doit être redémarré. Toutes "
 "les modifications non enregistrées seront perdues."
 
-#. Button
-#: polychromatic/controller/preferences.py:269 preferences.ui.h:58
+#: polychromatic/controller/preferences.py:313
 msgid "Reset to Default Colours"
 msgstr "Réinitialiser les couleurs par défaut"
 
-#: polychromatic/controller/preferences.py:270
+#: polychromatic/controller/preferences.py:314
 msgid "All colours in the list will be reset. Continue?"
 msgstr "Toutes les couleurs de la liste seront réinitialisées. Continuez ?"
 
-#. Button to restart all background tasks
-#: polychromatic/controller/procviewer.py:116 procviewer.ui.h:9
+#: polychromatic/controller/procviewer.py:116
 msgid "Restart All"
 msgstr "Redémarrer tout"
 
@@ -2618,112 +2488,92 @@ msgstr "Lire un effet logiciel"
 msgid "No longer running"
 msgstr "Ne fonctionne plus"
 
-#: polychromatic/controller/shared.py:693
-#: polychromatic/controller/shared.py:749 preferences.ui.h:56
+#: polychromatic/controller/shared.py:707
+#: polychromatic/controller/shared.py:763
 msgid "Change..."
 msgstr "Modifier..."
 
-#: polychromatic/controller/shared.py:1133
+#: polychromatic/controller/shared.py:1145
 msgid "Image Files"
 msgstr "Fichiers image"
 
-#: polychromatic/controller/shared.py:1134
+#: polychromatic/controller/shared.py:1146
 msgid "PNG Image"
 msgstr "Image PNG"
 
-#: polychromatic/controller/shared.py:1135
+#: polychromatic/controller/shared.py:1147
 msgid "JPEG Image"
 msgstr "Image JPEG"
 
-#: polychromatic/controller/shared.py:1136
+#: polychromatic/controller/shared.py:1148
 msgid "GIF Image"
 msgstr "Image GIF"
 
-#: polychromatic/controller/shared.py:1137
+#: polychromatic/controller/shared.py:1149
 msgid "SVG Image"
 msgstr "Image SVG"
 
-#: polychromatic/controller/shared.py:1138
+#: polychromatic/controller/shared.py:1150
 msgid "All Files"
 msgstr "Tous les Fichiers"
 
-#: polychromatic/controller/shared.py:1307
+#: polychromatic/controller/shared.py:1319
 msgid "When Steam is installed, icons from your games will appear here."
 msgstr "Si Steam est installé, les icônes de vos jeux apparaîtrons ici."
 
-#: polychromatic/controller/shared.py:1308
+#: polychromatic/controller/shared.py:1320
 msgid "Drag and drop icons here, or add them by pressing the Import button."
 msgstr ""
 "Glisser et déposer vos icônes ici, ou ajoutez-les en appuyant sur le bouton "
 "Import."
 
-#: polychromatic/controller/shared.py:1314
+#: polychromatic/controller/shared.py:1326
 msgid "No icons found!"
 msgstr "Aucunes icônes trouvées !"
 
-#: polychromatic/controller/shared.py:1424
+#: polychromatic/controller/shared.py:1436
 msgid "Import Custom Icon"
 msgstr "Import d'Icône Personnalisé"
 
-#: polychromatic/controller/shared.py:1661
+#: polychromatic/controller/shared.py:1699
 msgid "The file contains invalid data."
 msgstr "Ce fichier contient des données invalides."
 
-#: polychromatic/controller/shared.py:1662
+#: polychromatic/controller/shared.py:1700
 msgid "The file no longer exists. Please refresh the page."
 msgstr "Le fichier n'existe plus. S'il vous-plaît rafraîchissez la page."
 
-#: polychromatic/controller/shared.py:1663
+#: polychromatic/controller/shared.py:1701
 msgid "This file was saved in a newer version of this program."
 msgstr ""
 "Ce fichier a été enregistré dans une version plus récente de ce programme."
 
-#: polychromatic/controller/shared.py:1669
+#: polychromatic/controller/shared.py:1707
 msgid "Unspecified error: []"
 msgstr "Erreur non spécifiée : []"
 
-#: polychromatic/controller/shared.py:1673
+#: polychromatic/controller/shared.py:1711
 msgid "This file cannot be opened:"
 msgstr "Ce fichier n'a pas pu être ouvert :"
 
-#: polychromatic/controller/shared.py:1682
+#: polychromatic/controller/shared.py:1720
 msgid ""
 "The operation could not be completed due to an error processing this file."
 msgstr ""
 "L'opération n'a pas pu être effectuée en raison d'une erreur lors du "
 "traitement de ce fichier."
 
-#: polychromatic/controller/shared.py:1683
+#: polychromatic/controller/shared.py:1721
 msgid "Please make sure the file permissions are recursively correct:"
 msgstr ""
 "Veuillez vous assurer que les autorisations de fichier sont récursivement "
 "correctes :"
 
-#: polychromatic/controller/shared.py:1738
-msgid ""
-"Permanently delete this effect?\n"
-"'[]'\n"
-"\n"
-"Presets and triggers that use this effect will be unlinked."
-msgstr ""
-"Supprimer définitivement cet effet ?\n"
-"'[]'\n"
-"\n"
-"Les préréglages et les déclencheurs qui utilisent cet effet seront dissociés."
+#: polychromatic/controller/shared.py:1775
+msgid "Confirm Deletion"
+msgstr "Confirmez la Suppression"
 
-#: polychromatic/controller/shared.py:1739
-msgid ""
-"Permanently delete this preset?\n"
-"'[]'\n"
-"\n"
-"Triggers that use this preset will no longer function."
-msgstr ""
-"Supprimer définitivement ce préréglage ?\n"
-"'[]'\n"
-"\n"
-"Lles déclencheurs qui utilisent ce préréglage ne fonctionneront plus."
-
-#: polychromatic/controller/shared.py:1743
+#: polychromatic/controller/shared.py:1776
 msgid ""
 "Permanently delete this effect? \n"
 "'[]'"
@@ -2731,37 +2581,25 @@ msgstr ""
 "Supprimer définitivement cet effet ?\n"
 "'[]'"
 
-#: polychromatic/controller/shared.py:1744
-msgid ""
-"Permanently delete this preset? \n"
-"'[]'"
-msgstr ""
-"Supprimer définitivement ce préréglage ?\n"
-"'[]'"
-
-#: polychromatic/controller/shared.py:1748
-msgid "Confirm Deletion"
-msgstr "Confirmez la Suppression"
-
-#: polychromatic/controller/shared.py:1770 polychromatic/fileman.py:322
+#: polychromatic/controller/shared.py:1797
 msgid "[] (Copy)"
 msgstr "[] (Copié)"
 
-#: polychromatic/controller/troubleshooter.py:74
-#: polychromatic/controller/troubleshooter.py:79
+#: polychromatic/controller/troubleshooter.py:101
+#: polychromatic/controller/troubleshooter.py:106
 msgid "Running troubleshooter..."
 msgstr "Dépannage en cours d'exécution..."
 
-#: polychromatic/controller/troubleshooter.py:80
+#: polychromatic/controller/troubleshooter.py:107
 msgid "Troubleshooting..."
 msgstr "Dépannage..."
 
-#: polychromatic/controller/troubleshooter.py:94
-#: polychromatic/controller/troubleshooter.py:99
+#: polychromatic/controller/troubleshooter.py:121
+#: polychromatic/controller/troubleshooter.py:126
 msgid "Troubleshooting Failed"
 msgstr "Échec du dépannage"
 
-#: polychromatic/controller/troubleshooter.py:95
+#: polychromatic/controller/troubleshooter.py:122
 msgid ""
 "The troubleshooter for this backend is not available for this operating "
 "system."
@@ -2769,7 +2607,7 @@ msgstr ""
 "Le dépannage pour ce backend n'est pas disponible pour ce système "
 "d'opération."
 
-#: polychromatic/controller/troubleshooter.py:100
+#: polychromatic/controller/troubleshooter.py:127
 msgid ""
 "An exception was thrown while running the troubleshooter. This is probably a "
 "bug."
@@ -2777,71 +2615,63 @@ msgstr ""
 "Une exception a été levée lors de l'exécution de l'utilitaire de résolution "
 "des problèmes. C'est probablement un bogue."
 
-#: polychromatic/controller/troubleshooter.py:108
+#: polychromatic/controller/troubleshooter.py:135
 msgid "Passed"
 msgstr "Passé"
 
-#: polychromatic/controller/troubleshooter.py:111
+#: polychromatic/controller/troubleshooter.py:138
 msgid "Failed"
 msgstr "Échoué"
 
-#: polychromatic/controller/troubleshooter.py:114
-msgid "Unknown"
-msgstr "Inconnu"
-
-#: polychromatic/controller/troubleshooter.py:146
+#: polychromatic/controller/troubleshooter.py:173
 msgid "Troubleshooter for []"
 msgstr "Utilitaire de résolution de problème pour []"
 
-#: polychromatic/controller/troubleshooter.py:148
+#: polychromatic/controller/troubleshooter.py:175
 msgid "Everything appears to be in working order!"
 msgstr "Tout semble fonctionner correctement !"
 
-#: polychromatic/effects.py:158
-msgid "Layer 1"
-msgstr "Calque 1"
-
-#: polychromatic/preferences.py:447
+#: polychromatic/preferences.py:446
 msgid "White"
 msgstr "Blanc"
 
-#: polychromatic/preferences.py:448
+#: polychromatic/preferences.py:447
 msgid "Red"
 msgstr "Rouge"
 
-#: polychromatic/preferences.py:450
+#: polychromatic/preferences.py:449
 msgid "Blue"
 msgstr "Bleu"
 
-#: polychromatic/preferences.py:451
+#: polychromatic/preferences.py:450
 msgid "Aqua"
 msgstr "Aqua"
 
-#: polychromatic/preferences.py:452
+#: polychromatic/preferences.py:451
 msgid "Orange"
 msgstr "Orange"
 
-#: polychromatic/preferences.py:453
+#: polychromatic/preferences.py:452
 msgid "Pink"
 msgstr "Rose"
 
-#: polychromatic/preferences.py:454
+#: polychromatic/preferences.py:453
 msgid "Purple"
 msgstr "Mauve"
 
-#: polychromatic/preferences.py:455
+#: polychromatic/preferences.py:454
 msgid "Yellow"
 msgstr "Jaune"
 
-#: polychromatic/preferences.py:456
+#: polychromatic/preferences.py:455
 msgid "Light Grey"
 msgstr "Gris Clair"
 
-#: polychromatic/preferences.py:457
+#: polychromatic/preferences.py:456
 msgid "Dark Grey"
 msgstr "Gris Foncé"
 
-#: polychromatic/preferences.py:458
+#: polychromatic/preferences.py:457
 msgid "Black"
 msgstr "Noir"
 
@@ -3280,16 +3110,21 @@ msgstr "Contrôleur"
 
 #. Preferences Label
 #: preferences.ui.h:4
+msgid "Language"
+msgstr ""
+
+#. Preferences Label
+#: preferences.ui.h:6
 msgid "Appearance"
 msgstr "Apparence"
 
 #. Preferences Checkbox
-#: preferences.ui.h:6
+#: preferences.ui.h:8
 msgid "Use system theme"
 msgstr "Utiliser le thème système"
 
 #. Text appears underneath a checkbox in the preferences dialog
-#: preferences.ui.h:8
+#: preferences.ui.h:10
 msgid ""
 "Not all distros support this option out of the box. Additional steps may be "
 "required before your theme displays in Qt apps on a GTK desktop."
@@ -3299,54 +3134,54 @@ msgstr ""
 "votre thème ne s'affiche dans les applications Qt sur un bureau GTK."
 
 #. Preferences Checkbox
-#: preferences.ui.h:10
+#: preferences.ui.h:12
 msgid "Hide menu bar"
 msgstr "Cacher la barre de menu"
 
 #. Text appears underneath a checkbox in the preferences dialog
-#: preferences.ui.h:12
+#: preferences.ui.h:14
 msgid "Press Alt to temporarily show the menu bar while it is hidden."
 msgstr ""
 "Appuyez sur Alt pour afficher temporairement la barre de menus lorsqu'elle "
 "est masquée."
 
-#: preferences.ui.h:14
+#: preferences.ui.h:16
 msgid "Download device images"
 msgstr "Télécharger les images des périphériques"
 
 #. Text appears underneath a checkbox in the preferences dialog
-#: preferences.ui.h:16
+#: preferences.ui.h:18
 msgid "These images may be under a different copyright or license."
 msgstr ""
 "Ces images peuvent être soumises à un droit d'auteur ou une licence "
 "différents."
 
-#: preferences.ui.h:17
+#: preferences.ui.h:19
 msgid "Toolbar"
 msgstr "Barre d'outils"
 
-#: preferences.ui.h:18
+#: preferences.ui.h:20
 msgid "Follow System Style"
 msgstr "Suivre le style du système"
 
-#: preferences.ui.h:19
+#: preferences.ui.h:21
 msgid "Icons Only"
 msgstr "Icônes seulement"
 
-#: preferences.ui.h:20
+#: preferences.ui.h:22
 msgid "Text Only"
 msgstr "Texte seulement"
 
-#: preferences.ui.h:21
+#: preferences.ui.h:23
 msgid "Text Alongside Icons"
 msgstr "Texte à côté des icônes"
 
-#: preferences.ui.h:22
+#: preferences.ui.h:24
 msgid "Text Under Icons"
 msgstr "Texte en-dessous des Icônes"
 
 #. Preferences Label
-#: preferences.ui.h:24
+#: preferences.ui.h:26
 msgid "Landing Tab"
 msgstr "Onglet d'accueil"
 
@@ -3469,9 +3304,10 @@ msgstr "Tâches d'arrière plan"
 
 #. Informative text in the Process Viewer window
 #: procviewer.ui.h:3
+#, fuzzy
 msgid ""
-"To provide background features (like software effects and triggers), "
-"additional processes may be spawned."
+"To provide background features (like software effects), additional processes "
+"may be spawned."
 msgstr ""
 "Pour fournir des fonctionnalités d'arrière-plan (comme des effets logiciels "
 "et des déclencheurs), des processus supplémentaires peuvent être générés."
@@ -3503,6 +3339,152 @@ msgstr "Vérifier"
 #: troubleshooter.ui.h:8
 msgid "Copy to Clipboard"
 msgstr "Copier au presse-papier"
+
+#~ msgid "Layers"
+#~ msgstr "Calques"
+
+#~ msgid "Layer"
+#~ msgstr "Calque"
+
+#~ msgid "Raise the layer in the stack"
+#~ msgstr "Monter le calque dans la pile"
+
+#~ msgid "Lower the layer in the stack"
+#~ msgstr "Descendre le calque dans la pile"
+
+#~ msgid "Create a new layer in the stack"
+#~ msgstr "Créer un nouveau calque dans la pile"
+
+#~ msgid "Delete the selected layer"
+#~ msgstr "Supprimer le calque sélectionné"
+
+#~ msgid "Duplicate the selected layer"
+#~ msgstr "Dupliquer le calque sélectionné"
+
+#~ msgid "Properties"
+#~ msgstr "Propriétés"
+
+#~ msgid "Duplicate Layer"
+#~ msgstr "Dupliquer le calque"
+
+#~ msgid "Delete Layer"
+#~ msgstr "Supprimer  le calque"
+
+#~ msgid "Permanently delete the selected layer"
+#~ msgstr "Suppression permanente du calque sélectionné"
+
+#~ msgid "Del"
+#~ msgstr "Sup"
+
+#~ msgid "Raise Layer"
+#~ msgstr "Monter le calque"
+
+#~ msgid "Alt+Up"
+#~ msgstr "Alt+Up"
+
+#~ msgid "Lower Layer"
+#~ msgstr "Descendre le calque"
+
+#~ msgid "Alt+Down"
+#~ msgstr "Alt+Down"
+
+#~ msgid "New Layer..."
+#~ msgstr "Nouveau Calque..."
+
+#~ msgid "Edit Triggers..."
+#~ msgstr "Modifier les déclencheurs..."
+
+#~ msgid ""
+#~ "Configure automation for this effect, such as time of day, or when a "
+#~ "process is running"
+#~ msgstr ""
+#~ "Configurer l'automatisation pour cet effet, comme l'heure du jour, ou "
+#~ "quand un processus est en cours"
+
+#~ msgid "Presets"
+#~ msgstr "Préselections"
+
+#~ msgid "Triggers"
+#~ msgstr "Déclencheurs"
+
+#~ msgid "New Preset..."
+#~ msgstr "Nouvelle présélection..."
+
+#~ msgid "New Preset from Current Devices..."
+#~ msgstr "Nouvelle présélection des périphériques actuels..."
+
+#~ msgid "Duplicate"
+#~ msgstr "Dupliquer"
+
+#~ msgid "Import Effect..."
+#~ msgstr "Importer un effet..."
+
+#~ msgid "Please choose the type of effect to create."
+#~ msgstr "S'il vous plaît, choisissez le type d'effet à créer."
+
+#~ msgid "Create simple effects using a layer-based system"
+#~ msgstr "Création d'un effet simple à partir du système de calques"
+
+#~ msgid "Layered"
+#~ msgstr "Superposé"
+
+#~ msgid "Create an animated (or static) using frames and pixels"
+#~ msgstr ""
+#~ "Création d'un animé (ou statique) en utilisant les images et les pixels"
+
+#~ msgid "Write the effect using the Python programming language"
+#~ msgstr "Écrire l'effet en utilisant le langage de programmation Python"
+
+#~ msgid "Script"
+#~ msgstr "Script"
+
+#~ msgid "Hover for more details"
+#~ msgstr "Survoler pour plus de détails"
+
+#~ msgid "Gradient"
+#~ msgstr "Graduel"
+
+#~ msgid "Pulsing"
+#~ msgstr "Pulsations"
+
+#~ msgid "Cycling"
+#~ msgstr "Cycles"
+
+#~ msgid "Run Scripted Effect"
+#~ msgstr "Lancer un effet scripté"
+
+#~ msgid ""
+#~ "Permanently delete this effect?\n"
+#~ "'[]'\n"
+#~ "\n"
+#~ "Presets and triggers that use this effect will be unlinked."
+#~ msgstr ""
+#~ "Supprimer définitivement cet effet ?\n"
+#~ "'[]'\n"
+#~ "\n"
+#~ "Les préréglages et les déclencheurs qui utilisent cet effet seront "
+#~ "dissociés."
+
+#~ msgid ""
+#~ "Permanently delete this preset?\n"
+#~ "'[]'\n"
+#~ "\n"
+#~ "Triggers that use this preset will no longer function."
+#~ msgstr ""
+#~ "Supprimer définitivement ce préréglage ?\n"
+#~ "'[]'\n"
+#~ "\n"
+#~ "Lles déclencheurs qui utilisent ce préréglage ne fonctionneront plus."
+
+#~ msgid ""
+#~ "Permanently delete this preset? \n"
+#~ "'[]'"
+#~ msgstr ""
+#~ "Supprimer définitivement ce préréglage ?\n"
+#~ "'[]'"
+
+#~ msgid "Layer 1"
+#~ msgstr "Calque 1"
 
 #~ msgid ""
 #~ "This supported device wasn't detected by the OpenRazer daemon (v1.0.0)"

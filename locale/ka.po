@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: polychromatic\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-10-09 19:00+0200\n"
+"POT-Creation-Date: 2026-12-23 16:15+0000\n"
 "PO-Revision-Date: 2023-10-10 20:32+0200\n"
 "Last-Translator: Temuri Doghonadze <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <(nothing)>\n"
@@ -23,8 +23,7 @@ msgstr ""
 msgid "About the Application"
 msgstr "აპლიკაციის შესახებ"
 
-#: about.ui.h:2 device-info.ui.h:7 inspect-matrix.ui.h:3 procviewer.ui.h:12
-#: troubleshooter.ui.h:9
+#: about.ui.h:2
 msgid "Close"
 msgstr "დახურვა"
 
@@ -61,9 +60,7 @@ msgstr "მიმდინარე"
 msgid "Opens the system's colour picker"
 msgstr "გახსნის სისტემურ ფერების ამრჩევს"
 
-#: colour-picker.ui.h:6 polychromatic/controller/devices.py:1402
-#: polychromatic/controller/editor.py:1464
-#: polychromatic/controller/effects.py:269
+#: colour-picker.ui.h:6
 msgid "Edit"
 msgstr "ჩასწორება"
 
@@ -72,12 +69,11 @@ msgstr "ჩასწორება"
 msgid "Save this colour to the saved colour list"
 msgstr "ამ ფერის შენახვა შენახული ფერების სიაში"
 
-#: colour-picker.ui.h:9 custom-dpi.ui.h:11
+#: colour-picker.ui.h:9
 msgid "Add"
 msgstr "დამატება"
 
-#: colour-picker.ui.h:10 editor.ui.h:83 polychromatic/controller/editor.py:1619
-#: polychromatic/controller/preferences.py:256 preferences.ui.h:55
+#: colour-picker.ui.h:10
 msgid "Saved Colours"
 msgstr "შენახული ფერები"
 
@@ -106,7 +102,7 @@ msgstr "მონიშნული ფერის სახელის გა
 msgid "Forget selected colour"
 msgstr "მონიშნული ფერის დავიწყება"
 
-#: custom-dpi.ui.h:1 polychromatic/controller/devices.py:1403
+#: custom-dpi.ui.h:1
 msgid "Edit DPI Stages"
 msgstr "DPI-ის დონეების ჩასწორება"
 
@@ -123,32 +119,27 @@ msgstr "მომხმარებლის დონეების ჩსწ�
 msgid "Enter a DPI number or comma separated X,Y numbers"
 msgstr "შეიყვანეთ DPI ნომერი ან მძიმით გამოყოფილი X,Y რიცხვები"
 
-#. Second column header for Device Info
-#: custom-dpi.ui.h:6 device-info.ui.h:5
+#: custom-dpi.ui.h:6
 msgid "Value"
 msgstr "მნიშვნელობა"
 
 #: custom-dpi.ui.h:7
-msgid "1"
-msgstr "1"
-
-#: custom-dpi.ui.h:8
 msgid "Remove last DPI stage"
 msgstr "ბოლო DPI-ის დონის წაშლა"
 
-#: custom-dpi.ui.h:9
+#: custom-dpi.ui.h:8
 msgid "Remove"
 msgstr "წაშლა"
 
-#: custom-dpi.ui.h:10
+#: custom-dpi.ui.h:9
 msgid "Add DPI stage"
 msgstr "DPI-ის დონის დამატება"
 
-#: custom-dpi.ui.h:12
+#: custom-dpi.ui.h:11
 msgid "Sync"
 msgstr "სინქრონიზაცია"
 
-#: custom-dpi.ui.h:13
+#: custom-dpi.ui.h:12
 msgid ""
 "Apply these DPI stages to the hardware, so they can be changed using "
 "hardware buttons."
@@ -156,13 +147,13 @@ msgstr ""
 "ამ DPI-ის დონეების აპარატურაზე გადატარება, რათა მათი შეცვლა ფიზიკური "
 "ღილაკებით შეგეძლოთ."
 
-#: custom-dpi.ui.h:14
+#: custom-dpi.ui.h:13
 msgid "This device does not support synchronisation to hardware DPI buttons."
 msgstr ""
 "ამ მოწყობილობას აპარატურულ DPI-ის ღილაკებთან სინქრონიზაციის მხარდაჭერა არ "
 "გააჩნია."
 
-#: device-info.ui.h:1 polychromatic/controller/devices.py:1175
+#: device-info.ui.h:1
 msgid "Device Information"
 msgstr "დისკის ინფორმაცია"
 
@@ -171,7 +162,7 @@ msgstr "დისკის ინფორმაცია"
 msgid "Data"
 msgstr "მონაცემები"
 
-#: device-info.ui.h:6 polychromatic/controller/devices.py:1245
+#: device-info.ui.h:6
 msgid "Inspect Matrix"
 msgstr "მატრიცის შემოწმება"
 
@@ -187,17 +178,17 @@ msgstr "X / Y ღერძების დაბლოკვა"
 msgid "Lock"
 msgstr "ჩაკეტვა"
 
-#: editor.ui.h:1 polychromatic/controller/editor.py:842
+#: editor.ui.h:1
 msgid "Effect Editor"
 msgstr "ეფექტის რედაქტორი"
 
 #. The & character is for keyboard navigation (when holding the ALT key)
-#: editor.ui.h:3 main.ui.h:12
+#: editor.ui.h:3
 msgid "&File"
 msgstr "&ფაილი"
 
 #. The & character is for keyboard navigation (when holding the ALT key)
-#: editor.ui.h:5 main.ui.h:21
+#: editor.ui.h:5
 msgid "&Edit"
 msgstr "&ჩასწორება"
 
@@ -207,12 +198,12 @@ msgid "Shift LEDs"
 msgstr "LED-ების წანაცვლება"
 
 #. The & character is for keyboard navigation (when holding the ALT key)
-#: editor.ui.h:9 main.ui.h:14
+#: editor.ui.h:9
 msgid "&View"
 msgstr "&ხედი"
 
 #. The & character is for keyboard navigation (when holding the ALT key)
-#: editor.ui.h:11 main.ui.h:16
+#: editor.ui.h:11
 msgid "&Help"
 msgstr "&დახმარება"
 
@@ -225,170 +216,126 @@ msgstr "&ხელსაწყოები"
 msgid "Playback"
 msgstr "დაკვრა"
 
-#: editor.ui.h:15 polychromatic/controller/devices.py:991
-#: polychromatic/controller/devices.py:1116
+#: editor.ui.h:15
 msgid "Colours"
 msgstr "ფერები"
 
 #: editor.ui.h:16
-msgid "Layers"
-msgstr "ფენები"
-
-#. Column title in effect editor
-#: editor.ui.h:18
-msgid "Layer"
-msgstr "ფენა"
-
-#. Column title in effect editor
-#: editor.ui.h:20 polychromatic/controller/devices.py:546
-#: polychromatic/controller/devices.py:1134
-msgid "Effect"
-msgstr "ეფექტი"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:22
-msgid "Raise the layer in the stack"
-msgstr "ფენის აწევა ნაკრებში"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:24
-msgid "Lower the layer in the stack"
-msgstr "ფენის დაწევა ნაკრებში"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:26
-msgid "Create a new layer in the stack"
-msgstr "ნაკრებში ახალი ფენის შექმნა"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:28
-msgid "Delete the selected layer"
-msgstr "მონიშნული ფენის წაშლა"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:30
-msgid "Duplicate the selected layer"
-msgstr "მონიშნული ფენის დუბლირება"
-
-#: editor.ui.h:31
-msgid "Properties"
-msgstr "თვისებები"
-
-#: editor.ui.h:32
 msgid "Main Toolbar"
 msgstr "ხელსაწყოთა მთავარი ზოლი"
 
-#: editor.ui.h:33
+#: editor.ui.h:17
 msgid "Frames"
 msgstr "კადრები"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:35
+#: editor.ui.h:19
 msgid "Create a blank frame after the current position"
 msgstr "ცარიელი კადრის შექმნა მიმდინარე მდებარეობის შემდეგ"
 
-#: editor.ui.h:36
+#: editor.ui.h:20
 msgid "New"
 msgstr "ახალი"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:38
+#: editor.ui.h:22
 msgid "Permanently delete this frame"
 msgstr "ამ კადრის სამუდამოდ წაშლა"
 
-#: editor.ui.h:39 main.ui.h:41 polychromatic/controller/effects.py:283
+#: editor.ui.h:23
 msgid "Delete"
 msgstr "წაშლა"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:41
+#: editor.ui.h:25
 msgid "Create a copy of the current frame after this position"
 msgstr "მიმდინარე კადრის ასლის შექმნა მიმდინარე მდებარეობის შემდეგ"
 
-#: editor.ui.h:42 polychromatic/controller/effects.py:276
+#: editor.ui.h:26
 msgid "Clone"
 msgstr "კლონირება"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:44
+#: editor.ui.h:28
 msgid "Place this frame a step before the current position"
 msgstr "ამ კადრის მოთავსება მიმდინარე მდებარეობიდან ერთი ნაბიჯით უკან"
 
-#: editor.ui.h:45
+#: editor.ui.h:29
 msgid "Move Left"
 msgstr "მარცხნივ გაწევა"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:47
+#: editor.ui.h:31
 msgid "Place this frame a step after the current position"
 msgstr "ამ კადრის მოთავსება მიმდინარე მდებარეობიდან ერთი ნაბიჯის შემდეგ"
 
-#: editor.ui.h:48
+#: editor.ui.h:32
 msgid "Move Right"
 msgstr "მარჯვნივ გაწევა"
 
-#: editor.ui.h:49
+#: editor.ui.h:33
 msgid "Jump to the start of the sequence"
 msgstr "მიმდევრობის დასაწყისზე გადახტომა"
 
-#: editor.ui.h:50
+#: editor.ui.h:34
 msgid "Jump to Start"
 msgstr "დასაწყისში გადახტომა"
 
-#: editor.ui.h:51
+#: editor.ui.h:35
 msgid "Step backward one frame"
 msgstr "ერთი კადრით უკან გადასვლა"
 
-#: editor.ui.h:52
+#: editor.ui.h:36
 msgid "Previous Frame"
 msgstr "წინა კადრი"
 
-#: editor.ui.h:53
+#: editor.ui.h:37
 msgid "Preview the effect from the beginning"
 msgstr "ეფექტის გადახედვა თავიდან"
 
-#: editor.ui.h:54 polychromatic/controller/effects.py:262
+#: editor.ui.h:38
 msgid "Play"
 msgstr "დაკვრა"
 
-#: editor.ui.h:55
+#: editor.ui.h:39
 msgid "Stop playback"
 msgstr "დაკვრის გაჩერება"
 
-#: editor.ui.h:56
+#: editor.ui.h:40
 msgid "Pause"
 msgstr "შეჩერება"
 
-#: editor.ui.h:57
+#: editor.ui.h:41
 msgid "Step forward one frame"
 msgstr "ერთი კადრით წინ"
 
-#: editor.ui.h:58
+#: editor.ui.h:42
 msgid "Next Frame"
 msgstr "შედმეგი კადრი"
 
-#: editor.ui.h:59
+#: editor.ui.h:43
 msgid "Jump to the last frame of the sequence"
 msgstr "გადახტომა მიმდევრობის ბოლო კადრზე"
 
-#: editor.ui.h:60
+#: editor.ui.h:44
 msgid "Jump to End"
 msgstr "ბოლოში გადახტომა"
 
-#: editor.ui.h:61
+#: editor.ui.h:45
 msgid "Toggle whether this effect should loop"
 msgstr "გადართვა, იქნება ეფექტი განმეორებადი, თუ არა"
 
-#: editor.ui.h:62
+#: editor.ui.h:46
 msgid "Loop"
 msgstr "მარყუჟი"
 
-#: editor.ui.h:63
+#: editor.ui.h:47
+#, fuzzy
 msgid ""
 "Frames per second to play the sequence.\n"
 "\n"
 "Note that frame rates that are too high may not\n"
-"play properly due to bottlenecks with the driver, \n"
+"play properly due to bottlenecks with the driver,\n"
 "lighting firmware or software. This may potentially\n"
 "shorten the LED's lifespan."
 msgstr ""
@@ -399,45 +346,46 @@ msgstr ""
 "განათების მიკროკოდის ან პროგრამების გამო. ამან, შეიძლება,\n"
 "LED-ების სიცოცხლის დრო მნიშვნელოვნად შეამციროს."
 
-#: editor.ui.h:69
+#: editor.ui.h:53
 msgid "Frames per second to play the sequence"
 msgstr "კადრი/წამში მიმდევრობის დაკვრისას"
 
-#: editor.ui.h:70
-msgid " fps"
+#: editor.ui.h:54
+#, fuzzy
+msgid "fps"
 msgstr " კადრი/წმ"
 
-#: editor.ui.h:71
+#: editor.ui.h:55
 msgid "Current Colour"
 msgstr "მიმდინარე ფერი"
 
 #. Tooltip when hovering over the \"custom\" button
-#: editor.ui.h:73
+#: editor.ui.h:57
 msgid "Open System Colour Picker"
 msgstr "სისტემურ ფერების ამრჩევის გახსნა"
 
 #. Status bar hint when hovering over the \"custom\" button
-#: editor.ui.h:75
+#: editor.ui.h:59
 msgid "Choose a custom colour using the system's colour picker"
 msgstr "აირჩიეთ თქვენი ფერი სისტემის ფერის ამრჩევით"
 
-#: editor.ui.h:76
+#: editor.ui.h:60
 msgid "Increase the Hue"
 msgstr "ტონის გაზრდა"
 
-#: editor.ui.h:77
+#: editor.ui.h:61
 msgid "Hue"
 msgstr "ტონი"
 
-#: editor.ui.h:78
+#: editor.ui.h:62
 msgid "Saturation"
 msgstr "გაჯერებულობა"
 
-#: editor.ui.h:79
+#: editor.ui.h:63
 msgid "Decrease"
 msgstr "შემცირება"
 
-#: editor.ui.h:80
+#: editor.ui.h:64
 msgid ""
 "Protip: You can scroll over these buttons to quickly change the "
 "corresponding HSL attribute!"
@@ -445,90 +393,90 @@ msgstr ""
 "მინიშნება: ამ ღილაკების შესაბამისი HSL ატრიბუტის სწრაფად შესაცვლელად, "
 "შეგიძლიათ, ზედ გადაახვიოთ!"
 
-#: editor.ui.h:81
+#: editor.ui.h:65
 msgid "Increase"
 msgstr "გაზრდა"
 
-#: editor.ui.h:82
+#: editor.ui.h:66
 msgid "Lightness"
 msgstr "სიკაშკაშე"
 
 #. Menu bar item
-#: editor.ui.h:85
+#: editor.ui.h:69
 msgid "Save and Close"
 msgstr "შენახვა და დახურვა"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:87
+#: editor.ui.h:71
 msgid "Save the effect to disk, and close the editor"
 msgstr "ეფექტის დისკზე შენახვა და რედაქტორის დახურვა"
 
 #. Menu bar item or dialog button
-#: editor.ui.h:89
+#: editor.ui.h:73
 msgid "Save"
 msgstr "შენახვა"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:91
+#: editor.ui.h:75
 msgid "Save any unsaved data to disk, just in case!"
 msgstr "შეინახეთ შეუნახავი მონაცემები დისკზე, ყოველი შემთხვევისთვის!"
 
 #. Menu bar item - User wishes to discard their changes
-#: editor.ui.h:93 polychromatic/controller/editor.py:909
+#: editor.ui.h:77
 msgid "Revert"
 msgstr "დაბრუნება"
 
-#: editor.ui.h:94
+#: editor.ui.h:78
 msgid "Undo any changes and reload from disk"
 msgstr "ყველა ცვლილების გაუქმება და დისკიდან თავიდან ჩატვრთვა"
 
 #. Menu bar item
-#: editor.ui.h:96
+#: editor.ui.h:80
 msgid "Close and Discard Changes"
 msgstr "დახურვა ცვლილებების მოცილება"
 
-#: editor.ui.h:97
+#: editor.ui.h:81
 msgid "Close the editor and discard any unsaved changes"
 msgstr "რედაქტორის დახურვა და ყველა შეუნახავი ცვლილების მოცილება"
 
 #. Menu bar item
-#: editor.ui.h:99
+#: editor.ui.h:83
 msgid "Draw"
 msgstr "ხატვა"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:101
+#: editor.ui.h:85
 msgid "Draw the selected colour to LEDs by clicking or dragging over them"
 msgstr ""
 "დახატეთ მონიშნული ფერები LED-ებზე მათზე დაწკაპუნებით ან მათზე გადათრევით"
 
 #. Menu bar item
-#: editor.ui.h:103
+#: editor.ui.h:87
 msgid "Picker"
 msgstr "ამრჩევი"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:105
+#: editor.ui.h:89
 msgid "Take an existing colour from an LED to draw with"
 msgstr "აიღეთ არსებული ფერი LED-დან, მისით დასახატად"
 
 #. Menu bar item
-#: editor.ui.h:107
+#: editor.ui.h:91
 msgid "Eraser"
 msgstr "საშლელი"
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:109
+#: editor.ui.h:93
 msgid "Erase the colour from an LED by clicking or dragging over them"
 msgstr "წაშალეთ ფერი LED-დან მასზე დაწკაპუნების ან მასზე გადათრევის საშუალებით"
 
 #. Menu bar toggle
-#: editor.ui.h:111
+#: editor.ui.h:95
 msgid "Device Graphic"
 msgstr "მოწყობილობის გრაფიკა"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:113
+#: editor.ui.h:97
 msgid ""
 "Present the LEDs as a graphical represention of the actual hardware (where "
 "available)"
@@ -537,310 +485,251 @@ msgstr ""
 "(როცა ხელმისაწვდომია)"
 
 #. Menu bar toggle
-#: editor.ui.h:115
+#: editor.ui.h:99
 msgid "Grid"
 msgstr "ბადე"
 
-#: editor.ui.h:116
+#: editor.ui.h:100
 msgid "Present the LEDs in a grid"
 msgstr "LED-ების ბადეში წარმოდგენა"
 
-#: editor.ui.h:117
+#: editor.ui.h:101
 msgid "Edit Metadata..."
 msgstr "მეტამონაცემების ჩასწორება..."
 
 #. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:119
+#: editor.ui.h:103
 msgid "Edit the name, icon and other related data for this effect"
 msgstr "ჩაასწორეთ ამ ეფექტის სახელი, ხატულა და სხვა მონაცემები"
 
-#: editor.ui.h:120
-msgid "Duplicate Layer"
-msgstr "ფენის დუბლირება"
-
-#: editor.ui.h:121
-msgid "Delete Layer"
-msgstr "ფენის წაშლა"
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:123
-msgid "Permanently delete the selected layer"
-msgstr "მონიშნული ფენის სამუდამო წაშლა"
-
-#. Keyboard Shortcut
-#: editor.ui.h:125
-msgid "Del"
-msgstr "Del"
-
-#: editor.ui.h:126
-msgid "Raise Layer"
-msgstr "ფენის აწევა"
-
-#. Keyboard Shortcut
-#: editor.ui.h:128
-msgid "Alt+Up"
-msgstr "Alt+მაღლა"
-
-#: editor.ui.h:129
-msgid "Lower Layer"
-msgstr "ფენის დაწევა"
-
-#. Keyboard Shortcut
-#: editor.ui.h:131
-msgid "Alt+Down"
-msgstr "Alt+Down"
-
 #. Menu bar item: To move LEDs in a specific direction
-#: editor.ui.h:133
+#: editor.ui.h:105
 msgid "Shift Left"
 msgstr "მარცხნივ წანაცვლება"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:135
-msgid "Push all LEDs on this layer/frame by one column to the left"
+#: editor.ui.h:107
+#, fuzzy
+msgid "Push all LEDs on this frame by one column to the left"
 msgstr "ამ ფენაში/კადრში არსებული LED-ების გადაწევა ერთი სვეტით მარცხნივ"
 
 #. Keyboard Shortcut
-#: editor.ui.h:137
+#: editor.ui.h:109
 msgid "Ctrl+Shift+Left"
 msgstr "Ctrl+Shift+მარცხნივ"
 
 #. Menu bar item: To move LEDs in a specific direction
-#: editor.ui.h:139
+#: editor.ui.h:111
 msgid "Shift Right"
 msgstr "მარჯვნივ წანაცვლება"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:141
-msgid "Push all LEDs on this layer/frame by one column to the right"
+#: editor.ui.h:113
+#, fuzzy
+msgid "Push all LEDs on this frame by one column to the right"
 msgstr "ამ ფენაში/კადრში არსებული LED-ების გადაწევა ერთი სვეტით მარჯვნივ"
 
 #. Keyboard Shortcut
-#: editor.ui.h:143
+#: editor.ui.h:115
 msgid "Ctrl+Shift+Right"
 msgstr "Ctrl+Shift+მარჯვნივ"
 
 #. Menu bar item: To move LEDs in a specific direction
-#: editor.ui.h:145
+#: editor.ui.h:117
 msgid "Shift Up"
 msgstr "ანაცვლება"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:147
-msgid "Push all LEDs on this layer/frame by one row upwards"
+#: editor.ui.h:119
+#, fuzzy
+msgid "Push all LEDs on this frame by one row upwards"
 msgstr "ამ ფენაში/კადრში არსებული LED-ების აწევა ერთი მწკრივით მაღლა"
 
 #. Keyboard Shortcut
-#: editor.ui.h:149
+#: editor.ui.h:121
 msgid "Ctrl+Shift+Up"
 msgstr "Ctrl+Shift+Up"
 
 #. Menu bar item: To move LEDs in a specific direction
-#: editor.ui.h:151
+#: editor.ui.h:123
 msgid "Shift Down"
 msgstr "Shift Down"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:153
-msgid "Push all LEDs on this layer/frame by one row downwards"
+#: editor.ui.h:125
+#, fuzzy
+msgid "Push all LEDs on this frame by one row downwards"
 msgstr "ამ ფენაში/კადრში არსებული LED-ების დაწევა ერთი მწკრივით დაბლა"
 
 #. Keyboard Shortcut
-#: editor.ui.h:155
+#: editor.ui.h:127
 msgid "Ctrl+Shift+Down"
 msgstr "Ctrl+Shift+Down"
 
-#: editor.ui.h:156
-msgid "New Layer..."
-msgstr "ახალი ფენა..."
-
-#: editor.ui.h:157
+#: editor.ui.h:128
 msgid "Zoom In"
 msgstr "გადიდება"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:159
+#: editor.ui.h:130
 msgid "Enlarge the graphic or grid in the viewport"
 msgstr "გრაფიკის ან ბადის გადიდება ხედვის წერტილში"
 
-#: editor.ui.h:160
+#: editor.ui.h:131
 msgid "Zoom Out"
 msgstr "დაპატარავება"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:162
+#: editor.ui.h:133
 msgid "Shrink the graphic or grid in the viewport"
 msgstr "გრაფიკის ან ბადის დაპატარავება ხედვის წერტილში"
 
-#: editor.ui.h:163
+#: editor.ui.h:134
 msgid "Reset Zoom"
 msgstr "გადიდების საწყისი პარამეტრები"
 
 #. Appears in the status bar when hovered
-#: editor.ui.h:165
+#: editor.ui.h:136
 msgid "Reset the size of the graphic or grid in the viewport"
 msgstr "გრაფიკის ან ბადის ზომის შეცვლა ხედვის წერტილში"
 
-#: editor.ui.h:166
+#: editor.ui.h:137
 msgid "Move Frame Left"
 msgstr "კადრის გადატანა მარცხნივ"
 
 #. Keyboard Shortcut
-#: editor.ui.h:168
+#: editor.ui.h:139
 msgid "Alt+Left"
 msgstr "Alt+მარცხნივ"
 
-#: editor.ui.h:169
+#: editor.ui.h:140
 msgid "Move Frame Right"
 msgstr "კადრის გადატანა მარჯვნივ"
 
 #. Keyboard Shortcut
-#: editor.ui.h:171
+#: editor.ui.h:142
 msgid "Alt+Right"
 msgstr "Alt+მარჯვნივ"
 
-#: editor.ui.h:172 main.ui.h:23 polychromatic/controller/devices.py:788
-#: polychromatic/controller/devices.py:845
-#: polychromatic/controller/devices.py:849
-#: polychromatic/controller/devices.py:884
-#: polychromatic/controller/devices.py:902
-#: polychromatic/controller/menubar.py:214
+#: editor.ui.h:143
 msgid "Online Help"
 msgstr "ონლაინ დახმარება"
 
-#: editor.ui.h:173 main.ui.h:27 polychromatic/controller/menubar.py:232
-#: polychromatic/controller/menubar.py:458
+#: editor.ui.h:144
 msgid "Website"
 msgstr "ვებგვერდი"
 
-#: editor.ui.h:174 main.ui.h:30 polychromatic/controller/menubar.py:236
+#: editor.ui.h:145
 msgid "What's New?"
 msgstr "რა არის ახალი?"
 
-#: editor.ui.h:175 main.ui.h:24
+#: editor.ui.h:146
 msgid "Report a Bug"
 msgstr "შეცდომის პატაკი"
 
-#: editor.ui.h:176 main.ui.h:26 polychromatic/controller/menubar.py:244
-#: polychromatic/controller/menubar.py:336
+#: editor.ui.h:147
 msgid "Donate"
 msgstr "შემოწირულობა"
 
-#: editor.ui.h:177 main.ui.h:28
+#: editor.ui.h:148
 msgid "About"
 msgstr "პროგრამის შესახებ"
 
-#: editor.ui.h:178
-msgid "Edit Triggers..."
-msgstr "ტრიგერების ჩასწორება..."
-
-#. Appears as a tooltip or in the status bar when hovered
-#: editor.ui.h:180
-msgid ""
-"Configure automation for this effect, such as time of day, or when a process "
-"is running"
-msgstr ""
-"მიუთითეთ ამ ეფექტის ავტომატიზაცია. როგორიცაა დღის დრო, ან როცა პროცესი "
-"გაშვებულია"
-
-#: editor.ui.h:181
+#: editor.ui.h:149
 msgid "New Frame"
 msgstr "ახალი კადრი"
 
-#: editor.ui.h:182 polychromatic/controller/editor.py:1522
+#: editor.ui.h:150
 msgid "Delete Frame"
 msgstr "კადრის წაშლა"
 
-#: editor.ui.h:183
+#: editor.ui.h:151
 msgid "Clone Frame"
 msgstr "კადრის დუბლირება"
 
-#: editor.ui.h:184
+#: editor.ui.h:152
 msgid "Start playback"
 msgstr "დაკვრის დაწყება"
 
-#. Button to stop all background tasks
-#: editor.ui.h:185 procviewer.ui.h:11
+#: editor.ui.h:153
 msgid "Stop"
 msgstr "გაჩერება"
 
-#: editor.ui.h:186
+#: editor.ui.h:154
 msgid "Pause playback"
 msgstr "დაკვრის შეჩერება"
 
 #. Keyboard Shortcut
-#: editor.ui.h:188 polychromatic/backends/openrazer.py:507
-#: polychromatic/backends/openrazer.py:849
+#: editor.ui.h:156
 msgid "Left"
 msgstr "მარცხნივ"
 
 #. Keyboard Shortcut
-#: editor.ui.h:190 polychromatic/backends/openrazer.py:509
-#: polychromatic/backends/openrazer.py:847
+#: editor.ui.h:158
 msgid "Right"
 msgstr "მარჯვნივ"
 
 #. Keyboard Shortcut
-#: editor.ui.h:192
+#: editor.ui.h:160
 msgid "Home"
 msgstr "დასაწყისში"
 
 #. Keyboard Shortcut
-#: editor.ui.h:194
+#: editor.ui.h:162
 msgid "End"
 msgstr "ბოლო"
 
-#: editor.ui.h:195
+#: editor.ui.h:163
 msgid "Show Key Labels"
 msgstr "ღილაკის ჭდეების ჩვენება"
 
-#: editor.ui.h:196
+#: editor.ui.h:164
 msgid "Show or hide the labels and symbols on keys"
 msgstr "ღილაკებზე ჭდეების და სიმბოლოების ჩვენება ან დამალვა"
 
-#: editor.ui.h:197
+#: editor.ui.h:165
 msgid "Open Colour Picker"
 msgstr "ფერის ამრჩევის გახსნა"
 
-#: editor.ui.h:198
+#: editor.ui.h:166
 msgid "Increase Hue"
 msgstr "ტონის აწევა"
 
-#: editor.ui.h:199
+#: editor.ui.h:167
 msgid ""
 "Changes the HSL attribute for the current colour. Useful for blending "
 "colours!"
 msgstr "ცვლის მიმდინარე ფერის HSL ატრიბუტს. გამოსადეგია ფერების მისაბმელად!"
 
-#: editor.ui.h:200
+#: editor.ui.h:168
 msgid "Decrease Hue"
 msgstr "ტონის შემცირება"
 
-#: editor.ui.h:201
+#: editor.ui.h:169
 msgid "Increase Saturation"
 msgstr "გაჯერებულობის გაზრდა"
 
-#: editor.ui.h:202
+#: editor.ui.h:170
 msgid "Decrease Saturation"
 msgstr "გაჯერებულობის შემცირება"
 
-#: editor.ui.h:203
+#: editor.ui.h:171
 msgid "Increase Lightness"
 msgstr "განათებულობის გაზრდა"
 
-#: editor.ui.h:204
+#: editor.ui.h:172
 msgid "Decrease Lightness"
 msgstr "განათებულობის შემცირება"
 
-#: editor.ui.h:205
+#: editor.ui.h:173
 msgid "Edit Saved Colours"
 msgstr "შენახული ფერების ჩასწორება"
 
-#: editor.ui.h:206 polychromatic/controller/editor.py:1465
+#: editor.ui.h:174
 msgid "Modify or reorder your saved colours"
 msgstr "თქვენი შენახული ფერების შეცვლა და გადალაგება"
 
-#: effect-metadata-editor.ui.h:1 polychromatic/controller/effects.py:350
+#: effect-metadata-editor.ui.h:1
 msgid "Edit Metadata"
 msgstr "მეტამონაცემების ჩასწორება"
 
@@ -848,7 +737,7 @@ msgstr "მეტამონაცემების ჩასწორებ�
 msgid "Effect Details"
 msgstr "ეფექტის დეტალები"
 
-#: effect-metadata-editor.ui.h:3 polychromatic/controller/devices.py:1054
+#: effect-metadata-editor.ui.h:3
 msgid "Name"
 msgstr "სახელი"
 
@@ -856,19 +745,19 @@ msgstr "სახელი"
 msgid "Author"
 msgstr "ავტორი"
 
-#: effect-metadata-editor.ui.h:5 preferences.ui.h:45
+#: effect-metadata-editor.ui.h:5
 msgid "Icon"
 msgstr "ხატულა"
 
-#: effect-metadata-editor.ui.h:6 polychromatic/controller/effects.py:328
+#: effect-metadata-editor.ui.h:6
 msgid "Summary"
 msgstr "შეჯამება"
 
-#: effect-metadata-editor.ui.h:7 polychromatic/controller/devices.py:1053
+#: effect-metadata-editor.ui.h:7
 msgid "Hardware"
 msgstr "აპარატურა"
 
-#: effect-metadata-editor.ui.h:8 procviewer.ui.h:6
+#: effect-metadata-editor.ui.h:8
 msgid "Device"
 msgstr "მოწყობილობა"
 
@@ -893,8 +782,7 @@ msgstr "მინიატურა"
 msgid "Heads up! Animated GIFs are not supported by all desktop environments."
 msgstr "ანიმირებული GIF-ები ყველა სამუშაო გარემოს მიერ მხარდაჭერილი არაა."
 
-#: icon-picker.ui.h:3 polychromatic/controller/procviewer.py:163
-#: preferences.ui.h:37
+#: icon-picker.ui.h:3
 msgid "Tray Applet"
 msgstr "ხატულა სისტემის საათთან"
 
@@ -933,7 +821,7 @@ msgstr ""
 "LED-ი ფიზიკურ მოწყობილობაზე გაანათოთ."
 
 #. Generic loading text
-#: loading.ui.h:2 polychromatic/controller/procviewer.py:105
+#: loading.ui.h:2
 msgid "Please wait..."
 msgstr "გთხოვთ, მოითმინოთ..."
 
@@ -941,165 +829,152 @@ msgstr "გთხოვთ, მოითმინოთ..."
 msgid "Polychromatic"
 msgstr "Polychromatic"
 
-#: main.ui.h:2 polychromatic/controller/devices.py:68 preferences.ui.h:13
+#: main.ui.h:2
 msgid "Devices"
 msgstr "მოწყობილობა"
 
-#: main.ui.h:3 polychromatic/controller/devices.py:983
-#: polychromatic/controller/effects.py:33 preferences.ui.h:25
+#: main.ui.h:3
 msgid "Effects"
 msgstr "ეფექტები"
 
-#: main.ui.h:4 polychromatic/controller/presets.py:25 preferences.ui.h:26
-msgid "Presets"
-msgstr "პრესეტები"
-
-#: main.ui.h:5 preferences.ui.h:27
-msgid "Triggers"
-msgstr "ტრიგერები"
-
 #. Heading containing buttons for the specific feature
-#: main.ui.h:7
+#: main.ui.h:5
 msgid "Tasks"
 msgstr "Tasks"
 
 #. Button to a section for activating settings to all devices
-#: main.ui.h:9
+#: main.ui.h:7
 msgid "Apply to All"
 msgstr "ყველაზე გადატარება"
 
-#: main.ui.h:10
+#: main.ui.h:8
 msgid "Close Application"
 msgstr "აპლიკაციის დახურვა"
 
 #. The & character is for keyboard navigation (when holding the ALT key)
-#: main.ui.h:18
+#: main.ui.h:16
 msgid "&Tools"
 msgstr "&ხელსაწყოები"
 
-#: main.ui.h:19
+#: main.ui.h:17
 msgid "OpenRazer"
 msgstr "OpenRazer"
 
-#: main.ui.h:22
+#: main.ui.h:20
 msgid "New Effect..."
 msgstr "ახალი ეფექტი..."
 
-#: main.ui.h:25 polychromatic/controller/menubar.py:159
+#: main.ui.h:23
 msgid "Hide Menu Bar"
 msgstr "მენიუს ზოლის დამალვა"
 
-#: main.ui.h:29
+#: main.ui.h:27
 msgid "Quit"
 msgstr "გასვლა"
 
-#: main.ui.h:31
+#: main.ui.h:29
 msgid "Restart Daemon"
 msgstr "დემონის გადატვირთვა"
 
-#: main.ui.h:32
+#: main.ui.h:30
 msgid "Open Log..."
 msgstr "ჟურნალის ნახვა..."
 
-#: main.ui.h:33
+#: main.ui.h:31
 msgid "Configure..."
 msgstr "კონფიგურაცია..."
 
-#: main.ui.h:34
+#: main.ui.h:32
 msgid "About OpenRazer"
 msgstr "OpenRazer-ის შესახებ"
 
-#: main.ui.h:35
-msgid "New Preset..."
-msgstr "ახალი პრესეტი..."
-
-#: main.ui.h:36
-msgid "New Preset from Current Devices..."
-msgstr "ახალი პრესეტი მიმდინარე მოწყობილობებიდან..."
-
-#: main.ui.h:37
+#: main.ui.h:33
 msgid "Restart Tray Applet"
 msgstr "საათთან ხატულის გადატვირთვა"
 
-#: main.ui.h:38
+#: main.ui.h:34
 msgid "View Background Tasks"
 msgstr "ფონური ამოცანების ნახვა"
 
-#: main.ui.h:39
+#: main.ui.h:35
 msgid "Keep the Menu Bar"
 msgstr "მენიუს ზოლის დატოვება"
 
-#: main.ui.h:40
-msgid "Duplicate"
-msgstr "დუბლიკაცია"
-
-#: main.ui.h:42 preferences.ui.h:1
+#: main.ui.h:36
 msgid "Preferences"
 msgstr "მორგება"
 
-#: main.ui.h:43 polychromatic/controller/devices.py:780
-#: polychromatic/controller/devices.py:794
-#: polychromatic/controller/devices.py:878
-#: polychromatic/controller/devices.py:896
+#: main.ui.h:37
 msgid "Troubleshoot"
 msgstr "პრობლემების პოვნა"
 
-#: main.ui.h:44 procviewer.ui.h:7
+#: main.ui.h:38
 msgid "Refresh"
 msgstr "განახლება"
 
-#: main.ui.h:45
-msgid "Import Effect..."
-msgstr "ეფექტის შემოტანა..."
-
-#: main.ui.h:46 polychromatic/controller/menubar.py:187
+#: main.ui.h:39
 msgid "Force Refresh"
 msgstr "ძალით განახლება"
 
-#: new-effect.ui.h:1 polychromatic/controller/effects.py:41
-#: polychromatic/controller/effects.py:76
-#: polychromatic/controller/effects.py:104
-#: polychromatic/controller/effects.py:533
-#: polychromatic/controller/effects.py:549
-msgid "New Effect"
-msgstr "ახალი ეფექტი"
+#: main.ui.h:40
+msgid "Translate"
+msgstr ""
 
-#. Shown when creating a new effect
-#: new-effect.ui.h:3
-msgid "Please choose the type of effect to create."
-msgstr "აირჩიეთ შესაქმნელი ეფექტის ტიპი."
+#: app.polychromatic.controller.metainfo.xml.in:6
+msgid "RGB lighting management software for OpenRazer"
+msgstr ""
 
-#: new-effect.ui.h:4
-msgid "Create simple effects using a layer-based system"
-msgstr "შექმენით მარტივი ეფექტები ფენების სისტემით"
+#: app.polychromatic.controller.metainfo.xml.in:31
+msgid ""
+"Polychromatic is a front-end for configuring Razer peripherals: keyboards, "
+"mice, keypads, headsets, laptops and more!"
+msgstr ""
 
-#. Button when creating a new effect
-#: new-effect.ui.h:6 polychromatic/controller/effects.py:299
-msgid "Layered"
-msgstr "ფენებიანი"
+#: app.polychromatic.controller.metainfo.xml.in:35
+msgid ""
+"The application utilizes the effects and settings available on the firmware, "
+"including DPI, polling rate, brightness and device-specific hardware "
+"functions like Game Mode. It can view device information like firmware "
+"version, serial number, battery levels and can test individually addressable "
+"LEDs."
+msgstr ""
 
-#: new-effect.ui.h:7
-msgid "Create an animated (or static) using frames and pixels"
-msgstr "შექმენით ანიმაცია (ან სტატიკა) კადრებითა და პიქსელებით"
+#: app.polychromatic.controller.metainfo.xml.in:42
+msgid ""
+"Create your own lighting effects and animations using the effect editor. "
+"Great for key mapping a game, application or for ambiance."
+msgstr ""
 
-#. Button when creating a new effect
-#: new-effect.ui.h:9 polychromatic/controller/effects.py:301
-msgid "Sequence"
-msgstr "მიმდევრობა"
+#: app.polychromatic.controller.metainfo.xml.in:46
+msgid ""
+"Requires OpenRazer to be installed on the host distribution. Device support "
+"is dependant on the version of OpenRazer installed."
+msgstr ""
 
-#: new-effect.ui.h:10
-msgid "Write the effect using the Python programming language"
-msgstr "დაწერეთ ეფექტი პროგრამირების ენაში Python"
+#: app.polychromatic.controller.metainfo.xml.in:55
+msgid "The Devices tab showing the current keyboard effect"
+msgstr ""
 
-#. Button when creating a new effect
-#: new-effect.ui.h:12 polychromatic/controller/effects.py:300
-msgid "Script"
-msgstr "სკრიპტი"
+#: app.polychromatic.controller.metainfo.xml.in:59
+msgid "Drawing a custom effect in the Effect Editor"
+msgstr ""
 
-#. Shown when creating a new effect
-#: new-effect.ui.h:14
-msgid "Hover for more details"
-msgstr "მეტი დეტალისთვის გადაატარეთ თაგუნა"
+#: app.polychromatic.controller.metainfo.xml.in:63
+msgid "DPI and firmware options for a connected mouse"
+msgstr ""
+
+#: app.polychromatic.controller.metainfo.xml.in:67
+msgid "The Effects tab showing a custom effect"
+msgstr ""
+
+#: app.polychromatic.controller.metainfo.xml.in:76
+msgid "Settings"
+msgstr ""
+
+#: app.polychromatic.controller.metainfo.xml.in:77
+#, fuzzy
+msgid "HardwareSettings"
+msgstr "აპარატურა"
 
 #: openrazer-config.ui.h:1
 msgid "OpenRazer Configuration"
@@ -1150,23 +1025,32 @@ msgid "minute(s)"
 msgstr "წუთი"
 
 #: openrazer-config.ui.h:17
-msgid "Restore last used settings on daemon start"
+#, fuzzy
+msgid "Restore software settings on device connect"
 msgstr "დემონის გაშვებისას ბოლოს გამოყენებული პარამეტრების აღდგენა"
 
 #: openrazer-config.ui.h:18
 msgid ""
-"Disabling this may cause the current hardware effect to be misrepresented. "
-"This is dependent on the device's firmware."
+"Enabling this ensures the last used settings are set on the hardware. When "
+"disabled, the device is responsible to retain settings across power cycles."
 msgstr ""
-"ამის გათიშვამ, შეიძლება, მიმდინარე აპარატურული ეფექტების არასწორი მუშაობა "
-"გამოწვიოს. ეს მოწყობილობის მიკროკოდზეა დამოკიდებული."
+
+#: openrazer-config.ui.h:19
+msgid "My device doesn't restore effects properly"
+msgstr ""
+
+#: openrazer-config.ui.h:20
+msgid ""
+"If your device doesn't restore the last selected effect in Linux after using "
+"the official Razer Synapse driver in Windows, try this option."
+msgstr ""
 
 #. Tab button for configuring OpenRazer
-#: openrazer-config.ui.h:20
+#: openrazer-config.ui.h:22
 msgid "Client"
 msgstr "კლიენტი"
 
-#: openrazer-config.ui.h:21
+#: openrazer-config.ui.h:23
 msgid ""
 "These settings will be used by Polychromatic when interfacing with the "
 "OpenRazer daemon."
@@ -1175,353 +1059,685 @@ msgstr ""
 "გამოიყენება."
 
 #. Label for configuring OpenRazer
-#: openrazer-config.ui.h:23
+#: openrazer-config.ui.h:25
 msgid "Ripple Refresh Rate"
 msgstr "განახლების სიხშირე"
 
 #. Suffix for a spinner control
-#: openrazer-config.ui.h:25
+#: openrazer-config.ui.h:27
 msgid "seconds"
 msgstr "წამი"
 
-#: polychromatic/backends/openrazer.py:409
-#: polychromatic/controller/devices.py:1097
-#: polychromatic/controller/devices.py:1411
+#: polychromatic/backends/openrazer.py:442
 msgid "DPI"
 msgstr "DPI"
 
-#: polychromatic/backends/openrazer.py:487
+#: polychromatic/backends/openrazer.py:520
 msgid "Scroll Wheel"
 msgstr "თაგუნას ბორბალი"
 
-#: polychromatic/backends/openrazer.py:493
+#: polychromatic/backends/openrazer.py:526
 msgid "Logo"
 msgstr "ლოგო"
 
-#: polychromatic/backends/openrazer.py:497
+#: polychromatic/backends/openrazer.py:530
 msgid "Hex Ring"
 msgstr "Hex Ring"
 
-#: polychromatic/backends/openrazer.py:501
+#: polychromatic/backends/openrazer.py:534
 msgid "Laptop Lid"
 msgstr "ლეპტოპის თავსახური"
 
-#: polychromatic/backends/openrazer.py:511
+#: polychromatic/backends/openrazer.py:544
 msgid "Backlight"
 msgstr "გამოკვეთა"
 
-#: polychromatic/backends/openrazer.py:513
+#: polychromatic/backends/openrazer.py:546
 msgid "Charging"
 msgstr "იტენება"
 
-#: polychromatic/backends/openrazer.py:515
+#: polychromatic/backends/openrazer.py:548
 msgid "Fast Charging"
 msgstr "სწრაფი დატენვა"
 
-#: polychromatic/backends/openrazer.py:517
+#: polychromatic/backends/openrazer.py:550
 msgid "Fully Charging"
 msgstr "სრული დატენვა"
 
-#: polychromatic/backends/openrazer.py:689
-#: polychromatic/backends/openrazer.py:708
-#: polychromatic/controller/devices.py:982
+#: polychromatic/backends/openrazer.py:729
+#: polychromatic/backends/openrazer.py:748
 msgid "Brightness"
 msgstr "სიკაშკაშე"
 
-#: polychromatic/backends/openrazer.py:712
-#: polychromatic/backends/openrazer.py:779
+#: polychromatic/backends/openrazer.py:752
+#: polychromatic/backends/openrazer.py:826
 msgid "On"
 msgstr "ჩართ"
 
-#: polychromatic/backends/openrazer.py:713
-#: polychromatic/backends/openrazer.py:759
+#: polychromatic/backends/openrazer.py:753
+#: polychromatic/backends/openrazer.py:802
 msgid "Off"
 msgstr "გამორთულია"
 
-#. Preferences Label
-#: polychromatic/backends/openrazer.py:714 preferences.ui.h:39
+#: polychromatic/backends/openrazer.py:754
 msgid "Enabled"
 msgstr "ჩაირთო"
 
-#: polychromatic/backends/openrazer.py:799
-#: polychromatic/controller/editor.py:853
+#: polychromatic/backends/openrazer.py:846
 msgid "Spectrum"
 msgstr "სპექტრი"
 
-#: polychromatic/backends/openrazer.py:823
-#: polychromatic/controller/editor.py:852
+#: polychromatic/backends/openrazer.py:870
 msgid "Wave"
 msgstr "ტალღა"
 
-#: polychromatic/backends/openrazer.py:835
+#: polychromatic/backends/openrazer.py:882
 msgid "Up"
 msgstr "მაღლა"
 
-#: polychromatic/backends/openrazer.py:837
+#: polychromatic/backends/openrazer.py:884
 msgid "Down"
 msgstr "ქვემოთ"
 
-#: polychromatic/backends/openrazer.py:841
+#: polychromatic/backends/openrazer.py:888
+#: polychromatic/backends/openrazer.py:927
 msgid "Clockwise"
 msgstr "საათის ისრის მიმართულებით"
 
-#: polychromatic/backends/openrazer.py:843
+#: polychromatic/backends/openrazer.py:890
+#: polychromatic/backends/openrazer.py:933
 msgid "Anti-clockwise"
 msgstr "საათის ისრის მოძრაობის საწინააღმდეგო მიმართულებით"
 
-#: polychromatic/backends/openrazer.py:885
+#: polychromatic/backends/openrazer.py:922
+msgid "Wheel"
+msgstr ""
+
+#: polychromatic/backends/openrazer.py:969
 msgid "Ripple"
 msgstr "ჭავლი"
 
-#: polychromatic/backends/openrazer.py:891
-#: polychromatic/backends/openrazer.py:1073
-#: polychromatic/backends/openrazer.py:1177
+#: polychromatic/backends/openrazer.py:975
+#: polychromatic/backends/openrazer.py:1162
+#: polychromatic/backends/openrazer.py:1266
 msgid "Random"
 msgstr "შემთხვევითი"
 
-#: polychromatic/backends/openrazer.py:898
-#: polychromatic/backends/openrazer.py:1087
-#: polychromatic/backends/openrazer.py:1186
+#: polychromatic/backends/openrazer.py:982
+#: polychromatic/backends/openrazer.py:1176
+#: polychromatic/backends/openrazer.py:1275
 msgid "Single"
 msgstr "ერთი"
 
-#: polychromatic/backends/openrazer.py:930
+#: polychromatic/backends/openrazer.py:1014
 msgid "Reactive"
 msgstr "რეაქტიული"
 
-#: polychromatic/backends/openrazer.py:935
+#: polychromatic/backends/openrazer.py:1019
 msgid "Fast (0.5s)"
 msgstr "ჩქარი (0.5წმ)"
 
-#: polychromatic/backends/openrazer.py:941
+#: polychromatic/backends/openrazer.py:1025
 msgid "Medium (1s)"
 msgstr "საშუალო (1წმ)"
 
-#: polychromatic/backends/openrazer.py:947
+#: polychromatic/backends/openrazer.py:1031
 msgid "Slow (1.5s)"
 msgstr "ნელი (1.5წმ)"
 
-#: polychromatic/backends/openrazer.py:952
+#: polychromatic/backends/openrazer.py:1036
 msgid "Very Slow (2s)"
 msgstr "ძალიან ნელი (2წმ)"
 
-#: polychromatic/backends/openrazer.py:985
+#: polychromatic/backends/openrazer.py:1069
 msgid "Blinking"
 msgstr "ციმციმი"
 
-#: polychromatic/backends/openrazer.py:1010
-#: polychromatic/backends/openrazer.py:1265
-#: polychromatic/controller/editor.py:849
+#: polychromatic/backends/openrazer.py:1094
+#: polychromatic/backends/openrazer.py:1354
 msgid "Static"
 msgstr "სტატიკური"
 
-#: polychromatic/backends/openrazer.py:1067 tests/internals.py:39
+#: polychromatic/backends/openrazer.py:1156
 msgid "Breath"
 msgstr "სუნთქვა"
 
-#: polychromatic/backends/openrazer.py:1080
+#: polychromatic/backends/openrazer.py:1169
 msgid "Mono"
 msgstr "მონო"
 
-#: polychromatic/backends/openrazer.py:1096
-#: polychromatic/backends/openrazer.py:1197
+#: polychromatic/backends/openrazer.py:1185
+#: polychromatic/backends/openrazer.py:1286
 msgid "Dual"
 msgstr "ორმაგი"
 
-#: polychromatic/backends/openrazer.py:1104
+#: polychromatic/backends/openrazer.py:1193
 msgid "Triple"
 msgstr "სამმაგი"
 
-#: polychromatic/backends/openrazer.py:1163
+#: polychromatic/backends/openrazer.py:1252
 msgid "Starlight"
 msgstr "ვარსკვლავთნათება"
 
-#: polychromatic/backends/openrazer.py:1167
+#: polychromatic/backends/openrazer.py:1256
 msgid "Fast"
 msgstr "სწრაფი"
 
-#: polychromatic/backends/openrazer.py:1168
+#: polychromatic/backends/openrazer.py:1257
 msgid "Medium"
 msgstr "საშუალო"
 
-#: polychromatic/backends/openrazer.py:1169
+#: polychromatic/backends/openrazer.py:1258
 msgid "Slow"
 msgstr "ნელი"
 
-#: polychromatic/backends/openrazer.py:1261
+#: polychromatic/backends/openrazer.py:1350
 msgid "Pulsate"
 msgstr "პულსაცია"
 
-#: polychromatic/backends/openrazer.py:1299
+#: polychromatic/backends/openrazer.py:1388
 msgid "X Hz (Y msec latency)"
 msgstr "X ჰც (Y მწმ დაყოვნება)"
 
-#: polychromatic/backends/openrazer.py:1328
+#: polychromatic/backends/openrazer.py:1417
 msgid "Poll Rate"
 msgstr "გამოთხოვის სიხშირე"
 
-#: polychromatic/backends/openrazer.py:1349
+#: polychromatic/backends/openrazer.py:1438
 msgid "Game Mode"
 msgstr "თამაშის რეჟიმი"
 
-#: polychromatic/backends/openrazer.py:1350
+#: polychromatic/backends/openrazer.py:1439
 msgid "Disable Alt+Tab, Alt+F4 and Win keys"
 msgstr "Alt+Tab, Alt+F4 და Win ღილაკების გათიშვა"
 
-#: polychromatic/backends/openrazer.py:1393
+#: polychromatic/backends/openrazer.py:1483
 msgid "Sleep mode after"
 msgstr "ძილი დროის შემდეგ"
 
-#: polychromatic/backends/openrazer.py:1395
+#: polychromatic/backends/openrazer.py:1485
 msgid "minute"
 msgstr "წუთი"
 
-#: polychromatic/backends/openrazer.py:1396
+#: polychromatic/backends/openrazer.py:1486
 msgid "minutes"
 msgstr "წუთი"
 
-#: polychromatic/backends/openrazer.py:1428
+#: polychromatic/backends/openrazer.py:1519
 msgid "Enter low power at"
 msgstr "დამჯდარი ელემენტის რეჟიმი"
 
-#: polychromatic/backends/openrazer.py:1443
+#: polychromatic/backends/openrazer.py:1534
 msgid "Tactile"
 msgstr "სენსორული"
 
-#: polychromatic/backends/openrazer.py:1448
+#: polychromatic/backends/openrazer.py:1539
 msgid "Free Spin"
 msgstr "Free Spin"
 
-#: polychromatic/backends/openrazer.py:1464
+#: polychromatic/backends/openrazer.py:1555
 msgid "Scroll Mode"
 msgstr "ჩოჩიის რეჟიმი"
 
-#: polychromatic/backends/openrazer.py:1484
+#: polychromatic/backends/openrazer.py:1575
 msgid "Scroll Acceleration"
 msgstr "გადახვევის აჩქარება"
 
-#: polychromatic/backends/openrazer.py:1486
+#: polychromatic/backends/openrazer.py:1577
 msgid "Enable scroll acceleration"
 msgstr "გადახვევის აჩქარების ჩართვა"
 
-#: polychromatic/backends/openrazer.py:1504
+#: polychromatic/backends/openrazer.py:1595
 msgid "Smart Reel"
 msgstr "Smart Reel"
 
-#: polychromatic/backends/openrazer.py:1506
+#: polychromatic/backends/openrazer.py:1597
 msgid "Enable smart reel"
 msgstr "Smart reel-ის ჩართვა"
 
-#: polychromatic/backends/openrazer.py:1518
+#: polychromatic/backends/openrazer.py:1609
 msgid "Typing (Increased debounce delay)"
 msgstr "კრეფა (გაზრდილი ღილაკის ამოწევის დაყოვნება)"
 
-#: polychromatic/backends/openrazer.py:1523
+#: polychromatic/backends/openrazer.py:1614
 msgid "Gaming (Faster triggering)"
 msgstr "გამაში (უფრო სწრაფი ტრიგერი)"
 
-#: polychromatic/backends/openrazer.py:1539
+#: polychromatic/backends/openrazer.py:1630
 msgid "Optimise for"
 msgstr "ოპტიმიზაცა"
 
-#: polychromatic/common.py:129
+#: polychromatic-cli:50
+msgid ""
+"polychromatic-cli is deprecated and will be removed in a future release."
+msgstr ""
+
+#: polychromatic-cli:51
+#, fuzzy
+msgid "For more details:"
+msgstr "მეტი დეტალისთვის გადაატარეთ თაგუნა"
+
+#: polychromatic-cli:131
+msgid "These arguments can be specified"
+msgstr ""
+
+#: polychromatic-cli:166
+msgid "No arguments passed."
+msgstr ""
+
+#: polychromatic-cli:167
+msgid "Type polychromatic-cli --help to see possible combinations."
+msgstr ""
+
+#: polychromatic-cli:186
+msgid "Select the device by form factor. If omitted, use all devices"
+msgstr ""
+
+#: polychromatic-cli:194
+msgid "Select a device by name"
+msgstr ""
+
+#: polychromatic-cli:198
+msgid "Select a device by serial number"
+msgstr ""
+
+#: polychromatic-cli:203
+msgid "List connected device(s) and their zone(s)"
+msgstr ""
+
+#: polychromatic-cli:207
+msgid "List all possible combinations for selected device(s)"
+msgstr ""
+
+#: polychromatic-cli:212
+msgid ""
+"Make change to specified zone(s). Comma separated. If omitted, use all "
+"available zones"
+msgstr ""
+
+#: polychromatic-cli:216
+msgid "Set option on the device"
+msgstr ""
+
+#: polychromatic-cli:220
+msgid "Set parameter for the option (if applicable)"
+msgstr ""
+
+#: polychromatic-cli:224
+msgid "Set colours in hex format (#RRGGBB). Comma separated"
+msgstr ""
+
+#: polychromatic-cli:228
+msgid "Set custom (software) effect by name or path"
+msgstr ""
+
+#: polychromatic-cli:232
+msgid "To set hardware effects, use --option (-o) instead"
+msgstr ""
+
+#: polychromatic-cli:236
+msgid "Set dots per inch."
+msgstr ""
+
+#: polychromatic-cli:241
+msgid "Print program version and exit"
+msgstr ""
+
+#: polychromatic-cli:245
+msgid "Show this help message and exit"
+msgstr ""
+
+#: polychromatic-cli:249
+msgid "Do not print with pretty columns"
+msgstr ""
+
+#: polychromatic-cli:253
+msgid "Force a specific language, e.g. de_DE"
+msgstr ""
+
+#: polychromatic-cli:257
+msgid "Output additional data and debug messages"
+msgstr ""
+
+#: polychromatic-cli:262
+msgid "Available Options"
+msgstr ""
+
+#: polychromatic-cli:294
+#, fuzzy
+msgid "No backends available."
+msgstr "ჩატვირთული უკანაბოლოების გარეშე"
+
+#: polychromatic-cli:305
+msgid "Could not find a device with this name:"
+msgstr ""
+
+#: polychromatic-cli:313
+msgid "Could not find a device with this serial:"
+msgstr ""
+
+#: polychromatic-cli:319
+msgid "No devices found that match this form factor:"
+msgstr ""
+
+#: polychromatic-cli:320
+msgid "Avaliable form factors:"
+msgstr ""
+
+#: polychromatic-cli:330
+#, fuzzy
+msgid "No devices connected."
+msgstr "მოწყობილობები მიერთებული არაა"
+
+#: polychromatic-cli:340
+msgid "Form Factor"
+msgstr "ზომა"
+
+#: polychromatic-cli:341 polychromatic-cli:379
+msgid "Serial"
+msgstr "სერიული"
+
+#: polychromatic-cli:342
+msgid "Zones"
+msgstr "ზონები"
+
+#: polychromatic-cli:355
+#, fuzzy
+msgid "Unrecognised:"
+msgstr "უცნობი"
+
+#: polychromatic-cli:382
+msgid "Firmware Version"
+msgstr "მიკროკოდის ვერსია"
+
+#: polychromatic-cli:385
+msgid "Keyboard Layout"
+msgstr "კლავიატურის განლაგება"
+
+#: polychromatic-cli:388
+#, fuzzy
+msgid "row"
+msgstr "1 მწკრივი"
+
+#: polychromatic-cli:388
+#, fuzzy
+msgid "rows"
+msgstr "2 მწკრივი"
+
+#: polychromatic-cli:389
+#, fuzzy
+msgid "column"
+msgstr "1 სვეტი"
+
+#: polychromatic-cli:389
+#, fuzzy
+msgid "columns"
+msgstr "2 სვეტი"
+
+#: polychromatic-cli:392 polychromatic-cli:395 polychromatic-cli:398
+msgid "Custom Effects"
+msgstr "მომხმარებლის ეფექტები"
+
+#: polychromatic-cli:392
+#, fuzzy
+msgid "Unsupported"
+msgstr "მხარდაჭერილი"
+
+#: polychromatic-cli:395
+msgid "Yes"
+msgstr "დიახ"
+
+#: polychromatic-cli:398
+msgid "Yes, Limited RGB"
+msgstr ""
+
+#: polychromatic-cli:403
+msgid "Unknown"
+msgstr "უცნობი"
+
+#: polychromatic-cli:414
+msgid "Battery"
+msgstr "ელემენტი"
+
+#: polychromatic-cli:422
+msgid "Supports DPI (--dpi) between 1 and 2"
+msgstr ""
+
+#: polychromatic-cli:426
+#, fuzzy
+msgid "Zone"
+msgstr "ზონები"
+
+#: polychromatic-cli:427
+#, fuzzy
+msgid "Option"
+msgstr "პარამეტრის ID"
+
+#: polychromatic-cli:428
+msgid "Parameters"
+msgstr "პარამეტრები"
+
+#: polychromatic-cli:472
+msgid "DPI is not supported. Or, it may need to be set using -o/--option."
+msgstr ""
+
+#: polychromatic-cli:478
+msgid "DPI too high:"
+msgstr ""
+
+#: polychromatic-cli:478
+msgid "Maximum"
+msgstr "მაქსიმუმი"
+
+#: polychromatic-cli:482
+#, fuzzy
+msgid "DPI too low:"
+msgstr "DPI კონტროლი"
+
+#: polychromatic-cli:482
+msgid "Minimum"
+msgstr "მინიმუმი"
+
+#: polychromatic-cli:497
+msgid "Failed to set DPI due to an error:"
+msgstr ""
+
+#: polychromatic-cli:523
+#, fuzzy
+msgid "Unable to locate the effect '[]'"
+msgstr ""
+"სამუდამოდ წავშალო ეს ეფექტი?\n"
+"'[]'"
+
+#: polychromatic-cli:555
+msgid "3 byte hexadecimal values are unsupported."
+msgstr ""
+
+#: polychromatic-cli:558
+msgid "Colour [] is not a valid hex value."
+msgstr ""
+
+#: polychromatic-cli:565
+msgid ""
+"Please specify --option (-o). Use --list-options (-k) to view available "
+"combinations."
+msgstr ""
+
+#: polychromatic-cli:603
+msgid "Failed to set option"
+msgstr ""
+
+#: polychromatic-cli:620
+msgid "No such zone"
+msgstr ""
+
+#: polychromatic-cli:626
+msgid "No such option"
+msgstr ""
+
+#: polychromatic-cli:632
+msgid "Missing --colours (-c) for option"
+msgstr ""
+
+#: polychromatic-cli:636 polychromatic-cli:665
+msgid "Too many colours specified. Ignoring excess."
+msgstr ""
+
+#: polychromatic-cli:639
+msgid "Insufficient --colours (-c) for option"
+msgstr ""
+
+#: polychromatic-cli:640 polychromatic-cli:669
+#, fuzzy
+msgid "Required colours:"
+msgstr "შენახული ფერები"
+
+#: polychromatic-cli:650 polychromatic-cli:677 polychromatic-cli:692
+msgid "Missing --parameter (-p) for option"
+msgstr ""
+
+#: polychromatic-cli:651 polychromatic-cli:656 polychromatic-cli:678
+#: polychromatic-cli:687 polychromatic-cli:693
+msgid "Available parameters:"
+msgstr ""
+
+#: polychromatic-cli:655
+#, fuzzy
+msgid "Unsupported parameter"
+msgstr "მხარდაუჭერელი მოწყობილობა"
+
+#: polychromatic-cli:661
+msgid "Missing --colours (-c) for parameter"
+msgstr ""
+
+#: polychromatic-cli:668
+msgid "Insufficient --colours (-c) for parameter"
+msgstr ""
+
+#: polychromatic-cli:686
+msgid "Invalid parameter"
+msgstr ""
+
+#: polychromatic/common.py:133
 msgid "USB Accessory"
 msgstr "USB აქსესუარი"
 
-#: polychromatic/common.py:130
+#: polychromatic/common.py:134
 msgid "Display"
 msgstr "ეკრანი"
 
-#: polychromatic/common.py:131
+#: polychromatic/common.py:135
 msgid "Fan"
 msgstr "ვენტილატორი"
 
-#: polychromatic/common.py:132
+#: polychromatic/common.py:136
 msgid "Graphics Card"
 msgstr "ვიდეობარათი"
 
-#: polychromatic/common.py:133
+#: polychromatic/common.py:137
 msgid "Headset"
 msgstr "ყურსაცვამები & მიკროფონი"
 
-#: polychromatic/common.py:134
+#: polychromatic/common.py:138
 msgid "Keyboard"
 msgstr "კლავიატურა"
 
-#: polychromatic/common.py:135
+#: polychromatic/common.py:139
 msgid "Keypad"
 msgstr "ციფრული კლავიატურა"
 
-#: polychromatic/common.py:136
+#: polychromatic/common.py:140
 msgid "Laptop"
 msgstr "ლეპტოპი"
 
-#: polychromatic/common.py:137
+#: polychromatic/common.py:141
 msgid "Mousemat"
 msgstr "თაგუნას ხალიჩა"
 
-#: polychromatic/common.py:138
+#: polychromatic/common.py:142
 msgid "Mouse"
 msgstr "თაგუნა"
 
-#: polychromatic/common.py:139
+#: polychromatic/common.py:143
+msgid "Microphone"
+msgstr ""
+
+#: polychromatic/common.py:144
 msgid "Memory"
 msgstr "მეხსიერება"
 
-#: polychromatic/common.py:140
+#: polychromatic/common.py:145
 msgid "Speaker"
 msgstr "დინამიკი"
 
-#: polychromatic/common.py:141
+#: polychromatic/common.py:146
 msgid "Stand"
 msgstr "დასადგამი"
 
-#: polychromatic/common.py:142
+#: polychromatic/common.py:147
 msgid "Unrecognised"
 msgstr "უცნობი"
 
-#: polychromatic/common.py:162 polychromatic/preferences.py:449
+#: polychromatic/common.py:167
 msgid "Green"
 msgstr "მწვანე"
 
-#: polychromatic/controller/devices.py:205
-#: polychromatic/controller/devices.py:224
+#: polychromatic/controller/devices.py:212
+#: polychromatic/controller/devices.py:231
 msgid "(Varies)"
 msgstr "(ცვალებადი)"
 
-#: polychromatic/controller/devices.py:273
+#: polychromatic/controller/devices.py:281
 msgid "Device Info"
 msgstr "მოწყობლობის ინფორმაცია"
 
-#: polychromatic/controller/devices.py:589
+#: polychromatic/controller/devices.py:310
+msgid "Unable to open device"
+msgstr ""
+
+#: polychromatic/controller/devices.py:310
+#: polychromatic/controller/devices.py:801
+msgid "The last line of the exception was:"
+msgstr "გამონაკლისის ბოლო ხაზი იყო:"
+
+#: polychromatic/controller/devices.py:312
+msgid "Retry"
+msgstr ""
+
+#: polychromatic/controller/devices.py:608
+#: polychromatic/controller/devices.py:1103
+msgid "Effect"
+msgstr "ეფექტი"
+
+#: polychromatic/controller/devices.py:652
 msgid "Effect Mode"
 msgstr "ეფექტის რეჟიმი"
 
-#: polychromatic/controller/devices.py:597
+#: polychromatic/controller/devices.py:660
 msgid "Primary Colour"
 msgstr "პირველადი ფერი"
 
-#: polychromatic/controller/devices.py:598
+#: polychromatic/controller/devices.py:661
 msgid "Secondary Colour"
 msgstr "მეორეული ფერი"
 
-#: polychromatic/controller/devices.py:599
+#: polychromatic/controller/devices.py:662
 msgid "Tertiary Colour"
 msgstr "მესამეული ფერი"
 
-#: polychromatic/controller/devices.py:605
+#: polychromatic/controller/devices.py:668
 msgid "Colour 4"
 msgstr "ფერი 4"
 
-#: polychromatic/controller/devices.py:616
+#: polychromatic/controller/devices.py:679
 msgid "Change []"
 msgstr "[]-ის შეცვლა"
 
-#: polychromatic/controller/devices.py:631
+#: polychromatic/controller/devices.py:694
 msgid "Request Failed"
 msgstr "მოთხოვნის შეცდომა"
 
-#: polychromatic/controller/devices.py:632
+#: polychromatic/controller/devices.py:695
 msgid ""
 "There's a fault with Polychromatic's integration with [OpenRazer] for this "
 "device or option."
@@ -1529,7 +1745,7 @@ msgstr ""
 "შეცდომა Polychromatic-ის [OpenRazer]-თან ინტეგრაცის შეცდომა ამ მოწყობილობისა "
 "თუ პარამეტრისთვის."
 
-#: polychromatic/controller/devices.py:633
+#: polychromatic/controller/devices.py:696
 msgid ""
 "To help fix this, please check Polychromatic's issue tracker and create a "
 "new issue if a similar one does not exist."
@@ -1537,11 +1753,11 @@ msgstr ""
 "ამის გასასწორებლად შეამოწმეთ Polychromatic-ის შეცდომების ტრეკერი და შექმენით "
 "ახალი ბილეთი, თუ რამე მსგავსი უკვე არ არსებობს."
 
-#: polychromatic/controller/devices.py:637
+#: polychromatic/controller/devices.py:700
 msgid "Communication Error"
 msgstr "კომუნიკაციის შეცდომა"
 
-#: polychromatic/controller/devices.py:638
+#: polychromatic/controller/devices.py:701
 msgid ""
 "An error occurred outside of Polychromatic's control when this command was "
 "sent to [OpenRazer]."
@@ -1549,7 +1765,7 @@ msgstr ""
 "შეცდომა Polychromatic-ის კონტროლს გარეთ, როცა ეს ბრძანება [OpenRazer]-ს "
 "გაეგზავნა."
 
-#: polychromatic/controller/devices.py:639
+#: polychromatic/controller/devices.py:702
 msgid ""
 "Try restarting [OpenRazer] and Polychromatic and give it another go. If this "
 "error appears again, it might need fixing in [OpenRazer]."
@@ -1557,41 +1773,41 @@ msgstr ""
 "სცადეთ, გადატვირთოთ [OpenRazer] და Polychromatic თავიდან სცდის. თუ ეს "
 "შეცდომა კიდევ გამოჩნდება, ის [OpenRazer]-ში უნდა გაასწოროთ."
 
-#: polychromatic/controller/devices.py:766
+#: polychromatic/controller/devices.py:726
 msgid "No devices connected"
 msgstr "მოწყობილობები მიერთებული არაა"
 
-#: polychromatic/controller/devices.py:767
+#: polychromatic/controller/devices.py:727
 msgid "No backends loaded"
 msgstr "ჩატვირთული უკანაბოლოების გარეშე"
 
-#: polychromatic/controller/devices.py:768
+#: polychromatic/controller/devices.py:728
 msgid "No backends installed"
 msgstr "უკანაბოლოები დაყენებული არაა"
 
-#: polychromatic/controller/devices.py:772
+#: polychromatic/controller/devices.py:732
 msgid ""
 "Plug in a compatible device to control its lighting effects and features"
 msgstr ""
 "შეაერთეთ თავსებადი მოწყობილობა მისი ნათები ეფექტებისა და თვისებების სამართვად"
 
-#: polychromatic/controller/devices.py:773
+#: polychromatic/controller/devices.py:733
 msgid "Consult the logs and troubleshooter for hints on fixing this problem"
 msgstr "პრობლემის გასწორებისთვის საჭირო ინფორმაციისთვის ჟურნალში ჩაიხედეთ"
 
-#: polychromatic/controller/devices.py:774
+#: polychromatic/controller/devices.py:734
 msgid "Install a compatible backend to configure lighting effects"
 msgstr "დააყენეთ თავსებადი უკანაბოლო, განათების ეფექტები მოსარგებად"
 
-#: polychromatic/controller/devices.py:803
+#: polychromatic/controller/devices.py:763
 msgid "Show Error Details"
 msgstr "შეცდომის დეტალების ჩვენება"
 
-#: polychromatic/controller/devices.py:839
+#: polychromatic/controller/devices.py:799
 msgid "Backend Error: []"
 msgstr "უკანაბოლოს შეცდომა: []"
 
-#: polychromatic/controller/devices.py:840
+#: polychromatic/controller/devices.py:800
 msgid ""
 "An error occurred trying to load []. The error below may provide a clue to "
 "what happened."
@@ -1599,269 +1815,195 @@ msgstr ""
 "შეცდომა []-ის ჩატვირთვისას. ქვემოთ მოყვანილი შეცდომის ტექსტი, შეიძლება, ამ "
 "პრობლემის გადაჭრაში დაგეხმაროთ."
 
-#: polychromatic/controller/devices.py:841
-msgid "The last line of the exception was:"
-msgstr "გამონაკლისის ბოლო ხაზი იყო:"
-
-#: polychromatic/controller/devices.py:869
-msgid "This supported device wasn't detected by the OpenRazer daemon (v1.0.0)"
+#: polychromatic/controller/devices.py:835
+msgid ""
+"Upgrade OpenRazer to use this device.\n"
+"\n"
+"This version of OpenRazer (v1.0.0) does not recognise this device."
 msgstr ""
-"ეს მხარდაჭერილი მოწყობილობა არ იქნა აღმოჩენილი OpenRazer დემონის (v1.0.0) "
-"მიერ"
 
-#: polychromatic/controller/devices.py:872
+#: polychromatic/controller/devices.py:837
+msgid "Finish setting up OpenRazer (v1.0.0) to use this device."
+msgstr ""
+
+#: polychromatic/controller/devices.py:842
 msgid "Restart"
 msgstr "გადატვირთვა"
 
-#: polychromatic/controller/devices.py:892
+#: polychromatic/controller/devices.py:857
+#, fuzzy
+msgid "Download Instructions"
+msgstr "გამოყენების ინსტრუქციები"
+
+#: polychromatic/controller/devices.py:871
 msgid "Unsupported Device"
 msgstr "მხარდაუჭერელი მოწყობილობა"
 
-#: polychromatic/controller/devices.py:893
+#: polychromatic/controller/devices.py:872
+#, fuzzy
 msgid ""
-"This device needs support adding to OpenRazer before it can be used in "
+"This device needs support adding in OpenRazer before it can be used in "
 "Polychromatic."
 msgstr ""
 "ამ მოწყობილობას Polychromatic-თან გამოყენებსთვის ჯერ OpenRazer-ში ჩამატების "
 "მხარდაჭერა უნდა ჰქონდეს."
 
-#: polychromatic/controller/devices.py:922
-msgid "Error Details"
-msgstr "შეცდომის დეტალები"
+#: polychromatic/controller/devices.py:892
+#, fuzzy
+msgid "Troubleshooting Guide"
+msgstr "პრობლემების გადაჭრა ჩავარდა"
 
-#: polychromatic/controller/devices.py:924
-msgid "There was a problem opening this device"
-msgstr "პრობლემა ამ მოწყობილობის გახსნისას"
-
-#: polychromatic/controller/devices.py:927
-msgid "View Details"
-msgstr "დეტალური ხედი"
-
-#: polychromatic/controller/devices.py:946
+#: polychromatic/controller/devices.py:913
 msgid "Not available for all connected devices"
 msgstr "ყველა მიერთებული მოწყობილობისთვის ხელმისაწვდომი არაა"
 
-#: polychromatic/controller/devices.py:1041
-msgid "Yes"
-msgstr "დიახ"
-
-#: polychromatic/controller/devices.py:1044
+#: polychromatic/controller/devices.py:1011
 msgid "No"
 msgstr "არა"
 
-#: polychromatic/controller/devices.py:1055
+#: polychromatic/controller/devices.py:1022
 msgid "Backend"
 msgstr "უკანაბოლო"
 
-#: polychromatic/controller/devices.py:1060
-msgid "Form Factor"
-msgstr "ზომა"
-
-#: polychromatic/controller/devices.py:1061
-msgid "Serial"
-msgstr "სერიული"
-
-#: polychromatic/controller/devices.py:1063
-msgid "Firmware Version"
-msgstr "მიკროკოდის ვერსია"
-
-#: polychromatic/controller/devices.py:1065
-msgid "Keyboard Layout"
-msgstr "კლავიატურის განლაგება"
-
-#: polychromatic/controller/devices.py:1069
-msgid "Custom Effects"
-msgstr "მომხმარებლის ეფექტები"
-
-#: polychromatic/controller/devices.py:1071
+#: polychromatic/controller/devices.py:1038
 msgid "Supported"
 msgstr "მხარდაჭერილი"
 
-#: polychromatic/controller/devices.py:1074
-#: polychromatic/controller/effects.py:582
+#: polychromatic/controller/devices.py:1041
 msgid "1 row"
 msgstr "1 მწკრივი"
 
-#: polychromatic/controller/devices.py:1074
-#: polychromatic/controller/effects.py:582
+#: polychromatic/controller/devices.py:1041
 msgid "2 rows"
 msgstr "2 მწკრივი"
 
-#: polychromatic/controller/devices.py:1075
-#: polychromatic/controller/effects.py:583
+#: polychromatic/controller/devices.py:1042
 msgid "1 column"
 msgstr "1 სვეტი"
 
-#: polychromatic/controller/devices.py:1075
-#: polychromatic/controller/effects.py:583
+#: polychromatic/controller/devices.py:1042
 msgid "2 columns"
 msgstr "2 სვეტი"
 
-#: polychromatic/controller/devices.py:1076
+#: polychromatic/controller/devices.py:1043
 msgid "Matrix Dimensions"
 msgstr "მატრიცის ზომები"
 
-#: polychromatic/controller/devices.py:1079
-#: polychromatic/controller/devices.py:1081
+#: polychromatic/controller/devices.py:1046
+#: polychromatic/controller/devices.py:1048
 msgid "Colour Range"
 msgstr "ფერების შუალედი"
 
-#: polychromatic/controller/devices.py:1079
+#: polychromatic/controller/devices.py:1046
 msgid "256 colours"
 msgstr "256 ფერი"
 
-#: polychromatic/controller/devices.py:1081
+#: polychromatic/controller/devices.py:1048
 msgid "16 million colours"
 msgstr "16 მილიონი ფერი"
 
-#: polychromatic/controller/devices.py:1086
-msgid "Battery"
-msgstr "ელემენტი"
-
-#: polychromatic/controller/devices.py:1089
-#: polychromatic/controller/devices.py:1091
+#: polychromatic/controller/devices.py:1056
+#: polychromatic/controller/devices.py:1058
+#: polychromatic/controller/devices.py:1060
 msgid "Status"
 msgstr "სტატუსი"
 
-#: polychromatic/controller/devices.py:1089
+#: polychromatic/controller/devices.py:1058
 msgid "Charging (0%)"
 msgstr "იტენება (0%)"
 
-#: polychromatic/controller/devices.py:1091
+#: polychromatic/controller/devices.py:1060
 msgid "Discharging (0%)"
 msgstr "იცლება (0%)"
 
-#: polychromatic/controller/devices.py:1092
-#: polychromatic/controller/devices.py:1143
+#: polychromatic/controller/devices.py:1061
+#: polychromatic/controller/devices.py:1112
 msgid "Type"
 msgstr "ტიპი"
 
-#: polychromatic/controller/devices.py:1092
+#: polychromatic/controller/devices.py:1061
 msgid "Removable"
 msgstr "მოხსნადი"
 
-#: polychromatic/controller/devices.py:1092
+#: polychromatic/controller/devices.py:1061
 msgid "Rechargable"
 msgstr "დატენვადი"
 
-#: polychromatic/controller/devices.py:1098
+#: polychromatic/controller/devices.py:1067
 msgid "Current DPI"
 msgstr "მიმდინარე DPI"
 
-#: polychromatic/controller/devices.py:1103
+#: polychromatic/controller/devices.py:1072
 msgid "Default Stages"
 msgstr "ნაგულისხმევი დონეები"
 
-#: polychromatic/controller/devices.py:1107
-#: polychromatic/controller/devices.py:1109
+#: polychromatic/controller/devices.py:1076
+#: polychromatic/controller/devices.py:1078
 msgid "Custom Stages"
 msgstr "მომხმარებლის დონეები"
 
-#: polychromatic/controller/devices.py:1109
+#: polychromatic/controller/devices.py:1078
 msgid "(Not set)"
 msgstr "(დაყენებული არაა)"
 
-#: polychromatic/controller/devices.py:1110
+#: polychromatic/controller/devices.py:1079
 msgid "Supports Sync?"
 msgstr "აქვს სინქრონიზაცია?"
 
-#: polychromatic/controller/devices.py:1111
-#: polychromatic/controller/devices.py:1159
-msgid "Minimum"
-msgstr "მინიმუმი"
-
-#: polychromatic/controller/devices.py:1112
-#: polychromatic/controller/devices.py:1160
-msgid "Maximum"
-msgstr "მაქსიმუმი"
-
-#: polychromatic/controller/devices.py:1119
+#: polychromatic/controller/devices.py:1088
 msgid "Input 0"
 msgstr "შეყვანა 0"
 
-#: polychromatic/controller/devices.py:1123
-msgid "Zones"
-msgstr "ზონები"
-
-#: polychromatic/controller/devices.py:1136
+#: polychromatic/controller/devices.py:1105
 msgid "Toggle"
 msgstr "გადართვა"
 
-#: polychromatic/controller/devices.py:1138
+#: polychromatic/controller/devices.py:1107
 msgid "Slider"
 msgstr "ცოცია"
 
-#: polychromatic/controller/devices.py:1140
+#: polychromatic/controller/devices.py:1109
 msgid "Dropdown"
 msgstr "ჩამოსაშლელი"
 
-#: polychromatic/controller/devices.py:1142
+#: polychromatic/controller/devices.py:1111
 msgid "Option ID"
 msgstr "პარამეტრის ID"
 
-#: polychromatic/controller/devices.py:1144
-#: polychromatic/controller/devices.py:1151
+#: polychromatic/controller/devices.py:1113
+#: polychromatic/controller/devices.py:1120
 msgid "Active"
 msgstr "აქტიური"
 
-#: polychromatic/controller/devices.py:1147
-msgid "Parameters"
-msgstr "პარამეტრები"
-
-#: polychromatic/controller/devices.py:1150
+#: polychromatic/controller/devices.py:1119
 msgid "Parameter ID"
 msgstr "პარამეტრის ID"
 
-#: polychromatic/controller/devices.py:1158
+#: polychromatic/controller/devices.py:1127
 msgid "Current Value"
 msgstr "მიმდინარე მნიშვნელობა"
 
-#: polychromatic/controller/devices.py:1161
+#: polychromatic/controller/devices.py:1130
 msgid "Interval"
 msgstr "ინტერვალი"
 
-#: polychromatic/controller/devices.py:1233
+#: polychromatic/controller/devices.py:1200
 msgid "Coordinate: X,Y"
 msgstr "კოორდინატი: X,Y"
 
-#: polychromatic/controller/devices.py:1235
+#: polychromatic/controller/devices.py:1202
 msgid "Coordinate: (Multiple)"
 msgstr "კოორდინატი: (ერთზე მეტი)"
 
-#: polychromatic/controller/devices.py:1462
-msgid "Mouse Acceleration"
-msgstr "თაგუნას აჩქარება"
-
-#: polychromatic/controller/devices.py:1463
-msgid ""
-"This feature is provided by your operating system. Polychromatic doesn't "
-"recognise this desktop environment to automatically open the settings window "
-"for you.\n"
-"\n"
-"Look for 'mouse', 'input' or 'hardware' in your System Settings."
-msgstr ""
-"ეს თვისება წარმოდგენილია თქვენი ოპერაციული სისტემის მიერ. Polychromatic ვერ "
-"იცნობს ამ სამუშაო გარემოს, რომ პარამეტრების ფანჯარა გაგიხსნათ.\n"
-"\n"
-"მოძებნეთ 'თაგუნა', 'შეყვანა', ან 'აპარატურა', თქვენი სისტემის პარამეტრებში."
-
-#: polychromatic/controller/devices.py:1472
-msgid "Open Mouse Settings"
-msgstr "თაგუნას მორგების გახსნა"
-
-#: polychromatic/controller/devices.py:1479
-msgid "Acceleration"
-msgstr "აპარატურული აჩქარება"
-
-#: polychromatic/controller/devices.py:1490
+#: polychromatic/controller/devices.py:1420
 msgid "Open Input Remapper"
 msgstr "შეყვანის ამსახველის გახსნა"
 
-#: polychromatic/controller/devices.py:1505
+#: polychromatic/controller/devices.py:1435
 msgid "About Macro Recording"
 msgstr "მაკროს ჩაწერის შესახებ"
 
-#: polychromatic/controller/devices.py:1506
+#: polychromatic/controller/devices.py:1436
 msgid ""
 "OpenRazer provides a simple on-the-fly macro recording feature.\n"
 "\n"
@@ -1886,77 +2028,54 @@ msgstr ""
 "გამეორების სიჩქარე მყისიერია, რაც ზოგიერთი თამაშისთვის/პროგრამისთვის "
 "შეიძლება პრობლემური აღმოჩნდეს."
 
-#: polychromatic/controller/devices.py:1514
+#: polychromatic/controller/devices.py:1444
 msgid "Usage Instructions"
 msgstr "გამოყენების ინსტრუქციები"
 
-#: polychromatic/controller/devices.py:1520
+#: polychromatic/controller/devices.py:1450
 msgid "Macros"
 msgstr "მაკროები"
 
-#: polychromatic/controller/devices.py:1562
+#: polychromatic/controller/devices.py:1492
 msgid "Up to 123 DPI"
 msgstr "123 DPI-მდე"
 
-#: polychromatic/controller/devices.py:1689
+#: polychromatic/controller/devices.py:1619
 msgid "DPI stages were successfully synchronised to the hardware."
 msgstr "DPI-ის დონეების აპარატურასთან სინქრონიზაცია წარმატებულია."
 
-#: polychromatic/controller/editor.py:582
+#: polychromatic/controller/editor.py:472
 msgid "Columns: []"
 msgstr "სვეტები: []"
 
-#: polychromatic/controller/editor.py:583
+#: polychromatic/controller/editor.py:473
 msgid "Rows: []"
 msgstr "მწკრივები: []"
 
-#: polychromatic/controller/editor.py:586
+#: polychromatic/controller/editor.py:476
 msgid "(Not Set)"
 msgstr "(დაყენებული არაა)"
 
-#: polychromatic/controller/editor.py:640
-#: polychromatic/controller/editor.py:1085
-msgid "Backend Error"
-msgstr "უკანაბოლოს შეცდომა"
-
-#: polychromatic/controller/editor.py:641
-msgid ""
-"Live preview isn't possible yet as the backends haven't finished "
-"initialising."
-msgstr ""
-"ცოცხალი მინიატურა ჯერ შეუძლებელია, რადგან უკანაბოლოების სინქრონიზაცია არ "
-"დასრულებულა."
-
-#: polychromatic/controller/editor.py:642
-msgid ""
-"They might be ready now, try again. Or, choose Ignore to continue without a "
-"live preview on physical hardware."
-msgstr ""
-"ისინი ახლა, შეძლება უვე მზადაა. სცადეთ თავიდან, ან არჩიეთ გამოტოვება, რათა "
-"ფიზიკურ აპარატურაზე ცოცხალი მინიატურის გარეშე გააგრძელოთ."
-
-#: polychromatic/controller/editor.py:656
+#: polychromatic/controller/editor.py:513
 msgid "Missing Device"
 msgstr "ნაკლული მოწყობილობა"
 
-#: polychromatic/controller/editor.py:657
+#: polychromatic/controller/editor.py:514
 msgid ""
 "This effect is designed for a device named '[]', but it wasn't detected."
 msgstr "ეფექტი განკუთვნილია მოწყობილობისთვის სახელით '[]', რომელიც ვერ ვიპოვე."
 
-#: polychromatic/controller/editor.py:658
-#: polychromatic/controller/editor.py:670
-#: polychromatic/controller/editor.py:1087
+#: polychromatic/controller/editor.py:515
+#: polychromatic/controller/editor.py:527
+#: polychromatic/controller/editor.py:892
 msgid "Live preview has been disabled for this session."
 msgstr "ამ სესიისთვის ცოცხალი გადახედვა გათიშულია."
 
-#: polychromatic/controller/editor.py:668
-#: polychromatic/controller/shared.py:1658
-#: polychromatic/controller/shared.py:1667
+#: polychromatic/controller/editor.py:525
 msgid "File Error"
 msgstr "ფაილის შეცდომა"
 
-#: polychromatic/controller/editor.py:669
+#: polychromatic/controller/editor.py:526
 msgid ""
 "The device '[]' is assigned to this effect, but does not support individual "
 "addressable LEDs."
@@ -1964,64 +2083,50 @@ msgstr ""
 "მოწყობილობა '[]' მინიჭებულია ამ ეფექტზე, მაგრამ მას ინდივიდუალურად "
 "მიმართვადი LED-ების მხარდაჭერა არ გააჩნია."
 
-#: polychromatic/controller/editor.py:803
+#: polychromatic/controller/editor.py:650
 msgid "Unsaved Changes"
 msgstr "შეუნახავი ცვლილებები"
 
-#: polychromatic/controller/editor.py:804
+#: polychromatic/controller/editor.py:651
 msgid "This effect was modified. Would you like to save these changes?"
 msgstr "ეფექტი შეიცვალა. გნებავთ, შეინახოთ ეს ცვლილებები?"
 
-#: polychromatic/controller/editor.py:850
-msgid "Gradient"
-msgstr "გრადაცია"
-
-#: polychromatic/controller/editor.py:851
-msgid "Pulsing"
-msgstr "პულსირებადი"
-
-#: polychromatic/controller/editor.py:854
-msgid "Cycling"
-msgstr "ციკლი"
-
-#: polychromatic/controller/editor.py:855
-msgid "Run Scripted Effect"
-msgstr "ეფექტის სკრიპტის გაშვება"
-
-#: polychromatic/controller/editor.py:883
-#: polychromatic/controller/preferences.py:211
+#: polychromatic/controller/editor.py:715
 msgid "Save Error"
 msgstr "შენახვის შეცდომა"
 
-#: polychromatic/controller/editor.py:884
-#: polychromatic/controller/preferences.py:212
+#: polychromatic/controller/editor.py:716
 msgid "Save failed. Please check the permissions and try again."
 msgstr "შენახვა ჩავარდა. გადაამოწმეთ წვდომები და თავიდან სცადეთ."
 
-#: polychromatic/controller/editor.py:889
+#: polychromatic/controller/editor.py:721
 msgid "Saved to: []"
 msgstr "შენახულია: []"
 
-#: polychromatic/controller/editor.py:910
+#: polychromatic/controller/editor.py:742
 msgid "Reload the effect from disk? Any unsaved data will be lost!"
 msgstr "ჩავტვირთო ეფექტი თავიდან დისკიდან? შეუნახავი ცვლილებები დაიკარგება!"
 
-#: polychromatic/controller/editor.py:1086
+#: polychromatic/controller/editor.py:890
+msgid "Backend Error"
+msgstr "უკანაბოლოს შეცდომა"
+
+#: polychromatic/controller/editor.py:891
 msgid "An error occurred while sending the frame to the hardware."
 msgstr "შეცდომა ამ კადრის აპარატურაზე გაგზავნისას."
 
-#: polychromatic/controller/editor.py:1184
+#: polychromatic/controller/editor.py:980
 msgid "Temporarily changed the graphic. To make permanent, edit the metadata."
 msgstr ""
 "გრაფიკა დროებით შეიცვალა. მისი მუდმივად გახდომისთვის, მეტამონაცემები "
 "შეცვალეთ."
 
-#: polychromatic/controller/editor.py:1191
-#: polychromatic/controller/editor.py:1203
+#: polychromatic/controller/editor.py:987
+#: polychromatic/controller/editor.py:999
 msgid "Loading..."
 msgstr "იტვირთება..."
 
-#: polychromatic/controller/editor.py:1217
+#: polychromatic/controller/editor.py:1013
 msgid ""
 "Temporarily changed the graphic. To make permanent, edit the application's "
 "preferences."
@@ -2029,15 +2134,15 @@ msgstr ""
 "გრაფიკა დროებით შეიცვალა. მისი მუდმივად გახდომისთვის, აპლიკაციის პარამეტრები "
 "შეცვალეთ."
 
-#: polychromatic/controller/editor.py:1341
+#: polychromatic/controller/editor.py:1074
 msgid "Frame [1] of [10]"
 msgstr "კადრი [1] / [10]"
 
-#: polychromatic/controller/editor.py:1523
+#: polychromatic/controller/editor.py:1246
 msgid "Permanently delete this frame? There is no undo."
 msgstr "წავშალო სამუდამოდ ეს კადრი? ქმედება შეუქცევადია."
 
-#: polychromatic/controller/editor.py:1524
+#: polychromatic/controller/editor.py:1247
 msgid ""
 "Tip: This confirmation can be suppressed via the Editor tab under "
 "Preferences."
@@ -2045,15 +2150,15 @@ msgstr ""
 "მინიშნება: ამ დადასტურების ჩაჩუმება მორგების ფანჯარაში, რედაქტორის ჩანართში "
 "შეგიძლიათ."
 
-#: polychromatic/controller/editor.py:1605
+#: polychromatic/controller/editor.py:1328
 msgid "Choose Brush Colour"
 msgstr "აირჩიეთ ფუნჯის ფერი"
 
-#: polychromatic/controller/editor.py:1636
+#: polychromatic/controller/editor.py:1359
 msgid "Out of Bounds"
 msgstr "საზღებს გარეთ"
 
-#: polychromatic/controller/editor.py:1637
+#: polychromatic/controller/editor.py:1360
 msgid ""
 "There isn't a position for (X,Y) for this device. The graphic contains "
 "incorrect metadata or is incompatible for use with this device."
@@ -2061,26 +2166,26 @@ msgstr ""
 "ამ მოწყობილობისთვის, მდებარეობა (X,Y) ვერ ვიპოვე. გრაფიკა არასწორ "
 "მეტამონაცემებს შეიცავს, ან ამ მოწყობილობასთან თავსებადი არაა."
 
-#: polychromatic/controller/editor.py:1659
+#: polychromatic/controller/editor.py:1382
 msgid "This LED is empty - nothing to erase here!"
 msgstr "ეს LED ცარიელია - აქ წასაშლელი არაფერია!"
 
-#: polychromatic/controller/editor.py:1680
+#: polychromatic/controller/editor.py:1403
 msgid "This LED is empty - no colour to pick here!"
 msgstr "ეს LED ცარიელია - აქ ფერს ვერ აირჩევთ!"
 
-#: polychromatic/controller/editor.py:1828
+#: polychromatic/controller/editor.py:1551
 msgid "Controller Error"
 msgstr "კონტროლერის შეცდომა"
 
-#: polychromatic/controller/editor.py:1829
+#: polychromatic/controller/editor.py:1552
 msgid ""
 "Failed to load the Qt Web Engine. Unfortunately, editing won't be possible."
 msgstr ""
 "QtWebEngine-ის ჩატვირთვა ჩავარდა. სამწუხაროდ, ჩასწორება ხელმისაწვდომი არ "
 "იქნება."
 
-#: polychromatic/controller/editor.py:1830
+#: polychromatic/controller/editor.py:1553
 msgid ""
 "Make sure the application (and its dependencies) are installed and "
 "configured correctly."
@@ -2088,15 +2193,15 @@ msgstr ""
 "დარწმუნდით, რომ აპლიკაცია (და მისი დამოკიდებულებები) დაყენებულია და სწორადაა "
 "მორგებული."
 
-#: polychromatic/controller/editor.py:1868
+#: polychromatic/controller/editor.py:1591
 msgid "Missing File"
 msgstr "ნაკლული ფაილი"
 
-#: polychromatic/controller/editor.py:1869
+#: polychromatic/controller/editor.py:1592
 msgid "This effect is mapped to a graphic named '[]', but it's not installed."
 msgstr "ეფექტი ასახულია გრაფიკაზე, სახელით '[]', რომელიც დაყენებული არაა."
 
-#: polychromatic/controller/editor.py:1870
+#: polychromatic/controller/editor.py:1593
 msgid ""
 "The grid will be used instead. A different graphic can be chosen by editing "
 "the metadata."
@@ -2104,55 +2209,51 @@ msgstr ""
 "ამის მაგიერ ბადეს გამოვიყენებ. მეტამონაცემების ჩასასწორებლად სხვა გრაფიკა "
 "შეგიძლიათ აირჩიოთ."
 
-#: polychromatic/controller/effects.py:59
+#: polychromatic/controller/effects.py:32
+#: polychromatic/controller/effects.py:65
+#: polychromatic/controller/effects.py:86
+#: polychromatic/controller/effects.py:397
+#: polychromatic/controller/effects.py:413
+msgid "New Effect"
+msgstr "ახალი ეფექტი"
+
+#: polychromatic/controller/effects.py:48
 msgid "It's empty here!"
 msgstr "აქ არაფერია!"
 
-#: polychromatic/controller/effects.py:60
+#: polychromatic/controller/effects.py:49
 msgid "Error loading effect"
 msgstr "ეფექტის ჩატვირთვის შეცდომა"
 
-#: polychromatic/controller/effects.py:64
+#: polychromatic/controller/effects.py:53
 msgid "Your own software effects appear here. Try creating one!"
 msgstr "თქვენი საკუთარი პროგრამული ეფექტები აქ გამოჩნდება. სცადეთ, შექმნათ!"
 
-#: polychromatic/controller/effects.py:65
+#: polychromatic/controller/effects.py:54
 msgid "There's invalid data in this file. The file might be corrupt."
 msgstr "ფაილი არასწორ მონაცემებს შეიცავს. ის, შეიძლება, დაზიანებულია."
 
-#: polychromatic/controller/effects.py:105
+#: polychromatic/controller/effects.py:87
 msgid ""
 "No devices found. New effects require a compatible device to be present."
 msgstr ""
 "მოწყობილობები აღმოჩენილი არაა. ახალი ეფექტებისთვის მოწყობილობის არსებობა "
 "აუცილებელია."
 
-#: polychromatic/controller/effects.py:106
+#: polychromatic/controller/effects.py:88
 msgid "Make sure the device is connected and the backend is working."
 msgstr "დარწმუნდით, რომ მოწყობილობა მიერთებულია, უკანაბოლო კი მუშაობს."
 
-#: polychromatic/controller/effects.py:223
-msgid "Backend Not Ready"
-msgstr "უკანაბოლო მზად არაა"
+#: polychromatic/controller/effects.py:189
+msgid "Sequence"
+msgstr "მიმდევრობა"
 
-#: polychromatic/controller/effects.py:224
-msgid ""
-"The application is still waiting for the backends to finish initialising so "
-"you can pick a device to map your new effect."
-msgstr ""
-"აპლიკაცია ჯერ კიდევ ელოდება უკანაბოლოების ინიციალიზაცის დასრულებად, რათა "
-"შეგეძლოთ, აირჩიოთ მოწყობილობა, რომელზეც ახალი ეფექტის ასახვა გნებავთ."
-
-#: polychromatic/controller/effects.py:225
-msgid "This might be ready in a few moments."
-msgstr "ცოტა ხანში მზად იქნება."
-
-#: polychromatic/controller/effects.py:336
-#: polychromatic/controller/effects.py:371
+#: polychromatic/controller/effects.py:219
+#: polychromatic/controller/effects.py:254
 msgid "File In Use"
 msgstr "ფაილი გამოიყენება"
 
-#: polychromatic/controller/effects.py:337
+#: polychromatic/controller/effects.py:220
 msgid ""
 "This file is being edited in another window. Please switch to that window to "
 "make changes."
@@ -2160,21 +2261,21 @@ msgstr ""
 "მიმდინარეობს ფაილის ჩასწორება სხვა ფანჯარაში. ცვლილებებისთვის, გადაერთეთ იმ "
 "ფანჯარაზე."
 
-#: polychromatic/controller/effects.py:355
+#: polychromatic/controller/effects.py:238
 msgid "Other Actions"
 msgstr "სხვა ქმედებები"
 
-#: polychromatic/controller/effects.py:372
+#: polychromatic/controller/effects.py:255
 msgid ""
 "This file is being edited in another window. Please close that editor first."
 msgstr ""
 "მიმდინარეობს ფაილის ჩასწორება სხვა ფანჯარაში. ჯერ დახურეთ ის რედაქტორი."
 
-#: polychromatic/controller/effects.py:453
+#: polychromatic/controller/effects.py:324
 msgid "Choose Effect Icon"
 msgstr "აირჩიეთ ეფექტის ხატულა"
 
-#: polychromatic/controller/effects.py:550
+#: polychromatic/controller/effects.py:414
 msgid ""
 "No compatible devices found. Only individually addressable LED capable "
 "hardware can be used for effects."
@@ -2182,16 +2283,16 @@ msgstr ""
 "თავსებადი მოწყობილობები აღმოჩენილი არაა. ეფექტებისთვის მხოლოდ სათითაოდ "
 "მიმართვადი LED-ების მხარდაჭერის მქონე აპარატურა შეგიძლიათ, გამოიყენოთ."
 
-#: polychromatic/controller/menubar.py:160
+#: polychromatic/controller/menubar.py:133
 msgid "The menu bar is now hidden. To temporarily reveal, press Alt."
 msgstr ""
 "მენიუს ზოლი ახლა დამალულია. მისი დროებით გამოსაჩენად დააწექით ღილაკს 'Alt'."
 
-#: polychromatic/controller/menubar.py:188
+#: polychromatic/controller/menubar.py:161
 msgid "Please close all editor windows before executing this action."
 msgstr "დახურეთ ყველა რედაქტორის ფანჯარა ამ ქმედების შესრულებამდე."
 
-#: polychromatic/controller/menubar.py:211
+#: polychromatic/controller/menubar.py:184
 msgid ""
 "Polychromatic is about to open a web page for this resource. Unfortunately, "
 "it is only available in English at this time."
@@ -2199,37 +2300,37 @@ msgstr ""
 "Polychromatic აპირებს, ამ რესურსისთვის ვებგვერდის გახსნას. სამწუხაროდ, "
 "ამჟამად, ის მხოლოდ ინგლისურადაა ხელმისაწვდომი."
 
-#: polychromatic/controller/menubar.py:240
+#: polychromatic/controller/menubar.py:211
 msgid "Report Bug"
 msgstr "შეცდომის ანგარიში"
 
-#: polychromatic/controller/menubar.py:320
+#: polychromatic/controller/menubar.py:300
 msgid "About []"
 msgstr "[]-ის შესახებ"
 
-#: polychromatic/controller/menubar.py:333
+#: polychromatic/controller/menubar.py:313
 msgid "Documentation"
 msgstr "დოკუმენტაცია"
 
-#: polychromatic/controller/menubar.py:334
-#: polychromatic/controller/menubar.py:459
+#: polychromatic/controller/menubar.py:314
+#: polychromatic/controller/menubar.py:443
 msgid "Source Code"
 msgstr "საწყისი კოდი"
 
-#: polychromatic/controller/menubar.py:335
-#: polychromatic/controller/menubar.py:460
+#: polychromatic/controller/menubar.py:315
+#: polychromatic/controller/menubar.py:444
 msgid "Release Notes"
 msgstr "გამოშვების შენიშვნები"
 
-#: polychromatic/controller/menubar.py:405
+#: polychromatic/controller/menubar.py:386
 msgid "Restarting the backend/application..."
 msgstr "უკანაბოლოს/აპლიკაციის გადატვირთვა..."
 
-#: polychromatic/controller/menubar.py:416
+#: polychromatic/controller/menubar.py:397
 msgid "Reload application?"
 msgstr "ჩავტვირთო თავიდან აპლიკაცია?"
 
-#: polychromatic/controller/menubar.py:417
+#: polychromatic/controller/menubar.py:398
 msgid ""
 "To apply these changes, a daemon process needs to restart. This will also "
 "restart Polychromatic. Any unsaved data will be lost."
@@ -2237,15 +2338,79 @@ msgstr ""
 "ამ ცვლილებების გადასატარებლად დემონის პროცესი უნდა გადატვირთოთ. ეს "
 "Polychromatic-საც გადატვირთავს. შეუნახავი ცვლილებები დაიკარგება."
 
+#: polychromatic-controller:131
+msgid "Not available under Flatpak"
+msgstr ""
+
+#: polychromatic-controller:302
+#, fuzzy
+msgid "Polychromatic Error"
+msgstr "Polychromatic"
+
+#: polychromatic-controller:303
+msgid "Unable to load the tab properly due to an error."
+msgstr ""
+
+#: polychromatic-controller:304
+msgid ""
+"See below for technical details. Consider reporting this as a bug on this "
+"project's issue tracker."
+msgstr ""
+
+#: polychromatic-controller:378
+msgid "Save Data Version Mismatch"
+msgstr ""
+
+#: polychromatic-controller:379
+msgid ""
+"Polychromatic's settings and effects have been previously saved in a newer "
+"version of this software."
+msgstr ""
+
+#: polychromatic-controller:380
+msgid ""
+"While this older software version may run as expected, there is no guarantee "
+"everything will work as a result of this newer save data. This installation "
+"is unsupported."
+msgstr ""
+
+#: polychromatic-controller:381
+msgid ""
+"Consider updating the application, or ignore this message, or delete: "
+"~/.config/polychromatic"
+msgstr ""
+
+#: polychromatic-controller:416
+#, fuzzy
+msgid "Application"
+msgstr "აპლიკაციები"
+
+#: polychromatic-controller:443
+msgid "Optional arguments"
+msgstr ""
+
+#: polychromatic-controller:446
+msgid "Be verbose to stdout"
+msgstr ""
+
+#: polychromatic-controller:448
+msgid "Open a specific tab or feature"
+msgstr ""
+
 #: polychromatic/controller/preferences.py:103
 msgid "Choose Tray Applet Icon"
 msgstr "აირჩიეთ ხატულა სისტემის საათთან"
 
-#: polychromatic/controller/preferences.py:236
+#: polychromatic/controller/preferences.py:188
+#, fuzzy
+msgid "Follow System Language"
+msgstr "სისტემის სტილის მიყოლა"
+
+#: polychromatic/controller/preferences.py:281
 msgid "Restart Required"
 msgstr "საჭიროა სისტემის გადატვირთვა"
 
-#: polychromatic/controller/preferences.py:237
+#: polychromatic/controller/preferences.py:282
 msgid ""
 "To apply these changes, the application must be restarted. Any unsaved "
 "changes will be lost."
@@ -2253,132 +2418,110 @@ msgstr ""
 "ცვლილებების გადასატარებლად, აუცილებელია აპლიკაციის გადატვირთვა. შეუნახავი "
 "ცვლილებები დაიკარგება."
 
-#. Button
-#: polychromatic/controller/preferences.py:268 preferences.ui.h:58
+#: polychromatic/controller/preferences.py:313
 msgid "Reset to Default Colours"
 msgstr "ნაგულისხმევ ფერებზე დაბრუნება"
 
-#: polychromatic/controller/preferences.py:269
+#: polychromatic/controller/preferences.py:314
 msgid "All colours in the list will be reset. Continue?"
 msgstr "სიაში ყველა ფერი ნაგულისხმევზე დაბრუნდება. გავაგრძელო?"
 
-#: polychromatic/controller/procviewer.py:100
-msgid "Restarting..."
-msgstr "გადატვირთვა..."
-
-#. Button to restart all background tasks
-#: polychromatic/controller/procviewer.py:134 procviewer.ui.h:9
+#: polychromatic/controller/procviewer.py:116
 msgid "Restart All"
 msgstr "ყველას გადატვირთვა"
 
-#: polychromatic/controller/procviewer.py:160
+#: polychromatic/controller/procviewer.py:128
+msgid "Restarting..."
+msgstr "გადატვირთვა..."
+
+#: polychromatic/controller/procviewer.py:155
 msgid "Playing software effect"
 msgstr "ვუკრავ პროგრამულ ეფექტს"
 
-#: polychromatic/controller/procviewer.py:166
+#: polychromatic/controller/procviewer.py:161
 msgid "No longer running"
 msgstr "გაშვებული აღარაა"
 
-#: polychromatic/controller/shared.py:688
-#: polychromatic/controller/shared.py:746 preferences.ui.h:56
+#: polychromatic/controller/shared.py:707
+#: polychromatic/controller/shared.py:763
 msgid "Change..."
 msgstr "შეცვლა..."
 
-#: polychromatic/controller/shared.py:1130
+#: polychromatic/controller/shared.py:1145
 msgid "Image Files"
 msgstr "ასლის ფაილები"
 
-#: polychromatic/controller/shared.py:1131
+#: polychromatic/controller/shared.py:1146
 msgid "PNG Image"
 msgstr "PNG გამოსახულება"
 
-#: polychromatic/controller/shared.py:1132
+#: polychromatic/controller/shared.py:1147
 msgid "JPEG Image"
 msgstr "JPEG გამოსახულება"
 
-#: polychromatic/controller/shared.py:1133
+#: polychromatic/controller/shared.py:1148
 msgid "GIF Image"
 msgstr "GIF გამოსახულება"
 
-#: polychromatic/controller/shared.py:1134
+#: polychromatic/controller/shared.py:1149
 msgid "SVG Image"
 msgstr "SVG გამოსახულება"
 
-#: polychromatic/controller/shared.py:1135
+#: polychromatic/controller/shared.py:1150
 msgid "All Files"
 msgstr "ყველა ფაილი"
 
-#: polychromatic/controller/shared.py:1299
+#: polychromatic/controller/shared.py:1319
 msgid "When Steam is installed, icons from your games will appear here."
 msgstr "როცა Steam-ი დაყენებულია, თქვენი თამაშის მალსახმობები აქ გამოჩნდება."
 
-#: polychromatic/controller/shared.py:1300
+#: polychromatic/controller/shared.py:1320
 msgid "Drag and drop icons here, or add them by pressing the Import button."
 msgstr ""
 "გადმოათრიეთ და დაყარეთ აქ მალსახმობები, ან, დაამატეთ ისინი შემოტანის ღილაკთ."
 
-#: polychromatic/controller/shared.py:1306
+#: polychromatic/controller/shared.py:1326
 msgid "No icons found!"
 msgstr "ხატულები ვერ ვიპოვე!"
 
-#: polychromatic/controller/shared.py:1416
+#: polychromatic/controller/shared.py:1436
 msgid "Import Custom Icon"
 msgstr "თქვენი ხატულის შემოტანა"
 
-#: polychromatic/controller/shared.py:1647
+#: polychromatic/controller/shared.py:1699
 msgid "The file contains invalid data."
 msgstr "ფაილი არასწორ მონაცემებს შეიცავს."
 
-#: polychromatic/controller/shared.py:1648
+#: polychromatic/controller/shared.py:1700
 msgid "The file no longer exists. Please refresh the page."
 msgstr "ფაილი აღარ არსებობს. განაახლეთ გვერდი."
 
-#: polychromatic/controller/shared.py:1649
+#: polychromatic/controller/shared.py:1701
 msgid "This file was saved in a newer version of this program."
 msgstr "ეს ფაილი ამ პროგრამის უფრო ახალი ვერსიით შეიქმნა."
 
-#: polychromatic/controller/shared.py:1655
+#: polychromatic/controller/shared.py:1707
 msgid "Unspecified error: []"
 msgstr "მიუთითებელი შეცდომა: []"
 
-#: polychromatic/controller/shared.py:1659
+#: polychromatic/controller/shared.py:1711
 msgid "This file cannot be opened:"
 msgstr "ამ ფაილის გახსნა შეუძლებელია:"
 
-#: polychromatic/controller/shared.py:1668
+#: polychromatic/controller/shared.py:1720
 msgid ""
 "The operation could not be completed due to an error processing this file."
 msgstr "ოპერაციის დასრულება შეუძლებელია ამ ფაილის დამუშავები შეცდოის გამო."
 
-#: polychromatic/controller/shared.py:1669
+#: polychromatic/controller/shared.py:1721
 msgid "Please make sure the file permissions are recursively correct:"
 msgstr "დარწმუნება, რომ ფაილის წვდომები რეკურსიულად სწორია:"
 
-#: polychromatic/controller/shared.py:1724
-msgid ""
-"Permanently delete this effect?\n"
-"'[]'\n"
-"\n"
-"Presets and triggers that use this effect will be unlinked."
-msgstr ""
-"წავშალო სამუდამოდ ესე ეფექტი?\n"
-"'[]'\n"
-"\n"
-"პრესეტები და ტრიგერები, რომლებიც ამ ეფექტს იყენებენ, მიბმული აღარ იქნება."
+#: polychromatic/controller/shared.py:1775
+msgid "Confirm Deletion"
+msgstr "წაშლის დადასტურება"
 
-#: polychromatic/controller/shared.py:1725
-msgid ""
-"Permanently delete this preset?\n"
-"'[]'\n"
-"\n"
-"Triggers that use this preset will no longer function."
-msgstr ""
-"წავშალო სამუდამოდ ეს პრესეტი?\n"
-"'[]'\n"
-"\n"
-"ტრიგერები, რომლებიც ამ პრესეტს იყენებს, აღარ იმუშავებს."
-
-#: polychromatic/controller/shared.py:1729
+#: polychromatic/controller/shared.py:1776
 msgid ""
 "Permanently delete this effect? \n"
 "'[]'"
@@ -2386,41 +2529,25 @@ msgstr ""
 "სამუდამოდ წავშალო ეს ეფექტი?\n"
 "'[]'"
 
-#: polychromatic/controller/shared.py:1730
-msgid ""
-"Permanently delete this preset? \n"
-"'[]'"
-msgstr ""
-"სამუდამოდ წავშალო ეს პრესეტი?\n"
-"'[]'"
-
-#: polychromatic/controller/shared.py:1734
-msgid "Confirm Deletion"
-msgstr "წაშლის დადასტურება"
-
-#: polychromatic/controller/shared.py:1756 polychromatic/fileman.py:320
+#: polychromatic/controller/shared.py:1797
 msgid "[] (Copy)"
 msgstr "[] (ასლი)"
 
-#: polychromatic/controller/troubleshooter.py:82
-msgid "Waiting for backends to be ready..."
-msgstr "უკანაბოლოს მზაობის მოლოდინი..."
-
-#: polychromatic/controller/troubleshooter.py:85
-#: polychromatic/controller/troubleshooter.py:90
+#: polychromatic/controller/troubleshooter.py:101
+#: polychromatic/controller/troubleshooter.py:106
 msgid "Running troubleshooter..."
 msgstr "პრობლემების გადამწყვეტი გაშვებულია..."
 
-#: polychromatic/controller/troubleshooter.py:91
+#: polychromatic/controller/troubleshooter.py:107
 msgid "Troubleshooting..."
 msgstr "პრობლემების გადაჭრა..."
 
-#: polychromatic/controller/troubleshooter.py:105
-#: polychromatic/controller/troubleshooter.py:110
+#: polychromatic/controller/troubleshooter.py:121
+#: polychromatic/controller/troubleshooter.py:126
 msgid "Troubleshooting Failed"
 msgstr "პრობლემების გადაჭრა ჩავარდა"
 
-#: polychromatic/controller/troubleshooter.py:106
+#: polychromatic/controller/troubleshooter.py:122
 msgid ""
 "The troubleshooter for this backend is not available for this operating "
 "system."
@@ -2428,162 +2555,280 @@ msgstr ""
 "ამ უკანაბოლოს პრობლემების გადამჭრელი ამ ოპერაციული სისტემისთვის "
 "ხელმისაწვდომი არაა."
 
-#: polychromatic/controller/troubleshooter.py:111
+#: polychromatic/controller/troubleshooter.py:127
 msgid ""
 "An exception was thrown while running the troubleshooter. This is probably a "
 "bug."
 msgstr ""
 "შეცდომა პრობლემების გადამჭრელის გაშვებიას. ეს, ალბათ, პროგრამის შეცდომაა."
 
-#: polychromatic/controller/troubleshooter.py:119
+#: polychromatic/controller/troubleshooter.py:135
 msgid "Passed"
 msgstr "გაიარა"
 
-#: polychromatic/controller/troubleshooter.py:122
+#: polychromatic/controller/troubleshooter.py:138
 msgid "Failed"
 msgstr "ჩავარდა"
 
-#: polychromatic/controller/troubleshooter.py:125
-msgid "Unknown"
-msgstr "უცნობი"
-
-#: polychromatic/controller/troubleshooter.py:156
+#: polychromatic/controller/troubleshooter.py:173
 msgid "Troubleshooter for []"
 msgstr "პრობლემების გადაჭრა სამიზნისთვის []"
 
-#: polychromatic/controller/troubleshooter.py:158
+#: polychromatic/controller/troubleshooter.py:175
 msgid "Everything appears to be in working order!"
 msgstr "როგორც ჩანს, ახლა ყველაფერი მუშაობს!"
 
-#: polychromatic/effects.py:161
-msgid "Layer 1"
-msgstr "ფენა 1"
-
-#: polychromatic/preferences.py:447
+#: polychromatic/preferences.py:446
 msgid "White"
 msgstr "თეთრი"
 
-#: polychromatic/preferences.py:448
+#: polychromatic/preferences.py:447
 msgid "Red"
 msgstr "წითელი"
 
-#: polychromatic/preferences.py:450
+#: polychromatic/preferences.py:449
 msgid "Blue"
 msgstr "ლურჯი"
 
-#: polychromatic/preferences.py:451
+#: polychromatic/preferences.py:450
 msgid "Aqua"
 msgstr "წყლის ფერი"
 
-#: polychromatic/preferences.py:452
+#: polychromatic/preferences.py:451
 msgid "Orange"
 msgstr "ნარინჯისფერი"
 
-#: polychromatic/preferences.py:453
+#: polychromatic/preferences.py:452
 msgid "Pink"
 msgstr "ვარდისფერი"
 
-#: polychromatic/preferences.py:454
+#: polychromatic/preferences.py:453
 msgid "Purple"
 msgstr "იისფერი"
 
-#: polychromatic/preferences.py:455
+#: polychromatic/preferences.py:454
 msgid "Yellow"
 msgstr "ყვითელი"
 
-#: polychromatic/preferences.py:456
+#: polychromatic/preferences.py:455
 msgid "Light Grey"
 msgstr "ღია ნაცრისფერი"
 
-#: polychromatic/preferences.py:457
+#: polychromatic/preferences.py:456
 msgid "Dark Grey"
 msgstr "მუქი ნაცრისფერი"
 
-#: polychromatic/preferences.py:458
+#: polychromatic/preferences.py:457
 msgid "Black"
 msgstr "შავი"
 
-#: polychromatic/troubleshoot/openrazer.py:50
+#: polychromatic-tray-applet:272
+#, fuzzy
+msgid "No backends available"
+msgstr "ჩატვირთული უკანაბოლოების გარეშე"
+
+#: polychromatic-tray-applet:319 polychromatic-tray-applet:364
+#, fuzzy
+msgid "Open Controller"
+msgstr "კონტროლერი"
+
+#: polychromatic-tray-applet:339
+#, fuzzy
+msgid "No devices found"
+msgstr "მოწყობილობები მიერთებული არაა"
+
+#: polychromatic-tray-applet:374
+#, fuzzy
+msgid "Autostart"
+msgstr "ავტომატური გაშვების დაყოვნება"
+
+#: polychromatic-tray-applet:380
+msgid "Disable automatic start at login"
+msgstr ""
+
+#: polychromatic-tray-applet:383
+msgid "Start automatically at login"
+msgstr ""
+
+#: polychromatic-tray-applet:478
+#, fuzzy
+msgid "No custom effects"
+msgstr "მომხმარებლის ეფექტები"
+
+#: polychromatic-tray-applet:483
+#, fuzzy
+msgid "Edit Effects..."
+msgstr "ახალი ეფექტი..."
+
+#: polychromatic-tray-applet:501
+#, fuzzy
+msgid "Custom..."
+msgstr "ხელით მითითება"
+
+#: polychromatic-tray-applet:502
+#, fuzzy
+msgid "Edit Colours..."
+msgstr "შენახული ფერების ჩასწორება"
+
+#: polychromatic-tray-applet:505
+#, fuzzy
+msgid "All Zones"
+msgstr "ზონები"
+
+#: polychromatic-tray-applet:619
+msgid ""
+"Try restarting the tray applet. To see error details, run 'polychromatic-"
+"tray-applet' in the terminal and repeat this action."
+msgstr ""
+
+#: polychromatic-tray-applet:622
+msgid ""
+"While sending this command to [OpenRazer], an error occurred outside of "
+"Polychromatic's control."
+msgstr ""
+
+#: polychromatic-tray-applet:623
+#, fuzzy
+msgid ""
+"Try restarting [OpenRazer] and Polychromatic and give it another go. If this "
+"error appears again, it's likely this needs fixing in [OpenRazer]."
+msgstr ""
+"სცადეთ, გადატვირთოთ [OpenRazer] და Polychromatic თავიდან სცდის. თუ ეს "
+"შეცდომა კიდევ გამოჩნდება, ის [OpenRazer]-ში უნდა გაასწოროთ."
+
+#: polychromatic-tray-applet:732
+#, fuzzy
+msgid "Set Primary Colour"
+msgstr "პირველადი ფერი"
+
+#: polychromatic-tray-applet:778
+msgid "Force a specific locale, e.g. de_DE"
+msgstr ""
+
+#: polychromatic-tray-applet:779
+msgid "Render using AppIndicator3"
+msgstr ""
+
+#: polychromatic-tray-applet:780
+#, fuzzy
+msgid "Render using Ayatana Indicators"
+msgstr "Ayatana მაჩვენებლები"
+
+#: polychromatic-tray-applet:781
+#, fuzzy
+msgid "Render using GTK Status (legacy)"
+msgstr "GTK სტატუსის ხატულა (მოძველებული)"
+
+#: polychromatic-tray-applet:796
+msgid "Verbose enabled"
+msgstr ""
+
+#: polychromatic/troubleshoot/openrazer.py:66
 msgid "Daemon is installed"
 msgstr "დემონი დაყენებულია"
 
-#: polychromatic/troubleshoot/openrazer.py:52
+#: polychromatic/troubleshoot/openrazer.py:68
 msgid "Install the 'openrazer-meta' package for your distribution."
 msgstr "დააყენეთ თქვენი დისტრიბუტივის 'opentrazer-neta' პაკეტი."
 
-#: polychromatic/troubleshoot/openrazer.py:72
+#: polychromatic/troubleshoot/openrazer.py:88
 msgid "Daemon is running"
 msgstr "დემონი გაშვებულია"
 
-#: polychromatic/troubleshoot/openrazer.py:74
+#: polychromatic/troubleshoot/openrazer.py:90
 msgid ""
 "Start the daemon from the terminal. Run this command and look for errors:"
 msgstr ""
 "გაუშვით დემონი ტერმინალიდან. გაუშვით ეს ბრძანება და შეცდომები მოძებნეთ:"
 
-#: polychromatic/troubleshoot/openrazer.py:83
+#: polychromatic/troubleshoot/openrazer.py:102
+#, fuzzy
+msgid "Python library is installed, but there is an import error."
+msgstr "Python-ის ბიბლიოთეკა დაყენებული არაა"
+
+#: polychromatic/troubleshoot/openrazer.py:104
+#, fuzzy
+msgid ""
+"Python installation looks custom. Check your dependencies are installed "
+"correctly."
+msgstr ""
+"როგორც ჩანს, Python-ის საქაღალდე ხელითაა მითითებული. შეამოწმეთ თქვენი PATH "
+"და PYTHOPATH."
+
+#: polychromatic/troubleshoot/openrazer.py:106
+msgid ""
+"Check your system is fully up-to-date. Dependencies may be causing problems."
+msgstr ""
+
+#: polychromatic/troubleshoot/openrazer.py:107
+msgid "For full details on the error, type into a terminal:"
+msgstr ""
+
+#: polychromatic/troubleshoot/openrazer.py:111
+#: polychromatic/troubleshoot/openrazer.py:136
+msgid "Python library is installed"
+msgstr "Python-ის ბიბლიოთეკა დაყენებული არაა"
+
+#: polychromatic/troubleshoot/openrazer.py:116
 msgid ""
 "Install 'python-openrazer' or 'python3-openrazer' for your distribution."
 msgstr ""
 "დააყენეთ თქვენი დისტრიბუტივის 'python-openrazer' ან 'python3-openrazer'."
 
-#: polychromatic/troubleshoot/openrazer.py:86
-msgid ""
-"Make sure the modules are installed for the correct Python version. Try re-"
-"installing."
-msgstr ""
-"დარწმუნდით, რომ დაყენებული მოდულები სწორი Python-ის ვერსიისთვისაა. სცადეთ, "
-"თავიდან დააყენოთ."
-
-#: polychromatic/troubleshoot/openrazer.py:88
+#: polychromatic/troubleshoot/openrazer.py:120
 msgid "Your Python installation looks custom. Check your PATH and PYTHONPATH."
 msgstr ""
 "როგორც ჩანს, Python-ის საქაღალდე ხელითაა მითითებული. შეამოწმეთ თქვენი PATH "
 "და PYTHOPATH."
 
-#: polychromatic/troubleshoot/openrazer.py:90
+#: polychromatic/troubleshoot/openrazer.py:128
+#, fuzzy
+msgid ""
+"Found library for an older Python version at /usr/lib. Try re-installing."
+msgstr ""
+"დარწმუნდით, რომ დაყენებული მოდულები სწორი Python-ის ვერსიისთვისაა. სცადეთ, "
+"თავიდან დააყენოთ."
+
+#: polychromatic/troubleshoot/openrazer.py:130
 msgid "Currently running Python 3.10.0 from /usr/bin/python3"
 msgstr "ამჯამად გაშვებულია Python 3.10.0 ფაილიდან /usr/bin/python3"
 
-#: polychromatic/troubleshoot/openrazer.py:93
+#: polychromatic/troubleshoot/openrazer.py:133
 msgid "Tried path:"
 msgstr "ვცადე ბილიკი:"
 
-#: polychromatic/troubleshoot/openrazer.py:96
-msgid "Python library is installed"
-msgstr "Python-ის ბიბლიოთეკა დაყენებული არაა"
-
-#: polychromatic/troubleshoot/openrazer.py:105
-#: polychromatic/troubleshoot/openrazer.py:114
-#: polychromatic/troubleshoot/openrazer.py:127
+#: polychromatic/troubleshoot/openrazer.py:145
+#: polychromatic/troubleshoot/openrazer.py:154
+#: polychromatic/troubleshoot/openrazer.py:167
 msgid "Kernel module sources are installed for DKMS"
 msgstr "ბირთვის მოდულები დაყენებულია KDMS-სთვის"
 
-#: polychromatic/troubleshoot/openrazer.py:107
-#: polychromatic/troubleshoot/openrazer.py:422
-msgid "Unable to check because the Python library is not installed."
+#: polychromatic/troubleshoot/openrazer.py:147
+#: polychromatic/troubleshoot/openrazer.py:478
+#, fuzzy
+msgid "Unable to check because the Python library is not available."
 msgstr "შემოწმება შეუძლებელია, რადგან Python-ის ბიბლიოთეკა დაყენებული არაა."
 
-#: polychromatic/troubleshoot/openrazer.py:116
-#: polychromatic/troubleshoot/openrazer.py:129
+#: polychromatic/troubleshoot/openrazer.py:156
+#: polychromatic/troubleshoot/openrazer.py:169
 msgid "OpenRazer is a kernel module, typically built using DKMS."
 msgstr "OpenRazer ბირთვის მოდულია, რომელსაც, ჩვეულებრივ DKMS აგებს."
 
-#: polychromatic/troubleshoot/openrazer.py:117
-#: polychromatic/troubleshoot/openrazer.py:130
+#: polychromatic/troubleshoot/openrazer.py:157
+#: polychromatic/troubleshoot/openrazer.py:170
 msgid "Install the 'openrazer-driver-dkms' package for your distribution."
 msgstr "დააყენეთ თქვენი დისტრიბუტივის 'opentrazer-driver-dkms' პაკეტი."
 
-#: polychromatic/troubleshoot/openrazer.py:118
+#: polychromatic/troubleshoot/openrazer.py:158
 msgid "Some distributions (like Gentoo) may use an alternate system to DKMS."
 msgstr ""
 "ზოგიერთ დისტრიბუტივს (მაგ: Gentoo) DKMS-ის მსგავსი, საკუთარი სისტემა გააჩნია."
 
-#: polychromatic/troubleshoot/openrazer.py:148
+#: polychromatic/troubleshoot/openrazer.py:188
 msgid "Kernel module has been built for this kernel"
 msgstr "ბირთვის მოდული აიგო ამ ბირთვისთვის"
 
-#: polychromatic/troubleshoot/openrazer.py:150
+#: polychromatic/troubleshoot/openrazer.py:190
 msgid ""
 "Ensure you have the correct Linux kernel headers package installed for your "
 "distribution."
@@ -2591,7 +2836,7 @@ msgstr ""
 "დარწმუნდით, რომ სწორი Linux-ის ბირთვის თავსართების პაკეტი, თქვენი "
 "დისტრიბუტივისთვის, დაყენებულია."
 
-#: polychromatic/troubleshoot/openrazer.py:151
+#: polychromatic/troubleshoot/openrazer.py:191
 msgid ""
 "Your distro's package system might not have rebuilt the module for this "
 "kernel. Try running:"
@@ -2599,47 +2844,47 @@ msgstr ""
 "თქვენი დისტრიბუტივის პაკეტების სისტემამ, შეიძლება, მოდული ამ ბირთვისთვის "
 "თავიდან არ ააგო. სცადეთ, გაუშვათ:"
 
-#: polychromatic/troubleshoot/openrazer.py:167
-#: polychromatic/troubleshoot/openrazer.py:178
+#: polychromatic/troubleshoot/openrazer.py:207
+#: polychromatic/troubleshoot/openrazer.py:218
 msgid "Kernel module can be probed"
 msgstr "ბირთვის მოდულის ცდა შესაძლებელია"
 
-#: polychromatic/troubleshoot/openrazer.py:169
-#: polychromatic/troubleshoot/openrazer.py:181
-#: polychromatic/troubleshoot/openrazer.py:195
-#: polychromatic/troubleshoot/openrazer.py:204
+#: polychromatic/troubleshoot/openrazer.py:209
+#: polychromatic/troubleshoot/openrazer.py:221
+#: polychromatic/troubleshoot/openrazer.py:235
+#: polychromatic/troubleshoot/openrazer.py:244
 msgid "OpenRazer uses these modules:"
 msgstr "OpenRazer იყენებს ამ მოდულებს:"
 
-#: polychromatic/troubleshoot/openrazer.py:170
-#: polychromatic/troubleshoot/openrazer.py:205
+#: polychromatic/troubleshoot/openrazer.py:210
+#: polychromatic/troubleshoot/openrazer.py:245
 msgid ""
 "For full error details, run this and substitute 'razerkbd' as necessary:"
 msgstr ""
 "შეცდომის სრული დეტალებისთვის გაუშვით ეს და ჩაანაცვლეთ 'razerkbd', როცა "
 "საჭიროა:"
 
-#: polychromatic/troubleshoot/openrazer.py:172
-#: polychromatic/troubleshoot/openrazer.py:207
+#: polychromatic/troubleshoot/openrazer.py:212
+#: polychromatic/troubleshoot/openrazer.py:247
 msgid "No output from this command indicates success."
 msgstr "ის, რომ ბრძანებამ არაფერი გამოიტანა, წარმატების ნიშანია."
 
-#: polychromatic/troubleshoot/openrazer.py:180
-#: polychromatic/troubleshoot/openrazer.py:196
+#: polychromatic/troubleshoot/openrazer.py:220
+#: polychromatic/troubleshoot/openrazer.py:236
 msgid "Could not check as '[]' is not installed."
 msgstr "ვერ შევამოწმე, რადგან '[]' დაყენებული არაა."
 
-#: polychromatic/troubleshoot/openrazer.py:193
-#: polychromatic/troubleshoot/openrazer.py:202
+#: polychromatic/troubleshoot/openrazer.py:233
+#: polychromatic/troubleshoot/openrazer.py:242
 msgid "Kernel module is loaded"
 msgstr "ბირთვის მოდული ჩატვირთულია"
 
-#: polychromatic/troubleshoot/openrazer.py:208
-#: polychromatic/troubleshoot/openrazer.py:249
+#: polychromatic/troubleshoot/openrazer.py:248
+#: polychromatic/troubleshoot/openrazer.py:304
 msgid "If you've just installed, it is recommended to restart the computer."
 msgstr "თუ ის ახლახანს დააყენეთ, რეკომენდებულია, გადატვირთოთ კომპიუტერი."
 
-#: polychromatic/troubleshoot/openrazer.py:216
+#: polychromatic/troubleshoot/openrazer.py:256
 msgid ""
 "Secure Boot prevents the driver from loading, as OpenRazer's kernel modules "
 "built by DKMS are usually unsigned."
@@ -2647,12 +2892,12 @@ msgstr ""
 "დაცული ჩატვირთვა დრაივერს ჩატვირთვაში ხელ უშლის, რადგან OpenRazer-ის ბირთვის "
 "მოდულები, რომლებსაც DKMS აგებს, ჩვეულებრივ, ხელმოუწერელია."
 
-#: polychromatic/troubleshoot/openrazer.py:224
-#: polychromatic/troubleshoot/openrazer.py:234
+#: polychromatic/troubleshoot/openrazer.py:278
+#: polychromatic/troubleshoot/openrazer.py:288
 msgid "Check Secure Boot (EFI) status"
 msgstr "უსაფრთხო ჩატვირთვის (SUEFI) სტატუსის შემოწმება"
 
-#: polychromatic/troubleshoot/openrazer.py:226
+#: polychromatic/troubleshoot/openrazer.py:280
 msgid ""
 "Secure boot is enabled. Turn it off in the system's EFI settings or sign the "
 "modules yourself."
@@ -2660,7 +2905,7 @@ msgstr ""
 "დაცული ჩატვირთვა ჩართულია. გამორთეთ ის სისტემის EFI პარამეტრებში ან მოდულს "
 "ხელმოწერა თვითონ დაუსვით."
 
-#: polychromatic/troubleshoot/openrazer.py:236
+#: polychromatic/troubleshoot/openrazer.py:290
 msgid ""
 "Unable to automatically check. If it's enabled, turn it off in the system's "
 "EFI settings or sign the modules yourself."
@@ -2668,15 +2913,15 @@ msgstr ""
 "ავტომატური შემოწმება შეუძლებელია. თუ ის ჩართულია, გამორთეთ ის სისტემის EFI-"
 "ის პარამეტრებში, ან მოდულებს, ხელი, თვითონ მოაწერეთ."
 
-#: polychromatic/troubleshoot/openrazer.py:245
+#: polychromatic/troubleshoot/openrazer.py:300
 msgid "User account has been added to the 'plugdev' group"
 msgstr "მომხმარებლის ანგარიში დაემატა ჯგუფში 'plugdev'"
 
-#: polychromatic/troubleshoot/openrazer.py:247
+#: polychromatic/troubleshoot/openrazer.py:302
 msgid "Run this command, log out, then log back in to the computer:"
 msgstr "გაუშვით ეს ბრძანება, გადით და თავიდან შედით კომპიუტერში:"
 
-#: polychromatic/troubleshoot/openrazer.py:250
+#: polychromatic/troubleshoot/openrazer.py:305
 msgid ""
 "This is required so that your user account (and daemon) has permission to "
 "access the driver files in /sys/bus/hid/drivers"
@@ -2684,13 +2929,13 @@ msgstr ""
 "აუცილებელია, რომ თქვენს მომხმარებლის ანგარიშს (და დემონს) ჰქონდეს წვდომა "
 "დრაივერის ფაილებთან საქაღალდეში /sys/bus/hid/drivers"
 
-#: polychromatic/troubleshoot/openrazer.py:259
-#: polychromatic/troubleshoot/openrazer.py:269
-#: polychromatic/troubleshoot/openrazer.py:290
+#: polychromatic/troubleshoot/openrazer.py:315
+#: polychromatic/troubleshoot/openrazer.py:325
+#: polychromatic/troubleshoot/openrazer.py:346
 msgid "Device can be accessed using plugdev permissions"
 msgstr "მოწყობილობასთან წვდომა 'plugdev'-ის წვდომების გამოყენებით შეგიძლიათ"
 
-#: polychromatic/troubleshoot/openrazer.py:261
+#: polychromatic/troubleshoot/openrazer.py:317
 msgid ""
 "Unable to check as the drivers sysfs path for this Linux kernel is non-"
 "standard."
@@ -2698,11 +2943,11 @@ msgstr ""
 "შემოწმება შეუძლებელია, რადგან დრაივერის sysfs ბილიკი ამ Linux-ის ბირთვისთვის "
 "სტანდარტული არაა."
 
-#: polychromatic/troubleshoot/openrazer.py:271
+#: polychromatic/troubleshoot/openrazer.py:327
 msgid "Unable to check because OpenRazer's modules are not loaded."
 msgstr "შემოწმება შეუძლებელია, რადგან OpenRazer-ის მოდულები ჩატვირთული არაა."
 
-#: polychromatic/troubleshoot/openrazer.py:292
+#: polychromatic/troubleshoot/openrazer.py:348
 msgid ""
 "Permissions for OpenRazer's device files (/sys/bus/hid/drivers) are not set "
 "correctly. They should be owned as root:plugdev (owner/group)"
@@ -2710,7 +2955,7 @@ msgstr ""
 "წვდომები OpenRazer-ის მოწყობილობის ფაილებთან (/sys/bus/hid/drivers) "
 "არასწორია. მათი მფლობელი უნდა იყოს (მომხმ/ჯგუფი) root:plugdev"
 
-#: polychromatic/troubleshoot/openrazer.py:293
+#: polychromatic/troubleshoot/openrazer.py:349
 msgid ""
 "Replugging the hardware and then restarting the daemon usually fixes the "
 "problem."
@@ -2718,7 +2963,7 @@ msgstr ""
 "მოწყობლობის თავიდან შეერთება და შემდეგ დემონის გადატვირთვა, ჩვეულებრივ, ჭრის "
 "პრობლემას."
 
-#: polychromatic/troubleshoot/openrazer.py:294
+#: polychromatic/troubleshoot/openrazer.py:350
 msgid ""
 "Alternately, improperly configured udev rules (such as a missing PID) may "
 "cause this to happen."
@@ -2726,52 +2971,52 @@ msgstr ""
 "ან არასწორად მორგებულ udev-ის წესებს, (როგორიცაა გამოტოვებული PID) შეუძლიათ, "
 "იგივე გამოიწვიონ."
 
-#: polychromatic/troubleshoot/openrazer.py:304
+#: polychromatic/troubleshoot/openrazer.py:360
 msgid "Razer hardware is present for kernel"
 msgstr "Razer-ის აპარატურა ხელმისაწვდომია ბირთვისთვის"
 
-#: polychromatic/troubleshoot/openrazer.py:306
+#: polychromatic/troubleshoot/openrazer.py:362
 msgid "The Linux kernel does not see hardware with a VID of 1532."
 msgstr "Linux-ის ბირთვი ვერ ხედავს აპარატურას VID-ით 1532."
 
-#: polychromatic/troubleshoot/openrazer.py:307
+#: polychromatic/troubleshoot/openrazer.py:363
 msgid "Check the device and USB port is working. Try a different port."
 msgstr ""
 "შეამოწმეთ, მუშაობს თუ არა მოწყობილობა და USB პორტი. სხვა პორტიც სცადეთ."
 
-#: polychromatic/troubleshoot/openrazer.py:327
-#: polychromatic/troubleshoot/openrazer.py:358
+#: polychromatic/troubleshoot/openrazer.py:383
+#: polychromatic/troubleshoot/openrazer.py:414
 msgid "Check device compatibility"
 msgstr "მოწყობილობის თავსებადობის შემოწმება"
 
-#: polychromatic/troubleshoot/openrazer.py:329
-#: polychromatic/troubleshoot/openrazer.py:412
+#: polychromatic/troubleshoot/openrazer.py:385
+#: polychromatic/troubleshoot/openrazer.py:468
 msgid "Unable to retrieve this data from OpenRazer's website."
 msgstr "ამ მონაცემების OpenRazer-ის ვებგვერდიდან მიღება შეუძლებელია."
 
-#: polychromatic/troubleshoot/openrazer.py:330
-#: polychromatic/troubleshoot/openrazer.py:413
+#: polychromatic/troubleshoot/openrazer.py:386
+#: polychromatic/troubleshoot/openrazer.py:469
 msgid ""
 "Check the OpenRazer website to confirm your device is listed as supported."
 msgstr ""
 "იმისთვის, რომ დაადასტუროთ, რომ თქვენი მოწყობილობა მხარდაჭერილია, OpenRazer-"
 "ის ვებგვერდი შეამოწმეთ."
 
-#: polychromatic/troubleshoot/openrazer.py:331
-#: polychromatic/troubleshoot/openrazer.py:414
+#: polychromatic/troubleshoot/openrazer.py:387
+#: polychromatic/troubleshoot/openrazer.py:470
 msgid ""
 "If you're checking OpenRazer's GitHub repository, check the 'stable' branch."
 msgstr ""
 "თუ იწერთ OpenRazer-ის GitHub-ის რეპოზიტორიას, დააყენეთ ბრენჩი 'stable'."
 
-#: polychromatic/troubleshoot/openrazer.py:360
+#: polychromatic/troubleshoot/openrazer.py:416
 msgid ""
 "The following PIDs are not supported in the latest stable release of "
 "OpenRazer:"
 msgstr ""
 "OpenRazer-ის უკანასკნელ სტაბილურ რელიზში მხარდაჭერილი არაა შემდეგი PID:"
 
-#: polychromatic/troubleshoot/openrazer.py:362
+#: polychromatic/troubleshoot/openrazer.py:418
 msgid ""
 "Check OpenRazer's issues and pull requests to see the status for your "
 "device. Create an issue if necessary."
@@ -2779,28 +3024,28 @@ msgstr ""
 "გადახედეთ OpenRazer-ს პრობლემებს და პაჩებს, რომ თქვენი მოწყობილობის სტატუსი "
 "იპოვოთ. გახსენით ბილეთი, თუ მიგაჩნიათ, რომ ეს აუცილებელია."
 
-#: polychromatic/troubleshoot/openrazer.py:399
-#: polychromatic/troubleshoot/openrazer.py:410
-#: polychromatic/troubleshoot/openrazer.py:420
+#: polychromatic/troubleshoot/openrazer.py:455
+#: polychromatic/troubleshoot/openrazer.py:466
+#: polychromatic/troubleshoot/openrazer.py:476
 msgid "OpenRazer is the latest version"
 msgstr "OpenRazer-ის ვერსია უახლესია"
 
-#: polychromatic/troubleshoot/openrazer.py:401
+#: polychromatic/troubleshoot/openrazer.py:457
 msgid "There is a new version of OpenRazer available."
 msgstr "ხელმისაწვდომია OpenRazer-ის ახალი ვერსია."
 
-#: polychromatic/troubleshoot/openrazer.py:402
+#: polychromatic/troubleshoot/openrazer.py:458
 msgid ""
 "New versions add support for more devices and address device-specific issues."
 msgstr ""
 "ახალ ვერსიებს დაემატათ მეტი მოწყობილობისა და მოწყობილობის საკუთარი "
 "პრობლემებს მიხედვა."
 
-#: polychromatic/troubleshoot/openrazer.py:403
+#: polychromatic/troubleshoot/openrazer.py:459
 msgid "Your version: 0.0.0"
 msgstr "თქვენი ვერსია: 0.0.0"
 
-#: polychromatic/troubleshoot/openrazer.py:404
+#: polychromatic/troubleshoot/openrazer.py:460
 msgid "Latest version: 0.0.0"
 msgstr "უახლესი ვერსია: 0.0.0"
 
@@ -2810,16 +3055,21 @@ msgstr "კონტროლერი"
 
 #. Preferences Label
 #: preferences.ui.h:4
+msgid "Language"
+msgstr ""
+
+#. Preferences Label
+#: preferences.ui.h:6
 msgid "Appearance"
 msgstr "გარეგნობა"
 
 #. Preferences Checkbox
-#: preferences.ui.h:6
+#: preferences.ui.h:8
 msgid "Use system theme"
 msgstr "სისტემის თემის გამოყენება"
 
 #. Text appears underneath a checkbox in the preferences dialog
-#: preferences.ui.h:8
+#: preferences.ui.h:10
 msgid ""
 "Not all distros support this option out of the box. Additional steps may be "
 "required before your theme displays in Qt apps on a GTK desktop."
@@ -2828,50 +3078,50 @@ msgstr ""
 "ნაბიჯები დაგჭირდეთ, რომ, თქვენი, Qt-ის თემა GTK-ის სამუშაო მაგდაზე გამოჩნდეს."
 
 #. Preferences Checkbox
-#: preferences.ui.h:10
+#: preferences.ui.h:12
 msgid "Hide menu bar"
 msgstr "მენიუს ზოლის დამალვა"
 
 #. Text appears underneath a checkbox in the preferences dialog
-#: preferences.ui.h:12
+#: preferences.ui.h:14
 msgid "Press Alt to temporarily show the menu bar while it is hidden."
 msgstr "მენუს ზოლის დროებით საჩვენებლად, როცა ის დამალულია, Alt-ს დააწექით."
 
-#: preferences.ui.h:14
+#: preferences.ui.h:16
 msgid "Download device images"
 msgstr "მოწყობილობის დისკის ასლების გადმოწერა"
 
 #. Text appears underneath a checkbox in the preferences dialog
-#: preferences.ui.h:16
+#: preferences.ui.h:18
 msgid "These images may be under a different copyright or license."
 msgstr "ამ გამოსახულებებს შეიძლება სხვა საავტორო უფლებები ან ლიცენზია ჰქონდეთ."
 
-#: preferences.ui.h:17
+#: preferences.ui.h:19
 msgid "Toolbar"
 msgstr "ხელსაწყოთა ზოლი"
 
-#: preferences.ui.h:18
+#: preferences.ui.h:20
 msgid "Follow System Style"
 msgstr "სისტემის სტილის მიყოლა"
 
-#: preferences.ui.h:19
+#: preferences.ui.h:21
 msgid "Icons Only"
 msgstr "მხოლოდ ხატულები"
 
-#: preferences.ui.h:20
+#: preferences.ui.h:22
 msgid "Text Only"
 msgstr "მხოლოდ ტექსტი"
 
-#: preferences.ui.h:21
+#: preferences.ui.h:23
 msgid "Text Alongside Icons"
 msgstr "წარწერები გვერდიდან"
 
-#: preferences.ui.h:22
+#: preferences.ui.h:24
 msgid "Text Under Icons"
 msgstr "წარწერები ქვემოთ"
 
 #. Preferences Label
-#: preferences.ui.h:24
+#: preferences.ui.h:26
 msgid "Landing Tab"
 msgstr "ჩანართი გაშვებისას"
 
@@ -2923,7 +3173,8 @@ msgstr "ავტომატური გაშვების დაყოვ�
 
 #. Suffix for a spinner control
 #: preferences.ui.h:49
-msgid " second(s)"
+#, fuzzy
+msgid "second(s)"
 msgstr " წამი"
 
 #: preferences.ui.h:50
@@ -2991,9 +3242,10 @@ msgstr "ფონური ამოცანები"
 
 #. Informative text in the Process Viewer window
 #: procviewer.ui.h:3
+#, fuzzy
 msgid ""
-"To provide background features (like software effects and triggers), "
-"additional processes may be spawned."
+"To provide background features (like software effects), additional processes "
+"may be spawned."
 msgstr ""
 "ფონის ფუნქციების წარმოსადგენად (მაგ: პროგრამული ეფექტები და ტრიგერები), "
 "შეიძლება, დამატებითი პროცესები გაეშვას."
@@ -3025,3 +3277,221 @@ msgstr "შემოწმება"
 #: troubleshooter.ui.h:8
 msgid "Copy to Clipboard"
 msgstr "გაცვლის ბუფერში კოპირება"
+
+#~ msgid "1"
+#~ msgstr "1"
+
+#~ msgid "Layers"
+#~ msgstr "ფენები"
+
+#~ msgid "Layer"
+#~ msgstr "ფენა"
+
+#~ msgid "Raise the layer in the stack"
+#~ msgstr "ფენის აწევა ნაკრებში"
+
+#~ msgid "Lower the layer in the stack"
+#~ msgstr "ფენის დაწევა ნაკრებში"
+
+#~ msgid "Create a new layer in the stack"
+#~ msgstr "ნაკრებში ახალი ფენის შექმნა"
+
+#~ msgid "Delete the selected layer"
+#~ msgstr "მონიშნული ფენის წაშლა"
+
+#~ msgid "Duplicate the selected layer"
+#~ msgstr "მონიშნული ფენის დუბლირება"
+
+#~ msgid "Properties"
+#~ msgstr "თვისებები"
+
+#~ msgid "Duplicate Layer"
+#~ msgstr "ფენის დუბლირება"
+
+#~ msgid "Delete Layer"
+#~ msgstr "ფენის წაშლა"
+
+#~ msgid "Permanently delete the selected layer"
+#~ msgstr "მონიშნული ფენის სამუდამო წაშლა"
+
+#~ msgid "Del"
+#~ msgstr "Del"
+
+#~ msgid "Raise Layer"
+#~ msgstr "ფენის აწევა"
+
+#~ msgid "Alt+Up"
+#~ msgstr "Alt+მაღლა"
+
+#~ msgid "Lower Layer"
+#~ msgstr "ფენის დაწევა"
+
+#~ msgid "Alt+Down"
+#~ msgstr "Alt+Down"
+
+#~ msgid "New Layer..."
+#~ msgstr "ახალი ფენა..."
+
+#~ msgid "Edit Triggers..."
+#~ msgstr "ტრიგერების ჩასწორება..."
+
+#~ msgid ""
+#~ "Configure automation for this effect, such as time of day, or when a "
+#~ "process is running"
+#~ msgstr ""
+#~ "მიუთითეთ ამ ეფექტის ავტომატიზაცია. როგორიცაა დღის დრო, ან როცა პროცესი "
+#~ "გაშვებულია"
+
+#~ msgid "Presets"
+#~ msgstr "პრესეტები"
+
+#~ msgid "Triggers"
+#~ msgstr "ტრიგერები"
+
+#~ msgid "New Preset..."
+#~ msgstr "ახალი პრესეტი..."
+
+#~ msgid "New Preset from Current Devices..."
+#~ msgstr "ახალი პრესეტი მიმდინარე მოწყობილობებიდან..."
+
+#~ msgid "Duplicate"
+#~ msgstr "დუბლიკაცია"
+
+#~ msgid "Import Effect..."
+#~ msgstr "ეფექტის შემოტანა..."
+
+#~ msgid "Please choose the type of effect to create."
+#~ msgstr "აირჩიეთ შესაქმნელი ეფექტის ტიპი."
+
+#~ msgid "Create simple effects using a layer-based system"
+#~ msgstr "შექმენით მარტივი ეფექტები ფენების სისტემით"
+
+#~ msgid "Layered"
+#~ msgstr "ფენებიანი"
+
+#~ msgid "Create an animated (or static) using frames and pixels"
+#~ msgstr "შექმენით ანიმაცია (ან სტატიკა) კადრებითა და პიქსელებით"
+
+#~ msgid "Write the effect using the Python programming language"
+#~ msgstr "დაწერეთ ეფექტი პროგრამირების ენაში Python"
+
+#~ msgid "Script"
+#~ msgstr "სკრიპტი"
+
+#~ msgid ""
+#~ "Disabling this may cause the current hardware effect to be "
+#~ "misrepresented. This is dependent on the device's firmware."
+#~ msgstr ""
+#~ "ამის გათიშვამ, შეიძლება, მიმდინარე აპარატურული ეფექტების არასწორი მუშაობა "
+#~ "გამოწვიოს. ეს მოწყობილობის მიკროკოდზეა დამოკიდებული."
+
+#~ msgid ""
+#~ "This supported device wasn't detected by the OpenRazer daemon (v1.0.0)"
+#~ msgstr ""
+#~ "ეს მხარდაჭერილი მოწყობილობა არ იქნა აღმოჩენილი OpenRazer დემონის (v1.0.0) "
+#~ "მიერ"
+
+#~ msgid "Error Details"
+#~ msgstr "შეცდომის დეტალები"
+
+#~ msgid "There was a problem opening this device"
+#~ msgstr "პრობლემა ამ მოწყობილობის გახსნისას"
+
+#~ msgid "View Details"
+#~ msgstr "დეტალური ხედი"
+
+#~ msgid "Mouse Acceleration"
+#~ msgstr "თაგუნას აჩქარება"
+
+#~ msgid ""
+#~ "This feature is provided by your operating system. Polychromatic doesn't "
+#~ "recognise this desktop environment to automatically open the settings "
+#~ "window for you.\n"
+#~ "\n"
+#~ "Look for 'mouse', 'input' or 'hardware' in your System Settings."
+#~ msgstr ""
+#~ "ეს თვისება წარმოდგენილია თქვენი ოპერაციული სისტემის მიერ. Polychromatic "
+#~ "ვერ იცნობს ამ სამუშაო გარემოს, რომ პარამეტრების ფანჯარა გაგიხსნათ.\n"
+#~ "\n"
+#~ "მოძებნეთ 'თაგუნა', 'შეყვანა', ან 'აპარატურა', თქვენი სისტემის "
+#~ "პარამეტრებში."
+
+#~ msgid "Open Mouse Settings"
+#~ msgstr "თაგუნას მორგების გახსნა"
+
+#~ msgid "Acceleration"
+#~ msgstr "აპარატურული აჩქარება"
+
+#~ msgid ""
+#~ "Live preview isn't possible yet as the backends haven't finished "
+#~ "initialising."
+#~ msgstr ""
+#~ "ცოცხალი მინიატურა ჯერ შეუძლებელია, რადგან უკანაბოლოების სინქრონიზაცია არ "
+#~ "დასრულებულა."
+
+#~ msgid ""
+#~ "They might be ready now, try again. Or, choose Ignore to continue without "
+#~ "a live preview on physical hardware."
+#~ msgstr ""
+#~ "ისინი ახლა, შეძლება უვე მზადაა. სცადეთ თავიდან, ან არჩიეთ გამოტოვება, "
+#~ "რათა ფიზიკურ აპარატურაზე ცოცხალი მინიატურის გარეშე გააგრძელოთ."
+
+#~ msgid "Gradient"
+#~ msgstr "გრადაცია"
+
+#~ msgid "Pulsing"
+#~ msgstr "პულსირებადი"
+
+#~ msgid "Cycling"
+#~ msgstr "ციკლი"
+
+#~ msgid "Run Scripted Effect"
+#~ msgstr "ეფექტის სკრიპტის გაშვება"
+
+#~ msgid "Backend Not Ready"
+#~ msgstr "უკანაბოლო მზად არაა"
+
+#~ msgid ""
+#~ "The application is still waiting for the backends to finish initialising "
+#~ "so you can pick a device to map your new effect."
+#~ msgstr ""
+#~ "აპლიკაცია ჯერ კიდევ ელოდება უკანაბოლოების ინიციალიზაცის დასრულებად, რათა "
+#~ "შეგეძლოთ, აირჩიოთ მოწყობილობა, რომელზეც ახალი ეფექტის ასახვა გნებავთ."
+
+#~ msgid "This might be ready in a few moments."
+#~ msgstr "ცოტა ხანში მზად იქნება."
+
+#~ msgid ""
+#~ "Permanently delete this effect?\n"
+#~ "'[]'\n"
+#~ "\n"
+#~ "Presets and triggers that use this effect will be unlinked."
+#~ msgstr ""
+#~ "წავშალო სამუდამოდ ესე ეფექტი?\n"
+#~ "'[]'\n"
+#~ "\n"
+#~ "პრესეტები და ტრიგერები, რომლებიც ამ ეფექტს იყენებენ, მიბმული აღარ იქნება."
+
+#~ msgid ""
+#~ "Permanently delete this preset?\n"
+#~ "'[]'\n"
+#~ "\n"
+#~ "Triggers that use this preset will no longer function."
+#~ msgstr ""
+#~ "წავშალო სამუდამოდ ეს პრესეტი?\n"
+#~ "'[]'\n"
+#~ "\n"
+#~ "ტრიგერები, რომლებიც ამ პრესეტს იყენებს, აღარ იმუშავებს."
+
+#~ msgid ""
+#~ "Permanently delete this preset? \n"
+#~ "'[]'"
+#~ msgstr ""
+#~ "სამუდამოდ წავშალო ეს პრესეტი?\n"
+#~ "'[]'"
+
+#~ msgid "Waiting for backends to be ready..."
+#~ msgstr "უკანაბოლოს მზაობის მოლოდინი..."
+
+#~ msgid "Layer 1"
+#~ msgstr "ფენა 1"
