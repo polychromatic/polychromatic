@@ -6,6 +6,11 @@
 # compiled the same way. This step needs 'po4a' and is skipped when it is
 # missing, leaving the English pages alone.
 #
+# On Arch Linux, packages required:
+#   scdoc
+#   po4a
+#   perl-syntax-keyword-try
+#
 
 cd $(dirname "$0")/../man/
 

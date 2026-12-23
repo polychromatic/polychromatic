@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: polychromatic\n"
 "Report-Msgid-Bugs-To: https://github.com/polychromatic/polychromatic/issues\n"
-"POT-Creation-Date: 2026-08-16 02:24+0200\n"
+"POT-Creation-Date: 2026-12-23 16:55+0000\n"
 "PO-Revision-Date: 2026-08-16 02:50+0200\n"
 "Last-Translator: Wehrwolfmann\n"
 "Language-Team: Russian\n"
@@ -16,47 +16,44 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:2
-#, markdown-text
 msgid "polychromatic-cli(1)"
 msgstr "polychromatic-cli(1)"
 
 #. type: Title #
 #: polychromatic-cli.1.scd:3 polychromatic-controller.1.scd:3
 #: polychromatic-helper.1.scd:3 polychromatic-tray-applet.1.scd:3
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "NAME"
 msgstr "НАЗВАНИЕ"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:6 polychromatic-controller.1.scd:6
 #: polychromatic-helper.1.scd:6 polychromatic-tray-applet.1.scd:6
-#, markdown-text
 msgid "Polychromatic - RGB lighting management software for GNU/Linux"
 msgstr "Polychromatic - управление RGB-подсветкой в GNU/Linux"
 
 #. type: Title #
 #: polychromatic-cli.1.scd:7 polychromatic-controller.1.scd:7
 #: polychromatic-helper.1.scd:7 polychromatic-tray-applet.1.scd:7
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "SYNOPSIS"
 msgstr "СИНТАКСИС"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:10
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "*polychromatic-cli* [OPTIONS]\n"
 msgstr "*polychromatic-cli* [АРГУМЕНТЫ]\n"
 
 #. type: Title #
 #: polychromatic-cli.1.scd:11 polychromatic-controller.1.scd:11
 #: polychromatic-helper.1.scd:11 polychromatic-tray-applet.1.scd:11
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "DESCRIPTION"
 msgstr "ОПИСАНИЕ"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:15
-#, markdown-text
 msgid ""
 "This is the command line interface for configuring device options and "
 "retrieving status information from connected hardware."
@@ -67,22 +64,21 @@ msgstr ""
 #. type: Title #
 #: polychromatic-cli.1.scd:16 polychromatic-controller.1.scd:16
 #: polychromatic-helper.1.scd:21 polychromatic-tray-applet.1.scd:16
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "OPTIONS"
 msgstr "АРГУМЕНТЫ"
 
 #. type: Title ##
 #: polychromatic-cli.1.scd:18
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "DEVICE SELECTION"
 msgstr "ВЫБОР УСТРОЙСТВ"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:22
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
-"\tUse the following arguments to select the devices to read/set changes "
-"to.\n"
+"\tUse the following arguments to select the devices to read/set changes to.\n"
 "\tOmitting these arguments selects all devices.\n"
 msgstr ""
 "\tЭтими аргументами выбираются устройства для чтения или изменения.\n"
@@ -90,7 +86,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:25
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-d*, *--device* <ID>\n"
 "\t\tSelect the device by form factor.\n"
@@ -100,85 +96,72 @@ msgstr ""
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "accessory"
 msgstr "accessory"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "display"
 msgstr "display"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "fan"
 msgstr "fan"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "gpu"
 msgstr "gpu"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "headset"
 msgstr "headset"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "keyboard"
 msgstr "keyboard"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "keypad"
 msgstr "keypad"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "laptop"
 msgstr "laptop"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "mouse"
 msgstr "mouse"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "mousemat"
 msgstr "mousemat"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "ram"
 msgstr "ram"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "speaker"
 msgstr "speaker"
 
 #. type: Bullet: '		- '
 #: polychromatic-cli.1.scd:39
-#, markdown-text
 msgid "stand"
 msgstr "stand"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:42
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-n*, *--name* <NAME>\n"
 "\t\tSelect a device by its full name, such as \"Razer BlackWidow Chroma\"\n"
@@ -188,7 +171,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:45
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-s*, *--serial* <SERIAL>\n"
 "\t\tSelect a device by its serial string.\n"
@@ -198,13 +181,13 @@ msgstr ""
 
 #. type: Title ##
 #: polychromatic-cli.1.scd:46
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "DEVICE INFORMATION"
 msgstr "СВЕДЕНИЯ ОБ УСТРОЙСТВАХ"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:50
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-l*, *--list-devices*\n"
 "\t\tList the selected device(s) and their zone(s)\n"
@@ -214,7 +197,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:53
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-k*, *--list-options*\n"
 "\t\tList supported parameters and current settings in a table.\n"
@@ -224,13 +207,13 @@ msgstr ""
 
 #. type: Title ##
 #: polychromatic-cli.1.scd:54
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "DEVICE OPERATION"
 msgstr "УПРАВЛЕНИЕ УСТРОЙСТВАМИ"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:59
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-z*, *--zone* <ID>\n"
 "\t\tMake a change to the specified zone. Some hardware have multiple\n"
@@ -242,7 +225,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:62
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-o*, *--option* <ID>\n"
 "\t\tSet an option on the device. For example, \"static\"\n"
@@ -252,13 +235,13 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:64
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "\t\tSome options require a _--parameter_ and/or _--colour_, see below.\n"
 msgstr "\t\tНекоторым опциям нужен _--parameter_ и/или _--colour_, см. ниже.\n"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:68
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-p*, *--parameter* <ID>\n"
 "\t\tSet a parameter for the specified option if applicable. For example,\n"
@@ -270,10 +253,9 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:72
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
-"\t\tNumerical values are useful when setting multiple devices "
-"simultaneously\n"
+"\t\tNumerical values are useful when setting multiple devices simultaneously\n"
 "\t\tthat do not share the same ID, such as a mouse's wave is \"up\" (1) or\n"
 "\t\t\"down\" (2) instead of \"right\" (1) and \"left\" (2).\n"
 msgstr ""
@@ -283,7 +265,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:75
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-c*, *--colours* <#RRGGBB>[,#RRGGBB...]\n"
 "\t\tSet a colour for the specified option if applicable.\n"
@@ -293,11 +275,10 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:79
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t\tThe input only accepts 6 byte hexadecimal values, such as #00FF00.\n"
-"\t\tThe hash must be escaped or wrapped in quotes to avoid being "
-"interpreted\n"
+"\t\tThe hash must be escaped or wrapped in quotes to avoid being interpreted\n"
 "\t\tas a comment by your shell. Alternately, the hash can be omitted.\n"
 msgstr ""
 "\t\tПринимаются только 6-байтовые шестнадцатеричные значения, как #00FF00.\n"
@@ -306,13 +287,13 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:81
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "\t\tMultiple colours may be specified using a comma.\n"
 msgstr "\t\tНесколько цветов указываются через запятую.\n"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:85
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-e*, *--effect* <NAME/PATH>\n"
 "\t\tPlays a custom software effect by its name or an absolute path to\n"
@@ -324,13 +305,13 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:87
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "\t\tNot to be confused with an _--option_ for hardware effects, see above.\n"
 msgstr "\t\tНе путать с _--option_ для аппаратных эффектов, см. выше.\n"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:91
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*--dpi* <X>[,Y]\n"
 "\t\tSets the DPI (dots per inch) of a mouse. The axis can be set\n"
@@ -342,19 +323,19 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:93
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "\t\tDPI is responsible for the speed of the mouse cursor.\n"
 msgstr "\t\tОт DPI зависит скорость движения указателя мыши.\n"
 
 #. type: Title #
 #: polychromatic-cli.1.scd:94
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "MISCELLANEOUS"
 msgstr "РАЗНОЕ"
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:98
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-h*, *--help*\n"
 "\t\tShows the help information.\n"
@@ -364,7 +345,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:101
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*-v*, *--verbose*\n"
 "\t\tPrints more details about the application's operation.\n"
@@ -374,7 +355,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:107
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*--version*\n"
 "\t\tPrints version information:\n"
@@ -390,11 +371,10 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:111
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*--no-pretty-column*\n"
-"\t\tDisables the pretty column function of the program. This may be "
-"required\n"
+"\t\tDisables the pretty column function of the program. This may be required\n"
 "\t\tfor compatibility with specific terminals and consoles.\n"
 msgstr ""
 "\t*--no-pretty-column*\n"
@@ -403,7 +383,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-cli.1.scd:114
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\t*--locale [lang]*\n"
 "\t\tForce the application to display in a specific locale.\n"
@@ -415,19 +395,17 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-controller.1.scd:2
-#, markdown-text
 msgid "polychromatic-controller(1)"
 msgstr "polychromatic-controller(1)"
 
 #. type: Plain text
 #: polychromatic-controller.1.scd:10
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "*polychromatic-controller* [OPTIONS]\n"
 msgstr "*polychromatic-controller* [АРГУМЕНТЫ]\n"
 
 #. type: Plain text
 #: polychromatic-controller.1.scd:15
-#, markdown-text
 msgid ""
 "This is the main graphical user interface portion of Polychromatic, based on "
 "PyQt6. All features of the software are accessible here."
@@ -437,7 +415,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-controller.1.scd:20 polychromatic-tray-applet.1.scd:20
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*-h*, *--help*\n"
 "\tShows the help information.\n"
@@ -448,7 +426,7 @@ msgstr ""
 #. type: Plain text
 #: polychromatic-controller.1.scd:23 polychromatic-helper.1.scd:25
 #: polychromatic-tray-applet.1.scd:23
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*-v*, *--verbose*\n"
 "\tPrints more details about the application's operation.\n"
@@ -458,7 +436,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-controller.1.scd:30
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*--version*\n"
 "\tPrints version information:\n"
@@ -476,7 +454,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-controller.1.scd:34 polychromatic-tray-applet.1.scd:34
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*--locale [lang]*\n"
 "\tForce the application to display in a specific locale.\n"
@@ -488,7 +466,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-controller.1.scd:37
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*--open [tab/dialog]*\n"
 "\tOpens the software to a specific a tab or dialog.\n"
@@ -498,37 +476,35 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-controller.1.scd:39
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "\t_Tab_: devices, effects\n"
 msgstr "\t_Вкладка_: devices, effects\n"
 
 #. type: Plain text
 #: polychromatic-controller.1.scd:41
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "\t_Dialog_: preferences, troubleshoot, colours\n"
 msgstr "\t_Диалог_: preferences, troubleshoot, colours\n"
 
 #. type: Plain text
 #: polychromatic-controller.1.scd:42
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "\tAfter a dialog is closed, the software will quit.\n"
 msgstr "\tПосле закрытия диалога программа завершает работу.\n"
 
 #. type: Plain text
 #: polychromatic-helper.1.scd:2
-#, markdown-text
 msgid "polychromatic-helper(1)"
 msgstr "polychromatic-helper(1)"
 
 #. type: Plain text
 #: polychromatic-helper.1.scd:10
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "*polychromatic-helper* [OPTIONS]\n"
 msgstr "*polychromatic-helper* [АРГУМЕНТЫ]\n"
 
 #. type: Plain text
 #: polychromatic-helper.1.scd:15
-#, markdown-text
 msgid ""
 "This is the \"helper\" runtime for handling background tasks, like autostart "
 "behaviours and running of custom effects."
@@ -538,7 +514,6 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-helper.1.scd:18
-#, markdown-text
 msgid ""
 "This software does not contain driver code to directly control hardware by "
 "itself. In this version, only OpenRazer is supported."
@@ -548,13 +523,12 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-helper.1.scd:20
-#, markdown-text
 msgid "The user is not expected to interact with this executable."
 msgstr "Пользователю не нужно запускать эту программу вручную."
 
 #. type: Plain text
 #: polychromatic-helper.1.scd:31
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*--version*\n"
 "\tPrints version information:\n"
@@ -570,7 +544,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-helper.1.scd:35
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*--autostart*\n"
 "\tTo be run when the user logs into the desktop environment.\n"
@@ -581,18 +555,8 @@ msgstr ""
 "\t\t- если включено, запускает апплет в трее.\n"
 
 #. type: Plain text
-#: polychromatic-helper.1.scd:38
-#, markdown-text, no-wrap
-msgid ""
-"_--monitor-triggers_\n"
-"\tUnused in this version.\n"
-msgstr ""
-"_--monitor-triggers_\n"
-"\tВ этой версии не используется.\n"
-
-#. type: Plain text
-#: polychromatic-helper.1.scd:42
-#, markdown-text, no-wrap
+#: polychromatic-helper.1.scd:39
+#, no-wrap
 msgid ""
 "*--run-fx* <PATH>\n"
 "\tRuns a Polychromatic effect stored in JSON format.\n"
@@ -603,8 +567,8 @@ msgstr ""
 "\tУстройство задаётся аргументом *-n* или *-s*, см. ниже.\n"
 
 #. type: Plain text
-#: polychromatic-helper.1.scd:46
-#, markdown-text, no-wrap
+#: polychromatic-helper.1.scd:43
+#, no-wrap
 msgid ""
 "*-n* <DEVICE_NAME>\n"
 "\tSelect the desired device name (full string)\n"
@@ -615,8 +579,8 @@ msgstr ""
 "\tНапример, «Razer BlackWidow Chroma»\n"
 
 #. type: Plain text
-#: polychromatic-helper.1.scd:48
-#, markdown-text, no-wrap
+#: polychromatic-helper.1.scd:45
+#, no-wrap
 msgid ""
 "*-s* <DEVICE_SERIAL>\n"
 "\tSelect the desired device by its serial string.\n"
@@ -626,29 +590,27 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-tray-applet.1.scd:2
-#, markdown-text
 msgid "polychromatic-tray-applet(1)"
 msgstr "polychromatic-tray-applet(1)"
 
 #. type: Plain text
 #: polychromatic-tray-applet.1.scd:10
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "*polychromatic-tray-applet* [OPTIONS]\n"
 msgstr "*polychromatic-tray-applet* [АРГУМЕНТЫ]\n"
 
 #. type: Plain text
 #: polychromatic-tray-applet.1.scd:15
-#, markdown-text
 msgid ""
 "This is the tray applet interface for convenient access to device options "
 "through an AppIndicator or GTK Status Icon."
 msgstr ""
-"Это апплет в трее для быстрого доступа к опциям устройств через "
-"AppIndicator или значок состояния GTK."
+"Это апплет в трее для быстрого доступа к опциям устройств через AppIndicator "
+"или значок состояния GTK."
 
 #. type: Plain text
 #: polychromatic-tray-applet.1.scd:30
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*--version*\n"
 "\tPrints version information:\n"
@@ -666,7 +628,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-tray-applet.1.scd:38
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*--force-appindicator*\n"
 "\tOverride the user's preferences and start the tray applet using the\n"
@@ -678,12 +640,11 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-tray-applet.1.scd:43
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*--force-ayatana*\n"
 "\tOverride the user's preferences and start the tray applet using the\n"
-"\tAyatana Indicator bindings. This is the default option and is widely "
-"compatible\n"
+"\tAyatana Indicator bindings. This is the default option and is widely compatible\n"
 "\twith most desktop environments.\n"
 msgstr ""
 "*--force-ayatana*\n"
@@ -693,7 +654,7 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-tray-applet.1.scd:48
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "*--force-gtk-status*\n"
 "\tOverride the user's preferences and start the tray applet using the\n"
@@ -707,17 +668,16 @@ msgstr ""
 
 #. type: Title #
 #: polychromatic-tray-applet.1.scd:49
-#, markdown-text, no-wrap
+#, no-wrap
 msgid "NOTES"
 msgstr "ЗАМЕЧАНИЯ"
 
 #. type: Plain text
 #: polychromatic-tray-applet.1.scd:55
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\tSome desktop enviroments (such as GNOME) have deprecated support for\n"
-"\tindicators and system tray. In this scenario, the user may need to "
-"install\n"
+"\tindicators and system tray. In this scenario, the user may need to install\n"
 "\tan additional package provided by their distribution that restores the\n"
 "\tfunctionality, or sacrifice this feature.\n"
 msgstr ""
@@ -728,16 +688,22 @@ msgstr ""
 
 #. type: Plain text
 #: polychromatic-tray-applet.1.scd:59
-#, markdown-text, no-wrap
+#, no-wrap
 msgid ""
 "\tIt is observed that on some desktop environments and fast computers,\n"
-"\ta race condition prevents the indicator/applet from displaying as "
-"expected\n"
-"\t(including the wrong theme, or large icons). In this scenario, set a "
-"delay\n"
+"\ta race condition prevents the indicator/applet from displaying as expected\n"
+"\t(including the wrong theme, or large icons). In this scenario, set a delay\n"
 "\tin _preferences.json_ by a few seconds.\n"
 msgstr ""
 "\tЗамечено, что в некоторых рабочих средах и на быстрых компьютерах\n"
 "\tиз-за состояния гонки апплет отображается не так, как ожидается\n"
 "\t(не та тема оформления или слишком крупные значки). Тогда задайте\n"
 "\tв _preferences.json_ задержку в несколько секунд.\n"
+
+#, no-wrap
+#~ msgid ""
+#~ "_--monitor-triggers_\n"
+#~ "\tUnused in this version.\n"
+#~ msgstr ""
+#~ "_--monitor-triggers_\n"
+#~ "\tВ этой версии не используется.\n"
