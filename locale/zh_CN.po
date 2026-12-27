@@ -7,8 +7,8 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-23 16:15+0000\n"
-"PO-Revision-Date: 2024-05-09 15:04+0200\n"
-"Last-Translator: UM-Li <um-li@tuta.io>\n"
+"PO-Revision-Date: 2026-12-27 22:57+0800\n"
+"Last-Translator: louieshadow1 <75309419+louieshadow1@users.noreply.github.com>\n"
 "Language-Team: Chinese <kde-i18n-doc@kde.org>\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
@@ -16,7 +16,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: pygettext.py 1.5\n"
-"X-Generator: Lokalize 24.02.2\n"
 
 #: about.ui.h:1
 msgid "About the Application"
@@ -324,7 +323,6 @@ msgid "Loop"
 msgstr "循环"
 
 #: editor.ui.h:47
-#, fuzzy
 msgid ""
 "Frames per second to play the sequence.\n"
 "\n"
@@ -333,10 +331,12 @@ msgid ""
 "lighting firmware or software. This may potentially\n"
 "shorten the LED's lifespan."
 msgstr ""
-"每秒播放的帧数。\n"
+"播放动画时每秒显示的帧数。\n"
 "\n"
-"请留意驱动、灯效固件和软件的性能瓶颈。帧率设定过高\n"
-"可能导致灯效播放异常，这种情况有可能缩短 LED 寿命。"
+"如果帧率过高，驱动程序、灯效固件\n"
+"或软件可能无法及时处理，\n"
+"导致灯效播放异常，\n"
+"还可能缩短 LED 的使用寿命。"
 
 #: editor.ui.h:53
 msgid "Frames per second to play the sequence"
@@ -495,9 +495,8 @@ msgstr "左移"
 
 #. Appears in the status bar when hovered
 #: editor.ui.h:107
-#, fuzzy
 msgid "Push all LEDs on this frame by one column to the left"
-msgstr "将该帧当前图层的所有 LED 左移一列"
+msgstr "将当前帧的所有 LED 左移一列"
 
 #. Keyboard Shortcut
 #: editor.ui.h:109
@@ -511,9 +510,8 @@ msgstr "右移"
 
 #. Appears in the status bar when hovered
 #: editor.ui.h:113
-#, fuzzy
 msgid "Push all LEDs on this frame by one column to the right"
-msgstr "将该帧当前图层的所有 LED 右移一列"
+msgstr "将当前帧的所有 LED 右移一列"
 
 #. Keyboard Shortcut
 #: editor.ui.h:115
@@ -527,9 +525,8 @@ msgstr "上移"
 
 #. Appears in the status bar when hovered
 #: editor.ui.h:119
-#, fuzzy
 msgid "Push all LEDs on this frame by one row upwards"
-msgstr "将该帧当前图层的所有 LED 上移一排"
+msgstr "将当前帧的所有 LED 上移一行"
 
 #. Keyboard Shortcut
 #: editor.ui.h:121
@@ -543,9 +540,8 @@ msgstr "下移"
 
 #. Appears in the status bar when hovered
 #: editor.ui.h:125
-#, fuzzy
 msgid "Push all LEDs on this frame by one row downwards"
-msgstr "将该帧当前图层的所有 LED 下移一排"
+msgstr "将当前帧的所有 LED 下移一行"
 
 #. Keyboard Shortcut
 #: editor.ui.h:127
@@ -902,17 +898,19 @@ msgstr "强制刷新"
 
 #: main.ui.h:40
 msgid "Translate"
-msgstr ""
+msgstr "参与翻译"
 
 #: app.polychromatic.controller.metainfo.xml.in:6
 msgid "RGB lighting management software for OpenRazer"
-msgstr ""
+msgstr "适用于 OpenRazer 的 RGB 灯效管理软件"
 
 #: app.polychromatic.controller.metainfo.xml.in:31
 msgid ""
 "Polychromatic is a front-end for configuring Razer peripherals: keyboards, "
 "mice, keypads, headsets, laptops and more!"
 msgstr ""
+"Polychromatic 是一款图形化配置工具，"
+"支持雷蛇的键盘、鼠标、单手键盘、耳机、笔记本电脑等设备。"
 
 #: app.polychromatic.controller.metainfo.xml.in:35
 msgid ""
@@ -922,43 +920,52 @@ msgid ""
 "version, serial number, battery levels and can test individually addressable "
 "LEDs."
 msgstr ""
+"您可以使用固件提供的灯效和设置，"
+"调整 DPI、轮询速率和亮度，"
+"或启用游戏模式等设备特有的硬件功能。"
+"您还可以查看固件版本、序列号和电池电量等设备信息，"
+"并逐个测试可独立控制的 LED。"
 
 #: app.polychromatic.controller.metainfo.xml.in:42
 msgid ""
 "Create your own lighting effects and animations using the effect editor. "
 "Great for key mapping a game, application or for ambiance."
 msgstr ""
+"使用灯效编辑器创建自己的灯效和动画。"
+"您可以用不同的灯光标记游戏或应用中的常用按键，"
+"也可以用灯光营造氛围。"
 
 #: app.polychromatic.controller.metainfo.xml.in:46
 msgid ""
 "Requires OpenRazer to be installed on the host distribution. Device support "
 "is dependant on the version of OpenRazer installed."
 msgstr ""
+"请先在主机的 Linux 发行版上安装 OpenRazer。"
+"支持哪些设备取决于安装的 OpenRazer 版本。"
 
 #: app.polychromatic.controller.metainfo.xml.in:55
 msgid "The Devices tab showing the current keyboard effect"
-msgstr ""
+msgstr "“设备”选项卡中显示的当前键盘灯效"
 
 #: app.polychromatic.controller.metainfo.xml.in:59
 msgid "Drawing a custom effect in the Effect Editor"
-msgstr ""
+msgstr "在灯效编辑器中绘制自定义灯效"
 
 #: app.polychromatic.controller.metainfo.xml.in:63
 msgid "DPI and firmware options for a connected mouse"
-msgstr ""
+msgstr "已连接鼠标的 DPI 和固件选项"
 
 #: app.polychromatic.controller.metainfo.xml.in:67
 msgid "The Effects tab showing a custom effect"
-msgstr ""
+msgstr "“灯效”选项卡中显示的自定义灯效"
 
 #: app.polychromatic.controller.metainfo.xml.in:76
 msgid "Settings"
-msgstr ""
+msgstr "设置"
 
 #: app.polychromatic.controller.metainfo.xml.in:77
-#, fuzzy
 msgid "HardwareSettings"
-msgstr "硬件"
+msgstr "硬件设置"
 
 #: openrazer-config.ui.h:1
 msgid "OpenRazer Configuration"
@@ -1019,13 +1026,16 @@ msgstr ""
 
 #: openrazer-config.ui.h:19
 msgid "My device doesn't restore effects properly"
-msgstr ""
+msgstr "我的设备无法正常恢复灯效"
 
 #: openrazer-config.ui.h:20
 msgid ""
 "If your device doesn't restore the last selected effect in Linux after using "
 "the official Razer Synapse driver in Windows, try this option."
 msgstr ""
+"如果您在 Windows 中用过雷蛇官方驱动程序 Razer Synapse，"
+"切换到 Linux 后设备无法恢复上次选择的灯效，"
+"请尝试启用此选项。"
 
 #. Tab button for configuring OpenRazer
 #: openrazer-config.ui.h:22
@@ -1290,12 +1300,11 @@ msgstr "优化模式"
 #: polychromatic-cli:50
 msgid ""
 "polychromatic-cli is deprecated and will be removed in a future release."
-msgstr ""
+msgstr "polychromatic-cli 已弃用，将在后续版本中移除。"
 
 #: polychromatic-cli:51
-#, fuzzy
 msgid "For more details:"
-msgstr "将鼠标移到选项上方以获取更多信息"
+msgstr "详情请参阅："
 
 #: polychromatic-cli:131
 msgid "These arguments can be specified"
@@ -1493,25 +1502,23 @@ msgstr "DPI 不受支持，或者可能需要用 -o/--option 指定。"
 
 #: polychromatic-cli:478
 msgid "DPI too high:"
-msgstr ""
+msgstr "DPI 过高："
 
 #: polychromatic-cli:478
 msgid "Maximum"
 msgstr "最大值"
 
 #: polychromatic-cli:482
-#, fuzzy
 msgid "DPI too low:"
-msgstr "DPI 控制"
+msgstr "DPI 过低："
 
 #: polychromatic-cli:482
 msgid "Minimum"
 msgstr "最小值"
 
 #: polychromatic-cli:497
-#, fuzzy
 msgid "Failed to set DPI due to an error:"
-msgstr "发生错误，标签页加载失败。"
+msgstr "设置 DPI 时出错："
 
 #: polychromatic-cli:523
 msgid "Unable to locate the effect '[]'"
@@ -1626,7 +1633,7 @@ msgstr "鼠标"
 
 #: polychromatic/common.py:143
 msgid "Microphone"
-msgstr ""
+msgstr "麦克风"
 
 #: polychromatic/common.py:144
 msgid "Memory"
@@ -1658,9 +1665,8 @@ msgid "Device Info"
 msgstr "设备信息"
 
 #: polychromatic/controller/devices.py:310
-#, fuzzy
 msgid "Unable to open device"
-msgstr "为设备指定选项 "
+msgstr "无法打开设备"
 
 #: polychromatic/controller/devices.py:310
 #: polychromatic/controller/devices.py:801
@@ -1669,7 +1675,7 @@ msgstr "发生异常的最后一行："
 
 #: polychromatic/controller/devices.py:312
 msgid "Retry"
-msgstr ""
+msgstr "重试"
 
 #: polychromatic/controller/devices.py:608
 #: polychromatic/controller/devices.py:1103
@@ -1781,35 +1787,37 @@ msgid ""
 "\n"
 "This version of OpenRazer (v1.0.0) does not recognise this device."
 msgstr ""
+"请升级 OpenRazer 后再使用此设备。\n"
+"\n"
+"当前版本的 OpenRazer (v1.0.0) 无法识别此设备。"
 
 #: polychromatic/controller/devices.py:837
 msgid "Finish setting up OpenRazer (v1.0.0) to use this device."
-msgstr ""
+msgstr "请先完成 OpenRazer (v1.0.0) 的设置，再使用此设备。"
 
 #: polychromatic/controller/devices.py:842
 msgid "Restart"
 msgstr "重新启动"
 
 #: polychromatic/controller/devices.py:857
-#, fuzzy
 msgid "Download Instructions"
-msgstr "使用指南"
+msgstr "下载说明"
 
 #: polychromatic/controller/devices.py:871
 msgid "Unsupported Device"
 msgstr "不支持的设备"
 
 #: polychromatic/controller/devices.py:872
-#, fuzzy
 msgid ""
 "This device needs support adding in OpenRazer before it can be used in "
 "Polychromatic."
-msgstr "该设备需要先在 OpenRazer 添加支持后才能在 Polychromatic 中控制。"
+msgstr ""
+"OpenRazer 添加对此设备的支持后，"
+"您才能在 Polychromatic 中使用它。"
 
 #: polychromatic/controller/devices.py:892
-#, fuzzy
 msgid "Troubleshooting Guide"
-msgstr "问题排查失败"
+msgstr "疑难解答指南"
 
 #: polychromatic/controller/devices.py:913
 msgid "Not available for all connected devices"
@@ -2270,7 +2278,7 @@ msgstr ""
 
 #: polychromatic-controller:131
 msgid "Not available under Flatpak"
-msgstr ""
+msgstr "Flatpak 版本不支持此功能"
 
 #: polychromatic-controller:302
 msgid "Polychromatic Error"
@@ -2291,11 +2299,10 @@ msgid "Save Data Version Mismatch"
 msgstr "保存数据版本不匹配"
 
 #: polychromatic-controller:379
-#, fuzzy
 msgid ""
 "Polychromatic's settings and effects have been previously saved in a newer "
 "version of this software."
-msgstr "各项配置（包括灯效和预设）此前已由本软件的较新版本保存。"
+msgstr "这些设置和灯效是由更高版本的 Polychromatic 保存的。"
 
 #: polychromatic-controller:380
 msgid ""
@@ -2307,11 +2314,12 @@ msgstr ""
 "不受支持。"
 
 #: polychromatic-controller:381
-#, fuzzy
 msgid ""
 "Consider updating the application, or ignore this message, or delete: "
 "~/.config/polychromatic"
-msgstr "您可以更新本应用，忽略该信息，或者删除 ~/.config/polychromatic"
+msgstr ""
+"您可以更新应用、忽略此消息，"
+"或删除 ~/.config/polychromatic"
 
 #: polychromatic-controller:416
 msgid "Application"
@@ -2334,9 +2342,8 @@ msgid "Choose Tray Applet Icon"
 msgstr "选择托盘图标"
 
 #: polychromatic/controller/preferences.py:188
-#, fuzzy
 msgid "Follow System Language"
-msgstr "跟随系统主题"
+msgstr "跟随系统语言"
 
 #: polychromatic/controller/preferences.py:281
 msgid "Restart Required"
@@ -2656,25 +2663,25 @@ msgid ""
 msgstr "请在终端启动守护程序，并运行该命令排查错误："
 
 #: polychromatic/troubleshoot/openrazer.py:102
-#, fuzzy
 msgid "Python library is installed, but there is an import error."
-msgstr "Python 库已安装"
+msgstr "Python 库已安装，但导入时出错。"
 
 #: polychromatic/troubleshoot/openrazer.py:104
-#, fuzzy
 msgid ""
 "Python installation looks custom. Check your dependencies are installed "
 "correctly."
-msgstr "您的 Python 似乎安装在自定义位置，请检查 PATH 和 PYTHONPATH 变量。"
+msgstr ""
+"您使用的 Python 似乎是自定义安装的。"
+"请检查所需的依赖项是否已正确安装。"
 
 #: polychromatic/troubleshoot/openrazer.py:106
 msgid ""
 "Check your system is fully up-to-date. Dependencies may be causing problems."
-msgstr ""
+msgstr "请检查系统是否已更新到最新版本。问题可能与依赖项有关。"
 
 #: polychromatic/troubleshoot/openrazer.py:107
 msgid "For full details on the error, type into a terminal:"
-msgstr ""
+msgstr "要查看完整的错误信息，请在终端中输入以下命令："
 
 #: polychromatic/troubleshoot/openrazer.py:111
 #: polychromatic/troubleshoot/openrazer.py:136
@@ -2711,9 +2718,8 @@ msgstr "内核模块源码已为 DKMS 安装"
 
 #: polychromatic/troubleshoot/openrazer.py:147
 #: polychromatic/troubleshoot/openrazer.py:478
-#, fuzzy
 msgid "Unable to check because the Python library is not available."
-msgstr "该 Python 库没有安装，无法检测。"
+msgstr "Python 库不可用，无法检查。"
 
 #: polychromatic/troubleshoot/openrazer.py:156
 #: polychromatic/troubleshoot/openrazer.py:169
@@ -2937,7 +2943,7 @@ msgstr "控制器"
 #. Preferences Label
 #: preferences.ui.h:4
 msgid "Language"
-msgstr ""
+msgstr "语言"
 
 #. Preferences Label
 #: preferences.ui.h:6
@@ -3120,11 +3126,10 @@ msgstr "后台任务"
 
 #. Informative text in the Process Viewer window
 #: procviewer.ui.h:3
-#, fuzzy
 msgid ""
 "To provide background features (like software effects), additional processes "
 "may be spawned."
-msgstr "后台功能（如软件灯效和扳机键）可能生成额外进程。"
+msgstr "为了提供软件灯效等后台功能，应用可能会启动额外的进程。"
 
 #. Column header for Process Viewer window
 #: procviewer.ui.h:5
