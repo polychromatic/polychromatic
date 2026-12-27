@@ -50,6 +50,11 @@ class DevicesTab(shared.TabData):
         self.SidebarTree = self.main_window.findChild(QTreeWidget, "DeviceSidebarTree")
         self.SidebarTree.itemClicked.connect(self._sidebar_changed)
 
+        tasks = self.SidebarTree.topLevelItem(0)
+        overview = QTreeWidgetItem(tasks, [self._("Device Overview")])
+        overview.section = "overview"
+        overview.setIcon(0, QIcon(common.get_icon("devices", "all")))
+
         # Useful complimentary software
         self.input_remapper = shutil.which("input-remapper-gtk")
 
@@ -168,10 +173,68 @@ class DevicesTab(shared.TabData):
         """
         if item.section == "apply-to-all":
             self.open_apply_to_all()
+        elif item.section == "overview":
+            self.open_overview()
         elif item.section == "device-unknown":
             self.open_unknown_device(item.device_item)
         elif item.section == "device":
             self.open_device(item.device_item)
+
+    def open_overview(self):
+        """Show a card for each supported device in sidebar order."""
+        self.summary_widget = None
+        self.current_device = None
+        layout = self.Contents.layout()
+        shared.clear_layout(layout)
+        layout.setContentsMargins(15, 15, 15, 15)
+        cards = QWidget()
+        cards.setLayout(QFlowLayout(spacing=10))
+        layout.addWidget(cards)
+        layout.addStretch()
+        devices = self.SidebarTree.topLevelItem(1)
+        wireless = []
+
+        def select_device(item):
+            self.SidebarTree.setCurrentItem(item)
+            self.open_device(item.device_item)
+
+        for index in range(devices.childCount()):
+            item = devices.child(index)
+            if item.section != "device":
+                continue
+            device = item.device_item
+            card = QToolButton()
+            card.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+            card.setIconSize(QSize(96, 72))
+            card.setMinimumWidth(150)
+            card.setIcon(item.icon(0))
+            card.setText(device.name.replace("&", "&&"))
+            card.clicked.connect(lambda checked, row=item: select_device(row))
+            cards.layout().addWidget(card)
+            if device.battery:
+                wireless.append((card, device))
+
+        def update_cards(initial=False):
+            if not initial and not cards.isVisible():
+                return
+            for card, device in wireless:
+                battery = device.battery
+                status = self._("Unknown")
+                try:
+                    battery.refresh()
+                    if battery.percentage >= 0:
+                        status = f"{battery.percentage}%"
+                    if battery.is_charging:
+                        status += " · " + self._("Charging")
+                except Exception as e:
+                    self.dbg.stdout(f"Could not refresh battery: {e}", self.dbg.warning, 1)
+                card.setText(device.name.replace("&", "&&") + "\n" + self._("Battery") + ": " + status)
+
+        if wireless:
+            update_cards(initial=True)
+            timer = QTimer(cards)
+            timer.timeout.connect(update_cards)
+            timer.start(self.battery_timer.interval())
 
     def _get_device_summary_widget(self, device: Backend.DeviceItem):
         """
