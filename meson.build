@@ -18,6 +18,7 @@ install_data('polychromatic-controller',
              'polychromatic-tray-applet',
              'polychromatic-cli',
              'polychromatic-helper',
+             'polychromatic-fan-daemon',
              install_dir : get_option('bindir'))
 
 install_man('man/polychromatic-controller.1',
@@ -49,6 +50,12 @@ install_data('sources/launchers/polychromatic.desktop',
 
 install_data('sources/launchers/polychromatic-autostart.desktop',
              install_dir : join_paths(get_option('sysconfdir'), 'xdg/autostart'))
+
+install_data('sources/systemd/polychromatic-fan.service',
+             install_dir : join_paths(get_option('prefix'), 'lib', 'systemd', 'system'))
+
+install_data('sources/sysusers/polychromatic-fan.conf',
+             install_dir : join_paths(get_option('prefix'), 'lib', 'sysusers.d'))
 
 subdir('locale')
 

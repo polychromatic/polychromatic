@@ -166,6 +166,31 @@
         </widget>
        </item>
        <item>
+        <widget class="QToolButton" name="FanTabButton">
+         <property name="text">
+          <string>Fan</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="checked">
+          <bool>false</bool>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonTextBesideIcon</enum>
+         </property>
+         <property name="arrowType">
+          <enum>Qt::NoArrow</enum>
+         </property>
+        </widget>
+       </item>
+       <item>
         <spacer name="TabsSpacer">
          <property name="orientation">
           <enum>Qt::Horizontal</enum>
@@ -478,6 +503,58 @@
         </item>
        </layout>
       </widget>
+      <widget class="QWidget" name="TabFan">
+       <attribute name="title">
+        <string>Fan</string>
+       </attribute>
+       <layout class="QHBoxLayout" name="horizontalLayout_Fan">
+        <property name="spacing">
+         <number>0</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QScrollArea" name="FanScrollArea">
+          <property name="frameShape">
+           <enum>QFrame::NoFrame</enum>
+          </property>
+          <property name="frameShadow">
+           <enum>QFrame::Plain</enum>
+          </property>
+          <property name="verticalScrollBarPolicy">
+           <enum>Qt::ScrollBarAlwaysOn</enum>
+          </property>
+          <property name="horizontalScrollBarPolicy">
+           <enum>Qt::ScrollBarAlwaysOff</enum>
+          </property>
+          <property name="widgetResizable">
+           <bool>true</bool>
+          </property>
+          <widget class="QWidget" name="FanContents">
+           <property name="geometry">
+            <rect>
+             <x>0</x>
+             <y>0</y>
+             <width>1000</width>
+             <height>396</height>
+            </rect>
+           </property>
+           <layout class="QVBoxLayout" name="verticalLayout_Fan"/>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
      </widget>
     </item>
     <item>
@@ -559,6 +636,7 @@
     </property>
     <addaction name="actionDevices"/>
     <addaction name="actionEffects"/>
+    <addaction name="actionFan"/>
     <addaction name="separator"/>
     <addaction name="actionReinstateMenuBar"/>
     <addaction name="actionHideMenuBar"/>
@@ -661,6 +739,21 @@
    </property>
    <property name="shortcut">
     <string notr="true">Ctrl+2</string>
+   </property>
+  </action>
+  <action name="actionFan">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="icon">
+    <iconset>
+     <normaloff>../img/general/fan.svg</normaloff>../img/general/fan.svg</iconset>
+   </property>
+   <property name="text">
+    <string>Fan</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Ctrl+3</string>
    </property>
   </action>
   <action name="actionOnlineHelp">

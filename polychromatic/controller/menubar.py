@@ -93,6 +93,7 @@ class MenuBar(PolychromaticBase):
         # -- View
         _set_icon("actionDevices", "general", "devices")
         _set_icon("actionEffects", "general", "effects")
+        _set_icon("actionFan", "general", "fan")
         _set_icon("actionReinstateMenuBar", "general", "pin")
         _set_icon("actionHideMenuBar", "general", "pin")
 

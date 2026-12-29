@@ -22,7 +22,7 @@ Icon=polychromatic
 Exec=polychromatic-controller
 Terminal=false
 Categories=Settings;HardwareSettings;
-Actions=devices;effects;tray-applet;
+Actions=devices;effects;fan;tray-applet;
 StartupWMClass=polychromatic-controller
 Keywords=RGB;Razer;Chroma;
 Keywords[ru]=RGB;Razer;Chroma;OpenRazer;подсветка;освещение;свет;цвет;эффекты;клавиатура;мышь;коврик;периферия;устройства;
@@ -48,6 +48,11 @@ Name[ru]=Изменить эффекты
 Name[zh_CN]=编辑灯效
 Icon=/usr/share/polychromatic/img/general/effects.svg
 Exec=polychromatic-controller --open effects
+
+[Desktop Action fan]
+Name=Fan Control
+Icon=/usr/share/polychromatic/img/general/fan.svg
+Exec=polychromatic-controller --open fan
 
 [Desktop Action tray-applet]
 Name=Tray Applet

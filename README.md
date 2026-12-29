@@ -41,6 +41,53 @@ Installing packages from a software repository is recommended as this will keep
 the software up-to-date, and your package system will keep track of dependencies.
 
 
+## Fan Control (Razer Blade)
+
+Polychromatic includes an optional **Fan** tab for supported Razer Blade
+laptops. It controls fan modes, performance profiles, battery-level fan bands
+and the Battery Health Optimizer through a privileged background daemon
+(`polychromatic-fan-daemon`) listening on a local Unix socket. The tray applet
+also provides a **Performance Profile** submenu (Balanced, Gaming, Silent and
+Custom) and a shortcut to the Fan tab when the daemon is available.
+
+The daemon is installed as `polychromatic-fan.service`. After installation:
+
+```sh
+sudo systemctl enable --now polychromatic-fan.service
+```
+
+The service unit keeps `/usr`, `/boot` and `/etc` read-only with
+`ProtectSystem=full` while leaving `/run` writable for the Unix socket and
+instance lock file (`/run/polychromatic-fan.sock` and
+`/run/polychromatic-fan.lock`). Fan RPM telemetry reports the EC's measured
+fan speed rather than its target setpoint.
+
+The socket is accessible to members of the `openrazer` group (or the
+`polychromatic-fan` group when OpenRazer's group is not present). Add your
+user to one of those groups and sign in again:
+
+```sh
+sudo gpasswd -a "$USER" openrazer
+```
+
+Fan and performance commands are sent directly to the Razer EC over hidraw.
+Stop any other tool that controls the EC fan (such as `fangd`) before enabling
+this service. A thermal failsafe is always enforced by the daemon and overrides
+software fan control at high temperatures or when the CPU temperature sensor
+is unavailable.
+
+For development or UI testing without Razer hardware, run the daemon in mock
+mode and point the controller at its socket:
+
+```sh
+POLYCHROMATIC_FAN_MOCK=1 POLYCHROMATIC_FAN_SOCKET=/tmp/polychromatic-fan.sock \
+    polychromatic-fan-daemon --mock --group "$(id -gn)" \
+    --state /tmp/polychromatic-fan-state.json &
+POLYCHROMATIC_FAN_SOCKET=/tmp/polychromatic-fan.sock \
+    polychromatic-controller --open fan
+```
+
+
 ## Something not working?
 
 Occasionally, issues are caused by an improper [OpenRazer] driver installation.

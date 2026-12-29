@@ -1,0 +1,35 @@
+[Unit]
+Description=Polychromatic Fan Control daemon
+Documentation=https://github.com/polychromatic/polychromatic
+After=local-fs.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/polychromatic-fan-daemon
+ExecStopPost=/usr/bin/polychromatic-fan-daemon --restore-auto
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=8
+StateDirectory=polychromatic-fan
+StateDirectoryMode=0700
+
+# The daemon only needs to talk to Razer hidraw devices, read hwmon/sysfs
+# sensors and power supplies, and serve its local Unix socket.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+# /run must stay writable for the Unix socket and instance lock file.
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

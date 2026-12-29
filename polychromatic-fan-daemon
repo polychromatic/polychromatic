@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+#
+# Polychromatic is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# Polychromatic is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with Polychromatic. If not, see <http://www.gnu.org/licenses/>.
+#
+# Copyright (C) 2026 OpenCode
+#
+
+"""
+Privileged background daemon for Polychromatic Fan Control.
+
+Controls Razer Blade fans, performance modes and the Battery Health Optimizer
+through a root-owned Unix socket. The GUI connects to it through the
+'openrazer' group (falling back to 'polychromatic-fan').
+"""
+
+import sys
+
+from polychromatic.fan_control.daemon import main
+
+if __name__ == "__main__":
+    sys.exit(main())

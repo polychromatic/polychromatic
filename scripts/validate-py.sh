@@ -14,6 +14,7 @@ pylint --errors-only \
     --disable="possibly-used-before-assignment" \
     polychromatic-cli \
     polychromatic-controller \
+    polychromatic-fan-daemon \
     polychromatic-helper \
     polychromatic-tray-applet \
     polychromatic/*/*.py \

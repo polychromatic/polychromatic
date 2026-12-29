@@ -33,12 +33,13 @@ import setproctitle
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gtk
+from gi.repository import GLib, Gtk
 
 import polychromatic.bulkapply as bulkapply
 import polychromatic.effects as effects
 import polychromatic.preferences as pref
 import polychromatic.procpid as procpid
+from polychromatic.fan_control import client as fan_client
 from polychromatic.backends._backend import Backend
 from polychromatic.base import PolychromaticBase as PolychromaticBase
 
@@ -72,6 +73,9 @@ class Indicator(PolychromaticBase):
         self.indicator = None
         self.root_menu = None
         self.mode = self.preferences["tray"]["mode"]
+        self.fan_perf_items = {}
+        self.fan_perf_mode = None
+        self.fan_perf_updating = False
 
         # Try to find a suitable renderer.
         if self.mode == pref.TRAY_AUTO:
@@ -178,6 +182,34 @@ class Indicator(PolychromaticBase):
         Add a menu item to the specified menu.
         """
         menu.append(menu_item)
+
+    def _on_radio_toggled(self, item, function=None, function_params=None):
+        if self.fan_perf_updating or not item.get_active():
+            return
+        if function and function_params is not None:
+            function(item, function_params)
+        elif function:
+            function(item)
+
+    def create_radio_menu_item(self, menu, label, active, group=None,
+                               function=None, function_params=None):
+        """
+        Returns a radio menu item for mutually exclusive choices.
+        """
+        if self.mode in [pref.TRAY_APPINDICATOR, pref.TRAY_AYATANA, pref.TRAY_GTK_STATUS]:
+            if group is not None:
+                item = Gtk.RadioMenuItem.new_with_label_from_widget(group, label)
+            else:
+                item = Gtk.RadioMenuItem(label=label)
+            if active:
+                item.set_active(True)
+            item.set_sensitive(True)
+            item.show()
+            item.connect(
+                "toggled", self._on_radio_toggled, function, function_params
+            )
+            menu.append(item)
+            return item
 
     def create_submenu(self, label, enabled, icon_path=None):
         """
@@ -301,6 +333,81 @@ class PolychromaticTrayApplet(PolychromaticBase):
         is_installed = procpid.ProcessManager().is_component_installed("controller")
         indicator.create_menu_item(menu, label, is_installed, cb.launch_controller, open_to, icon_path)
 
+    def _get_fan_status(self):
+        """
+        Queries the Fan Control daemon for quick tray information. Returns
+        None when the daemon is unavailable.
+        """
+        client = fan_client.FanClient(timeout=0.5)
+        try:
+            client.connect()
+            return client.get_status(timeout=0.5)
+        except fan_client.FanClientError as error:
+            self.dbg.stdout(
+                "Fan control daemon unavailable: {0}".format(error),
+                self.dbg.debug,
+                1
+            )
+            return None
+        finally:
+            client.close()
+
+    def _refresh_fan_menu_state(self):
+        """
+        Periodically synchronise the tray's radio selection with the daemon
+        so changes made from the Controller are reflected here too.
+        """
+        if not indicator.fan_perf_items:
+            return True
+        status = self._get_fan_status()
+        if not status or not status.get("device_present"):
+            return True
+        mode = status.get("perf_mode")
+        if mode != indicator.fan_perf_mode:
+            indicator.fan_perf_mode = mode
+            indicator.fan_perf_updating = True
+            try:
+                for value, item in indicator.fan_perf_items.items():
+                    item.set_active(value == mode)
+            finally:
+                indicator.fan_perf_updating = False
+        return True
+
+    def build_fan_submenu(self, menu, status):
+        """
+        Adds the Performance Profile quick selector and Fan Settings shortcut
+        to the tray menu.
+        """
+        submenu, submenu_item = indicator.create_submenu(
+            self._("Performance Profile"),
+            True,
+            self._get_icon("general", "fan")
+        )
+        current = status.get("perf_mode")
+        indicator.fan_perf_items = {}
+        indicator.fan_perf_mode = current
+        group = None
+        for label, value in (
+            (self._("Balanced"), "balanced"),
+            (self._("Gaming"), "gaming"),
+            (self._("Silent"), "silent"),
+            (self._("Custom"), "custom"),
+        ):
+            item = indicator.create_radio_menu_item(
+                submenu, label, value == current, group,
+                cb.set_fan_perf_mode, value
+            )
+            if item is not None:
+                indicator.fan_perf_items[value] = item
+                if group is None:
+                    group = item
+        indicator.create_seperator(submenu)
+        self._create_menu_item_if_controller_present(
+            submenu, self._("Fan Settings…"), "fan",
+            self._get_icon("general", "fan")
+        )
+        indicator.add_menu_item(menu, submenu_item)
+
     def _setup_failed(self, message, icon_path):
         """
         A simple menu is displayed when something goes wrong.
@@ -358,6 +465,14 @@ class PolychromaticTrayApplet(PolychromaticBase):
             indicator.create_seperator(menu)
             indicator.add_menu_item(menu, bulk_menu_item)
             self.create_bulk_menu(bulk_menu)
+
+        # Fan Control quick actions (when the privileged daemon is reachable)
+        fan_status = self._get_fan_status()
+        if fan_status and fan_status.get("device_present"):
+            indicator.create_seperator(menu)
+            self.build_fan_submenu(menu, fan_status)
+            if indicator.fan_perf_items:
+                GLib.timeout_add_seconds(5, self._refresh_fan_menu_state)
 
         # General Options
         indicator.create_seperator(menu)
@@ -697,6 +812,44 @@ class Callback():
             app.middleman.set_colour_for_active_effect_device(device, hex_value)
         except Exception as e:
             Callback._catch_command_error(device, e)
+
+    @staticmethod
+    def set_fan_perf_mode(item, mode):
+        """
+        Option clicked to change the Razer Blade performance profile through
+        the Fan Control daemon.
+        """
+        previous = getattr(indicator, "fan_perf_mode", None)
+        dbg.stdout("Setting performance profile to '{0}'".format(mode), dbg.action, 1)
+        client = fan_client.FanClient(timeout=1.0)
+        try:
+            client.connect()
+            client.set_perf_mode(mode)
+        except fan_client.FanClientError as error:
+            dbg.stdout("Could not set performance profile: {0}".format(error), dbg.error)
+            items = getattr(indicator, "fan_perf_items", {})
+            indicator.fan_perf_updating = True
+            try:
+                for value, widget in items.items():
+                    widget.set_active(value == previous)
+            finally:
+                indicator.fan_perf_updating = False
+            indicator.open_dialog(
+                _("Performance Profile"),
+                _("Unable to change the performance profile.") + "\n\n" +
+                GLib.markup_escape_text(str(error))
+            )
+            return
+        finally:
+            client.close()
+
+        indicator.fan_perf_mode = mode
+        indicator.fan_perf_updating = True
+        try:
+            for value, widget in getattr(indicator, "fan_perf_items", {}).items():
+                widget.set_active(value == mode)
+        finally:
+            indicator.fan_perf_updating = False
 
     @staticmethod
     def set_dpi(item, attr):

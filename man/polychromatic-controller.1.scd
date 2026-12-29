@@ -35,7 +35,7 @@ PyQt6. All features of the software are accessible here.
 *--open [tab/dialog]*
 	Opens the software to a specific a tab or dialog.
 
-	_Tab_: devices, effects
+	_Tab_: devices, effects, fan
 
 	_Dialog_: preferences, troubleshoot, colours
 
