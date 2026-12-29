@@ -463,6 +463,9 @@ class DevicesTab(shared.TabData):
         """
         Returns a list of controls that make up a slider for changing a variable option.
         """
+        if option.value is None:
+            return [QLabel(self._("Unknown"))]
+
         slider = QSlider(Qt.Orientation.Horizontal)
         slider.setMinimum(option.min)
         slider.setMaximum(option.max)
@@ -1124,7 +1127,8 @@ class DevicesTab(shared.TabData):
                         option_item.addChild(param_parent)
 
                     if isinstance(option, Backend.SliderOption):
-                        option_item.addChild(mkitem(_("Current Value"), f"{str(option.value)} {option.suffix}"))
+                        current_value = _("Unknown") if option.value is None else f"{option.value} {option.suffix}"
+                        option_item.addChild(mkitem(_("Current Value"), current_value))
                         option_item.addChild(mkitem(_("Minimum"), option.min))
                         option_item.addChild(mkitem(_("Maximum"), option.max))
                         option_item.addChild(mkitem(_("Interval"), option.step))
