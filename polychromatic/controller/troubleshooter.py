@@ -116,7 +116,7 @@ class TroubleshooterGUI(QObject):
         all_passed = True
         self.loading.close()
 
-        if type(results) == None:
+        if results is None:
             return self.widgets.open_dialog(self.widgets.dialog_warning,
                                             self._("Troubleshooting Failed"),
                                             self._("The troubleshooter for this backend is not available for this operating system."))
