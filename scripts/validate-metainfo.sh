@@ -10,6 +10,4 @@ fi
 
 cd "$(dirname "$0")"/../sources/
 appstreamcli validate *.metainfo.xml.in
-result="${?}"
-
-exit "${?}"
+exit $?
