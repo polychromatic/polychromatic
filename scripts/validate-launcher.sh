@@ -10,6 +10,5 @@ fi
 
 cd "$(dirname "$0")/../"
 desktop-file-validate ./sources/launchers/*.desktop
-result="${?}"
 
 exit "${?}"
