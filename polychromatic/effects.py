@@ -227,9 +227,9 @@ class DeviceMapGraphics(object):
         total_X_blocks = cols
         total_Y_blocks = rows
 
-        svg.append('<svg width="{width}px" height="{height}px"> version="1.1" viewBox="0px 0px {width}px {height}px" xmlns="http://www.w3.org/2000/svg">'.format(
+        svg.append('<svg width="{width}px" height="{height}px" version="1.1" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">'.format(
             width = total_X_blocks * square_px + (margin_px * total_X_blocks),
-            height = total_Y_blocks * square_px + (margin_px * total_X_blocks)
+            height = total_Y_blocks * square_px + (margin_px * total_Y_blocks)
         ))
 
         for x in range(0, total_X_blocks):
