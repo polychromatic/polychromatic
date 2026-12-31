@@ -485,38 +485,40 @@ def troubleshoot(_, fn_progress_set_max, fn_progress_advance):
     """
     See: _backend.Backend.troubleshoot()
     """
-    results = []
-    fn_progress_set_max(10)
-
     # Abort if running on a non-Linux system. Troubleshooting was written for Linux.
     if os.uname().sysname != "Linux":
         return None
 
+    # Perform the checks in a logical order
+    results = []
+    tests = [
+        _is_daemon_installed,
+        _is_pylib_installed,
+        _is_driver_src_installed,
+        _is_driver_built,
+        _can_driver_be_probed,
+        _is_driver_loaded,
+        _is_daemon_running,
+    ]
+
+    # EFI systems only
+    if os.path.exists("/sys/firmware/efi"):
+        tests.append(_is_secure_boot_enabled)
+
+    tests.extend([
+        _is_razer_device_connected,
+        _is_user_in_user_group,
+        _is_sysfs_permissions_ok,
+        _check_device_support_list,
+        _is_openrazer_up_to_date,
+    ])
+
+    fn_progress_set_max(len(tests))
+
     try:
-        # Perform the checks in a logical order
-        for test in [_is_daemon_installed,
-                     _is_pylib_installed,
-                     _is_driver_src_installed,
-                     _is_driver_built,
-                     _can_driver_be_probed,
-                     _is_driver_loaded,
-                     _is_daemon_running]:
+        for test in tests:
             results.append(test(_))
             fn_progress_advance()
-
-        # EFI systems only
-        if os.path.exists("/sys/firmware/efi"):
-            results.append(_is_secure_boot_enabled(_))
-        fn_progress_advance()
-
-        for test in [_is_razer_device_connected,
-                     _is_user_in_user_group,
-                     _is_sysfs_permissions_ok,
-                     _check_device_support_list,
-                     _is_openrazer_up_to_date]:
-            results.append(test(_))
-            fn_progress_advance()
-
     except Exception as e:
         exception = common.get_exception_as_string(e)
         print("Failed to run OpenRazer troubleshooter!\n" + exception)
