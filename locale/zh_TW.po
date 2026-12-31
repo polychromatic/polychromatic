@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: polychromatic\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-23 16:15+0000\n"
-"PO-Revision-Date: 2026-05-28 02:55+0800\n"
+"PO-Revision-Date: 2026-12-29 01:15+0800\n"
 "Last-Translator: Peter Dave Hello <hsu@peterdavehello.org>\n"
 "Language-Team: \n"
 "Language: zh_TW\n"
@@ -319,7 +319,6 @@ msgid "Loop"
 msgstr "循環"
 
 #: editor.ui.h:47
-#, fuzzy
 msgid ""
 "Frames per second to play the sequence.\n"
 "\n"
@@ -330,9 +329,9 @@ msgid ""
 msgstr ""
 "序列播放的每秒影格數。\n"
 "\n"
-"請注意，過高的影格速率可能因驅動程式、\n"
-"燈效韌體或軟體的瓶頸而無法正常播放，\n"
-"這可能會縮短 LED 的壽命。"
+"請注意，影格速率過高時，序列可能因驅動程式、\n"
+"燈效韌體或軟體的效能瓶頸而無法正常播放。\n"
+"過高的影格速率也可能縮短 LED 的壽命。"
 
 #: editor.ui.h:53
 msgid "Frames per second to play the sequence"
@@ -491,9 +490,8 @@ msgstr "左移"
 
 #. Appears in the status bar when hovered
 #: editor.ui.h:107
-#, fuzzy
 msgid "Push all LEDs on this frame by one column to the left"
-msgstr "將此圖層/影格中所有 LED 向左移動一欄"
+msgstr "將此影格中的所有 LED 向左移動一欄"
 
 #. Keyboard Shortcut
 #: editor.ui.h:109
@@ -507,9 +505,8 @@ msgstr "右移"
 
 #. Appears in the status bar when hovered
 #: editor.ui.h:113
-#, fuzzy
 msgid "Push all LEDs on this frame by one column to the right"
-msgstr "將此圖層/影格中所有 LED 向右移動一欄"
+msgstr "將此影格中的所有 LED 向右移動一欄"
 
 #. Keyboard Shortcut
 #: editor.ui.h:115
@@ -523,9 +520,8 @@ msgstr "上移"
 
 #. Appears in the status bar when hovered
 #: editor.ui.h:119
-#, fuzzy
 msgid "Push all LEDs on this frame by one row upwards"
-msgstr "將此圖層/影格中所有 LED 向上移動一列"
+msgstr "將此影格中的所有 LED 向上移動一列"
 
 #. Keyboard Shortcut
 #: editor.ui.h:121
@@ -539,9 +535,8 @@ msgstr "下移"
 
 #. Appears in the status bar when hovered
 #: editor.ui.h:125
-#, fuzzy
 msgid "Push all LEDs on this frame by one row downwards"
-msgstr "將此圖層/影格中所有 LED 向下移動一列"
+msgstr "將此影格中的所有 LED 向下移動一列"
 
 #. Keyboard Shortcut
 #: editor.ui.h:127
@@ -902,13 +897,15 @@ msgstr "翻譯"
 
 #: app.polychromatic.controller.metainfo.xml.in:6
 msgid "RGB lighting management software for OpenRazer"
-msgstr ""
+msgstr "適用於 OpenRazer 的 RGB 燈效管理軟體"
 
 #: app.polychromatic.controller.metainfo.xml.in:31
 msgid ""
 "Polychromatic is a front-end for configuring Razer peripherals: keyboards, "
 "mice, keypads, headsets, laptops and more!"
 msgstr ""
+"Polychromatic 提供圖形介面，讓您設定 Razer 鍵盤、滑鼠、數字鍵盤、"
+"耳機、筆記型電腦等裝置。"
 
 #: app.polychromatic.controller.metainfo.xml.in:35
 msgid ""
@@ -918,43 +915,49 @@ msgid ""
 "version, serial number, battery levels and can test individually addressable "
 "LEDs."
 msgstr ""
+"您可以使用韌體內建的燈效與設定，調整 DPI、輪詢速率和亮度，"
+"也能使用遊戲模式等裝置專屬的硬體功能。您還可以查看韌體版本、"
+"序號和電池電量等裝置資訊，並測試可個別控制的 LED。"
 
 #: app.polychromatic.controller.metainfo.xml.in:42
 msgid ""
 "Create your own lighting effects and animations using the effect editor. "
 "Great for key mapping a game, application or for ambiance."
 msgstr ""
+"使用燈效編輯器自製燈效與動畫。您可以用燈光標示遊戲或應用程式的按鍵，"
+"也可以營造喜歡的氛圍。"
 
 #: app.polychromatic.controller.metainfo.xml.in:46
 msgid ""
 "Requires OpenRazer to be installed on the host distribution. Device support "
 "is dependant on the version of OpenRazer installed."
 msgstr ""
+"請先在主機的 Linux 發行版上安裝 OpenRazer。支援哪些裝置取決於"
+"安裝的 OpenRazer 版本。"
 
 #: app.polychromatic.controller.metainfo.xml.in:55
 msgid "The Devices tab showing the current keyboard effect"
-msgstr ""
+msgstr "[裝置] 分頁顯示目前的鍵盤燈效"
 
 #: app.polychromatic.controller.metainfo.xml.in:59
 msgid "Drawing a custom effect in the Effect Editor"
-msgstr ""
+msgstr "在燈效編輯器中繪製自訂燈效"
 
 #: app.polychromatic.controller.metainfo.xml.in:63
 msgid "DPI and firmware options for a connected mouse"
-msgstr ""
+msgstr "已連接滑鼠的 DPI 與韌體選項"
 
 #: app.polychromatic.controller.metainfo.xml.in:67
 msgid "The Effects tab showing a custom effect"
-msgstr ""
+msgstr "[燈效] 分頁顯示自訂燈效"
 
 #: app.polychromatic.controller.metainfo.xml.in:76
 msgid "Settings"
-msgstr ""
+msgstr "設定"
 
 #: app.polychromatic.controller.metainfo.xml.in:77
-#, fuzzy
 msgid "HardwareSettings"
-msgstr "硬體"
+msgstr "硬體設定"
 
 #: openrazer-config.ui.h:1
 msgid "OpenRazer Configuration"
@@ -1621,7 +1624,7 @@ msgstr "滑鼠"
 
 #: polychromatic/common.py:143
 msgid "Microphone"
-msgstr ""
+msgstr "麥克風"
 
 #: polychromatic/common.py:144
 msgid "Memory"
@@ -1653,9 +1656,8 @@ msgid "Device Info"
 msgstr "裝置資訊"
 
 #: polychromatic/controller/devices.py:310
-#, fuzzy
 msgid "Unable to open device"
-msgstr "設定裝置選項"
+msgstr "無法開啟裝置"
 
 #: polychromatic/controller/devices.py:310
 #: polychromatic/controller/devices.py:801
@@ -1664,7 +1666,7 @@ msgstr "例外狀況的最後一行為："
 
 #: polychromatic/controller/devices.py:312
 msgid "Retry"
-msgstr ""
+msgstr "重試"
 
 #: polychromatic/controller/devices.py:608
 #: polychromatic/controller/devices.py:1103
@@ -2287,11 +2289,10 @@ msgid "Save Data Version Mismatch"
 msgstr "儲存資料版本不符"
 
 #: polychromatic-controller:379
-#, fuzzy
 msgid ""
 "Polychromatic's settings and effects have been previously saved in a newer "
 "version of this software."
-msgstr "較新版本的軟體儲存了這份 Polychromatic 設定（包含燈效與預設組合）。"
+msgstr "先前曾使用較新版的 Polychromatic 儲存設定與燈效。"
 
 #: polychromatic-controller:380
 msgid ""
@@ -2303,11 +2304,10 @@ msgstr ""
 "受支援。"
 
 #: polychromatic-controller:381
-#, fuzzy
 msgid ""
 "Consider updating the application, or ignore this message, or delete: "
 "~/.config/polychromatic"
-msgstr "請考慮更新應用程式、忽略此訊息，或刪除：~/.config/polychromatic"
+msgstr "請考慮更新應用程式、忽略此訊息，或刪除 ~/.config/polychromatic"
 
 #: polychromatic-controller:416
 msgid "Application"
@@ -2330,9 +2330,8 @@ msgid "Choose Tray Applet Icon"
 msgstr "選擇系統匣小程式圖示"
 
 #: polychromatic/controller/preferences.py:188
-#, fuzzy
 msgid "Follow System Language"
-msgstr "依循系統樣式"
+msgstr "使用系統語言"
 
 #: polychromatic/controller/preferences.py:281
 msgid "Restart Required"
@@ -2932,7 +2931,7 @@ msgstr "控制器"
 #. Preferences Label
 #: preferences.ui.h:4
 msgid "Language"
-msgstr ""
+msgstr "語言"
 
 #. Preferences Label
 #: preferences.ui.h:6
@@ -3115,11 +3114,10 @@ msgstr "背景工作"
 
 #. Informative text in the Process Viewer window
 #: procviewer.ui.h:3
-#, fuzzy
 msgid ""
 "To provide background features (like software effects), additional processes "
 "may be spawned."
-msgstr "為提供背景功能（如軟體燈效與觸發器），系統可能會啟動額外的處理程序。"
+msgstr "為了提供軟體燈效等背景功能，系統可能會啟動額外的處理程序。"
 
 #. Column header for Process Viewer window
 #: procviewer.ui.h:5
