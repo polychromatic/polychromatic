@@ -7,6 +7,7 @@
 import os
 import random
 import unittest
+from unittest.mock import patch
 
 # Polychromatic Modules
 from polychromatic import base
@@ -14,6 +15,7 @@ from polychromatic.backends._backend import Backend
 from polychromatic.backends.openrazer import OpenRazerBackend, OpenRazerPersistence, OpenRazerPersistenceFallback
 
 # External
+from dbus.exceptions import DBusException
 import openrazer.client
 
 
@@ -413,6 +415,41 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
         device.refresh()
         low_bat_thres.refresh()
         self.assertEqual(low_bat_thres.value, 50, "Could not set or get low_battery_threshold (device = get/set)")
+
+    def test_battery_low_power_refresh_timeout(self):
+        name = "Razer Basilisk V3 Pro (Wireless)"
+        device = self.get_device(name)
+        rdevice = self.get_rdevice(name)
+        threshold = self.get_option(device, "low_battery_threshold", "main")
+
+        timeout = DBusException("Connection timed out", name="org.freedesktop.DBus.Python.TimeoutError")
+        with patch.object(rdevice, "get_low_battery_threshold", side_effect=timeout):
+            with patch.object(device.battery, "refresh", wraps=device.battery.refresh) as refresh_battery:
+                device.refresh()
+            refresh_battery.assert_called_once_with()
+            self.assertIsNone(threshold.value)
+
+        threshold.apply(25)
+        device.refresh()
+        self.assertEqual(threshold.value, 25)
+
+        with patch.object(rdevice, "get_low_battery_threshold", side_effect=timeout):
+            device.refresh()
+            self.assertIsNone(threshold.value)
+
+        device.refresh()
+        self.assertEqual(threshold.value, 25)
+
+    def test_battery_low_power_refresh_other_error(self):
+        name = "Razer Basilisk V3 Pro (Wireless)"
+        device = self.get_device(name)
+        rdevice = self.get_rdevice(name)
+        error = DBusException("Access denied", name="org.freedesktop.DBus.Error.AccessDenied")
+
+        with patch.object(rdevice, "get_low_battery_threshold", side_effect=error):
+            with self.assertRaises(DBusException) as raised:
+                device.refresh()
+        self.assertIs(raised.exception, error)
 
     def test_scroll_mode_set_get(self):
         device = self.get_device("Razer Basilisk V3")

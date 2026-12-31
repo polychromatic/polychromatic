@@ -539,6 +539,7 @@ class Backend(BackendBase):
             super().__init__()
 
             # Current value, the range, how much to step and the suffix strings
+            # The current value can be None if it could not be read.
             self.value = 0
             self.min = 1
             self.max = 100

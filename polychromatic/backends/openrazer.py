@@ -15,6 +15,7 @@ import subprocess
 import time
 
 import openrazer.client as rclient  # pylint: disable=import-error
+from dbus.exceptions import DBusException  # pylint: disable=import-error
 
 from .. import common
 from ._backend import Backend as Backend
@@ -1510,6 +1511,8 @@ class OpenRazerBackend(Backend):
 
         # This is the battery percentage before the device enters a low power mode.
         if rdevice.has("get_low_battery_threshold") or rdevice.has("set_low_battery_threshold"):
+            backend = self
+
             class LowBatteryThresholdOptionSetOnly(Backend.SliderOption):
                 def __init__(self, rdevice, persistence):
                     super().__init__()
@@ -1531,7 +1534,18 @@ class OpenRazerBackend(Backend):
 
             class LowBatteryThresholdOptionSetGet(LowBatteryThresholdOptionSetOnly):
                 def refresh(self):
-                    self.value = int(self._rdevice.get_low_battery_threshold())
+                    try:
+                        self.value = int(self._rdevice.get_low_battery_threshold())
+                    except DBusException as error:
+                        if error.get_dbus_name() not in (
+                            "org.freedesktop.DBus.Python.TimeoutError",
+                            "org.freedesktop.DBus.Error.Timeout",
+                            "org.freedesktop.DBus.Error.TimedOut",
+                            "org.freedesktop.DBus.Error.NoReply",
+                        ):
+                            raise
+                        self.value = None
+                        backend.debug(f"{self._rdevice.name}: Could not read low-battery threshold: {error}")
 
             if rdevice.has("low_battery_threshold") or rdevice.has("get_low_battery_threshold"):
                 low_power = LowBatteryThresholdOptionSetGet(rdevice, persistence)
