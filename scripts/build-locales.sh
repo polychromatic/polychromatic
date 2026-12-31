@@ -41,6 +41,6 @@ do
         rm -r "${locale_path}"
     fi
     mkdir -p "${locale_path}"
-    msgfmt "${locale}.po" -o "${locale_path}/polychromatic.mo"
+    msgfmt "${locale}.po" -o "${locale_path}/polychromatic.mo" || exit 1
 done
 echo " done!"
