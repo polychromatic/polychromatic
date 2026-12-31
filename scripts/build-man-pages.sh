@@ -12,7 +12,7 @@
 #   perl-syntax-keyword-try
 #
 
-cd $(dirname "$0")/../man/
+cd "$(dirname "$0")/../man/" || exit 1
 
 scdoc="$(type -P scdoc 2>/dev/null)"
 
@@ -38,7 +38,7 @@ fi
 
 # Refresh the catalogues and write a translated scd file per language.
 rm -rf .build
-"${po4a}" po4a.cfg
+"${po4a}" --destdir . po4a.cfg
 if [[ "${?}" != 0 ]]; then
     exit 1
 fi
