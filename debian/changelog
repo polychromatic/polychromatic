@@ -1,3 +1,25 @@
+polychromatic (0.9.9) noble; urgency=low
+
+  * Controller: Add a language option to the preferences.
+  * Controller: Add device mode to "Device Info".
+  * Controller: Add configuration menu to "Device Info".
+  * Controller: Fix dialog parents under Wayland.
+  * Controller: Fix summary state not updating when adjusting brightness or DPI.
+  * Controller: Keep battery summary up-to-date while open.
+  * Controller: Show "Unknown" when the battery level is not available.
+  * Tray: Fix wrong primary colour being applied when changing effects.
+  * OpenRazer: Add more known USB PIDs to ignore as unrecognised devices.
+  * OpenRazer: Fix active stage for DPI sync.
+  * OpenRazer: Improve reliability of restarting daemon.
+  * Add device map for Razer Huntsman V3 Pro (German) (#615)
+  * Add microphone icon.
+  * i18n: Prefer language codes over locale codes.
+  * i18n: Add translations for man pages.
+  * Update translations for Brazilian Portuguese, Chinese, German and Russian.
+  * Remove unused code.
+
+ -- Luke Horwell <code@horwell.me>  Thu, 31 Dec 2026 17:59:00 +0100
+
 polychromatic (0.9.8) noble; urgency=low
 
   * Controller: Add device map for Razer Blade 16 (2023).
