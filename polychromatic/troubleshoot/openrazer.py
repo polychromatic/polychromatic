@@ -486,7 +486,7 @@ def troubleshoot(_, fn_progress_set_max, fn_progress_advance):
     See: _backend.Backend.troubleshoot()
     """
     results = []
-    fn_progress_set_max(10)
+    fn_progress_set_max(13)
 
     # Abort if running on a non-Linux system. Troubleshooting was written for Linux.
     if os.uname().sysname != "Linux":
