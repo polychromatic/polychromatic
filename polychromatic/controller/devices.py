@@ -13,10 +13,11 @@ import webbrowser
 from PyQt6.QtCore import QMargins, QSize, Qt, QTimer
 from PyQt6.QtGui import QCursor, QIcon
 from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog,
-                             QDialogButtonBox, QHBoxLayout, QLabel, QMenu,
-                             QPushButton, QRadioButton, QSizePolicy, QSlider,
-                             QTableWidget, QTableWidgetItem, QToolButton,
-                             QToolTip, QTreeWidget, QTreeWidgetItem, QWidget)
+                             QDialogButtonBox, QGridLayout, QHBoxLayout,
+                             QLabel, QMenu, QPushButton, QRadioButton,
+                             QSizePolicy, QSlider, QTableWidget,
+                             QTableWidgetItem, QToolButton, QToolTip,
+                             QTreeWidget, QTreeWidgetItem, QWidget)
 
 from polychromatic.backends._backend import compare_version_strings
 from polychromatic.backends.openrazer import OpenRazerBackend
@@ -336,14 +337,15 @@ class DevicesTab(shared.TabData):
             has_effects = False
             effects_index = 0
 
-            for index, option in enumerate(zone.options):
+            for option in zone.options:
                 if isinstance(option, Backend.EffectOption):
                     if not has_effects:
                         has_effects = True
-                        effects_index = index
+                        effects_index = len(widgets)
                     continue
 
-                widgets.append(self._create_row_control(option))
+                if option.available:
+                    widgets.append(self._create_row_control(option))
 
             # Controls for effects, its parameters and colours
             def _get_effect_options(zone, force_inactive):
@@ -385,6 +387,12 @@ class DevicesTab(shared.TabData):
                 # -- Mouse DPI
                 if device.dpi:
                     widgets.append(self.special_controls.create_dpi_control(device, self._refresh_summary_widget))
+
+                # -- Headset equaliser
+                if device.equaliser and device.equaliser.available:
+                    widgets.append(self.special_controls.create_equaliser_control(device, self.reload_device))
+                elif device.equaliser:
+                    widgets.append(self.special_controls.create_headset_off_control(device, self.reload_device))
 
                 # -- Information about OpenRazer daemon's built-in macro feature (deprecated)
                 if device.has_macro_keys:
@@ -437,14 +445,22 @@ class DevicesTab(shared.TabData):
         if not battery:
             return
 
+        equaliser = self.current_device.equaliser
         before = (battery.percentage, battery.is_charging)
+        was_available = equaliser and equaliser.available
         try:
             battery.refresh()
+            if equaliser:
+                equaliser.refresh()
         except Exception as e:
             self.dbg.stdout(f"Could not refresh battery: {e}", self.dbg.warning, 1)
             return
 
-        if (battery.percentage, battery.is_charging) != before:
+        # A headset was switched on or off
+        if equaliser and equaliser.available != was_available:
+            self.reload_device()
+
+        elif (battery.percentage, battery.is_charging) != before:
             self._refresh_summary_widget()
 
     def _create_row_control(self, option):
@@ -452,13 +468,24 @@ class DevicesTab(shared.TabData):
         Returns a list of widgets for the specified option.
         """
         if isinstance(option, Backend.SliderOption):
-            return self.widgets.create_row_widget(option.label, self._create_control_slider(option))
+            controls = self._create_control_slider(option)
 
         elif isinstance(option, Backend.ToggleOption):
-            return self.widgets.create_row_widget(option.label, self._create_control_toggle(option))
+            controls = self._create_control_toggle(option)
 
         elif isinstance(option, Backend.MultipleChoiceOption):
-            return self.widgets.create_row_widget(option.label, self._create_control_select(option))
+            controls = self._create_control_select(option)
+
+        if option.hint:
+            hint = QLabel(option.hint)
+            hint.setWordWrap(True)
+            controls.append(hint)
+
+        row = self.widgets.create_row_widget(option.label, controls)
+        if option.hint:
+            hint.parentWidget().layout().setStretch(0, 1)
+            hint.parentWidget().layout().setStretchFactor(hint, 3)
+        return row
 
     def _create_control_slider(self, option: Backend.SliderOption):
         """
@@ -1457,6 +1484,106 @@ class SpecialControls(shared.TabData):
         _refresh_grid_size()
 
         return self.widgets.create_row_widget(self._("DPI"), [stage_widget, dpi_widget], vertical=True)
+
+    def create_equaliser_control(self, device, reload_device):
+        """
+        Returns a widget with a slider for each band of a headset's equaliser
+        and a drop down for its presets.
+        """
+        equaliser = device.equaliser
+
+        class BandSlider(QSlider):
+            def wheelEvent(self, event):
+                # Scroll the page, not the band that happens to be under the cursor
+                event.ignore()
+
+        preset_combo = QComboBox()
+        preset_combo.addItems([*equaliser.presets, self._("Custom")])
+        custom_index = preset_combo.count() - 1
+
+        bands_widget = QWidget()
+        bands_widget.setLayout(QGridLayout())
+        bands_widget.layout().setContentsMargins(0, 5, 0, 5)
+        sliders = []
+        values = []
+        custom_gains = list(equaliser.custom)
+
+        debounce_timer = QTimer(bands_widget)
+        debounce_timer.setSingleShot(True)
+
+        def _show_gains(gains):
+            for slider, value, gain in zip(sliders, values, gains):
+                slider.blockSignals(True)
+                slider.setValue(gain)
+                slider.blockSignals(False)
+                value.setText(f"{gain:+d}" if gain else "0")
+
+        def _slider_changed():
+            custom_gains[:] = [slider.value() for slider in sliders]
+            _show_gains(custom_gains)
+            preset_combo.setCurrentIndex(custom_index)
+            debounce_timer.start(100)
+
+        def _preset_chosen(index):
+            debounce_timer.stop()
+            _show_gains(custom_gains if index == custom_index else equaliser.presets[preset_combo.itemText(index)])
+            _apply_gains()
+
+        def _apply_gains():
+            gains = [slider.value() for slider in sliders]
+            self.dbg.stdout(f"{device.name}: Setting equaliser to {gains}", self.dbg.action, 1)
+            try:
+                equaliser.set(gains)
+            except Exception as e:
+                DevicesTab._catch_command_error(self, device=device, err=e)
+                reload_device()
+
+        for column, band in enumerate([*equaliser.bands, None]):
+            value = QLabel("dB" if band is None else "")
+            label = QLabel("Hz" if band is None else band)
+            for row, widget in [(0, value), (2, label)]:
+                widget.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                widget.setMinimumWidth(32)
+                bands_widget.layout().addWidget(widget, row, column)
+
+            if band is not None:
+                slider = BandSlider(Qt.Orientation.Vertical)
+                slider.setRange(-equaliser.max, equaliser.max)
+                slider.setPageStep(3)
+                slider.setFixedHeight(150)
+                slider.setAccessibleName(f"{band} Hz")
+                slider.valueChanged.connect(_slider_changed)
+                bands_widget.layout().addWidget(slider, 1, column, Qt.AlignmentFlag.AlignHCenter)
+                sliders.append(slider)
+                values.append(value)
+
+        _show_gains(equaliser.gains)
+        preset_combo.setCurrentIndex(next((i for i, gains in enumerate(equaliser.presets.values()) if gains == equaliser.gains), custom_index))
+        preset_combo.activated.connect(_preset_chosen)
+        debounce_timer.timeout.connect(_apply_gains)
+
+        return self.widgets.create_row_widget(self._("Equaliser"), [
+            self.create_widget_wrapper_for_control([preset_combo]),
+            self.create_widget_wrapper_for_control([bands_widget])
+        ], vertical=True)
+
+    def create_headset_off_control(self, device, reload_device):
+        """
+        Returns a widget that explains why the controls of a headset are missing.
+        """
+        text = self._("The headset is switched off, or it is on its cable.")
+        if "(Wireless)" in device.name:
+            wired = device.name.replace("(Wireless)", "(Wired)")
+            text += "\n" + self._("On its cable, use [] to change sleep mode, sidetone and equaliser. The headset keeps the same settings for both.").replace("[]", f'"{wired}"')
+
+        label = QLabel(text)
+        label.setWordWrap(True)
+        button = QPushButton(self._("Retry"))
+        button.setIcon(self.widgets.get_icon_qt("general", "refresh"))
+        button.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        button.clicked.connect(lambda: reload_device())
+
+        return self.widgets.create_row_widget(self._("Not available"), [label, button])
 
     def create_programmable_keys_control(self, path):
         """

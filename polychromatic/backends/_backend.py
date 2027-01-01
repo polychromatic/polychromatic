@@ -239,6 +239,9 @@ class Backend(BackendBase):
             # Stores a DPI() object, unless device does not support DPI X/Y.
             self.dpi: self.DPI = None
 
+            # Stores an Equaliser() object, if this is a headset with an equaliser.
+            self.equaliser: self.Equaliser = None
+
             # Stores a Matrix() object, if device supports per-LED lighting.
             self.matrix: self.Matrix = None
 
@@ -327,6 +330,39 @@ class Backend(BackendBase):
                 """
                 raise NotImplementedError
 
+        class Equaliser(object):
+            """
+            An object storing the gains of a headset's equaliser and get/set functions.
+            """
+            def __init__(self):
+                # Labels of the bands (Hz), from low to high
+                self.bands = []
+
+                # Current gain of each band (dB), and the furthest it goes up or down
+                self.gains = []
+                self.max = 0
+
+                # False when the gains are unknown, e.g. device is off
+                self.available = True
+
+                # Ready-made gains. Keys are human readable, e.g. "Music"
+                self.presets = {}
+
+                # The user's own gains, to return to after using a preset
+                self.custom = []
+
+            def refresh(self):
+                """
+                Reload the gains stored in this object.
+                """
+                raise NotImplementedError
+
+            def set(self, gains):
+                """
+                Sets a new gain for each band.
+                """
+                raise NotImplementedError
+
         class Matrix(FX):
             """
             An object holding data and objects for individual LED software-driven lighting,
@@ -412,6 +448,12 @@ class Backend(BackendBase):
 
             # Full path using self.get_icon() - usually from {data}/img/options/
             self.icon = ""
+
+            # Optional sentence to show next to the option
+            self.hint = ""
+
+            # Set to False to hide the option while it can't be used, e.g. device is off
+            self.available = True
 
             # ------ The following depend on the option ------
             # Is this option currently selected?
