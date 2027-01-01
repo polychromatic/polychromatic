@@ -1602,24 +1602,6 @@ class OpenRazerBackend(Backend):
         state = HeadsetAudioState(rdevice)
 
         if rdevice.has("equalizer"):
-            class EqualizerEnabledOption(Backend.ToggleOption):
-                def __init__(self, state):
-                    super().__init__()
-                    self._state = state
-                    self.uid = "equalizer_enabled"
-
-                def refresh(self):
-                    self.active = bool(self._state.get("equalizer_enabled", False))
-
-                def apply(self, enabled):
-                    self._state.apply("equalizer_enabled", bool(enabled))
-
-            option = EqualizerEnabledOption(state)
-            option.label = self._("Equalizer")
-            option.label_toggle = self._("Enable equalizer")
-            option.icon = self.get_icon("options", "wave")
-            options.append(option)
-
             presets = [
                 (0, self._("Flat")),
                 (7, self._("Game")),
@@ -1651,7 +1633,7 @@ class OpenRazerBackend(Backend):
                     self._state.apply("equalizer_preset", int(new_value), {"equalizer_enabled": True})
 
             option = EqualizerPresetOption(state, parameters)
-            option.label = self._("Equalizer preset")
+            option.label = self._("Equalizer Preset")
             option.icon = self.get_icon("options", "wave")
             options.append(option)
 
@@ -1696,47 +1678,39 @@ class OpenRazerBackend(Backend):
                 options.append(option)
 
         if rdevice.has("sidetone"):
-            class SidetoneEnabledOption(Backend.ToggleOption):
+            class SidetoneOption(Backend.SliderOption):
+                # Same single 0-100% control as the BlackShark V2 Pro UI;
+                # 0% disables sidetone. The headset's hardware range is 0-15,
+                # but 100% maps to the Synapse/Pro maximum of 10 to avoid the
+                # overdrive/static heard at higher levels.
                 def __init__(self, state):
                     super().__init__()
                     self._state = state
-                    self.uid = "sidetone_enabled"
-
-                def refresh(self):
-                    self.active = bool(self._state.get("sidetone_enabled", False))
-
-                def apply(self, enabled):
-                    self._state.apply("sidetone_enabled", bool(enabled))
-
-            option = SidetoneEnabledOption(state)
-            option.label = self._("Sidetone")
-            option.label_toggle = self._("Enable sidetone")
-            option.icon = self.get_icon("options", "reactive")
-            options.append(option)
-
-            class SidetoneLevelOption(Backend.SliderOption):
-                def __init__(self, state):
-                    super().__init__()
-                    self._state = state
-                    self.uid = "sidetone_level"
-                    # Daemon/wire range is 0..15; present it as 0-100% like Synapse.
+                    self.uid = "sidetone"
                     self.min = 0
                     self.max = 100
-                    self.step = 1
+                    self.step = 10
                     self.suffix = "%"
                     self.suffix_plural = "%"
 
                 def refresh(self):
+                    if not self._state.get("sidetone_enabled", False):
+                        self.value = 0
+                        return
                     level = int(self._state.get("sidetone_level", 0))
-                    self.value = int(round(max(0, min(15, level)) * 100 / 15))
+                    self.value = max(0, min(100, int(round(level * 100 / 10))))
 
                 def apply(self, new_value):
                     percent = max(0, min(100, int(new_value)))
-                    level = int(round(percent * 15 / 100))
+                    if percent <= 0:
+                        self._state.apply("sidetone_enabled", False)
+                        return
+                    level = max(1, min(10, int(round(percent * 10 / 100))))
+                    self._state.apply("sidetone_enabled", True)
                     self._state.apply("sidetone_level", level)
 
-            option = SidetoneLevelOption(state)
-            option.label = self._("Sidetone level")
+            option = SidetoneOption(state)
+            option.label = self._("Sidetone")
             option.icon = self.get_icon("options", "reactive")
             options.append(option)
 
@@ -1745,7 +1719,7 @@ class OpenRazerBackend(Backend):
                 def __init__(self, state):
                     super().__init__()
                     self._state = state
-                    self.uid = "do_not_disturb"
+                    self.uid = "dnd"
 
                 def refresh(self):
                     self.active = bool(self._state.get("do_not_disturb", False))

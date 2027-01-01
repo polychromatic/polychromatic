@@ -475,9 +475,11 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
     def test_blackshark_wireless_audio_options(self):
         device = self.get_device("Razer BlackShark V2 HyperSpeed (Wireless)")
         options = {option.uid: option for zone in device.zones if zone.zone_id == "main" for option in zone.options}
-        for uid in ("equalizer_enabled", "equalizer_preset", "sidetone_enabled", "sidetone_level",
-                    "do_not_disturb", "dongle_led_mode"):
+        for uid in ("equalizer_preset", "sidetone", "dnd", "dongle_led_mode"):
             self.assertIn(uid, options)
+        self.assertNotIn("equalizer_enabled", options)
+        self.assertNotIn("sidetone_enabled", options)
+        self.assertNotIn("sidetone_level", options)
         for index in range(10):
             self.assertIn(f"equalizer_band_{index}", options)
 
@@ -498,32 +500,32 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
         options["equalizer_band_0"].apply(0)
         options["equalizer_band_9"].apply(0)
 
-        # Sidetone, DND and receiver LED
-        options["sidetone_level"].apply(100)
-        options["sidetone_level"].refresh()
-        self.assertEqual(options["sidetone_level"].value, 100)
-        options["sidetone_level"].apply(20)
-        options["sidetone_level"].refresh()
-        self.assertEqual(options["sidetone_level"].value, 20)
-        options["sidetone_enabled"].apply(True)
-        options["sidetone_enabled"].refresh()
-        self.assertTrue(options["sidetone_enabled"].active)
-        options["do_not_disturb"].apply(True)
-        options["do_not_disturb"].refresh()
-        self.assertTrue(options["do_not_disturb"].active)
+        # Single sidetone slider: 100% enables at hardware level 10, 0% disables
+        sidetone = options["sidetone"]
+        self.assertEqual((sidetone.min, sidetone.max, sidetone.step), (0, 100, 10))
+        sidetone.apply(100)
+        sidetone.refresh()
+        self.assertEqual(sidetone.value, 100)
+        sidetone.apply(30)
+        sidetone.refresh()
+        self.assertEqual(sidetone.value, 30)
+        sidetone.apply(0)
+        sidetone.refresh()
+        self.assertEqual(sidetone.value, 0)
+
+        # DND and receiver LED
+        options["dnd"].apply(True)
+        options["dnd"].refresh()
+        self.assertTrue(options["dnd"].active)
         options["dongle_led_mode"].apply(3)
         options["dongle_led_mode"].refresh()
         self.assertEqual([p.data for p in options["dongle_led_mode"].parameters if p.active], [3])
-
-        options["equalizer_enabled"].apply(False)
-        options["equalizer_enabled"].refresh()
-        self.assertFalse(options["equalizer_enabled"].active)
 
     def test_blackshark_wired_has_no_dongle_led_option(self):
         device = self.get_device("Razer BlackShark V2 HyperSpeed (Wired)")
         uids = [option.uid for zone in device.zones if zone.zone_id == "main" for option in zone.options]
         self.assertIn("equalizer_preset", uids)
-        self.assertIn("sidetone_level", uids)
+        self.assertIn("sidetone", uids)
         self.assertNotIn("dongle_led_mode", uids)
 
     def test_blackshark_audio_offline_refresh(self):
@@ -540,14 +542,14 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
                 raise AttributeError(name)
 
         options = self.openrazer._get_headset_audio_options(OfflineHeadset())
-        self.assertEqual(len(options), 16)
+        self.assertEqual(len(options), 14)
         # Refreshing a sleeping headset must not raise and must use defaults
         for option in options:
             option.refresh()
         by_uid = {option.uid: option for option in options}
         self.assertEqual(by_uid["equalizer_band_0"].value, 0)
         self.assertEqual(by_uid["equalizer_preset"].parameters[0].active, True)
-        self.assertFalse(by_uid["equalizer_enabled"].active)
+        self.assertEqual(by_uid["sidetone"].value, 0)
 
     def test_persistence_colour_bytes(self):
         rdevice = self.get_rdevice("Razer Mamba Tournament Edition")
