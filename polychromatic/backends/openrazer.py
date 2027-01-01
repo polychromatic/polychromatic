@@ -200,14 +200,17 @@ class OpenRazerBackend(Backend):
         # Device details
         class OpenRazerDeviceItem(Backend.DeviceItem):
             def refresh(self):
+                # Before the options, as those of a headset depend on it
+                if self.battery:
+                    self.battery.refresh()
                 for zone in self.zones:
                     zone._persistence.refresh()
                     for option in zone.options:
                         option.refresh()
                 if self.dpi:
                     self.dpi.refresh()
-                if self.battery:
-                    self.battery.refresh()
+                if self.equaliser:
+                    self.equaliser.refresh()
 
             def get_device_mode(self) -> str:
                 """
@@ -255,6 +258,9 @@ class OpenRazerBackend(Backend):
         if rdevice.has("battery"):
             device.battery = self._get_battery_object(rdevice)
 
+        if rdevice.has("audio_headphone_eq"):
+            device.equaliser = self._get_equaliser_object(rdevice, device)
+
         if rdevice.has("lighting_led_matrix"):
             device.matrix = self._get_matrix_object(rdevice, device)
 
@@ -295,7 +301,10 @@ class OpenRazerBackend(Backend):
             main_zone.options.append(self._get_keyswitch_option(rdevice))
 
         if rdevice.has("battery"):
-            main_zone.options += self._get_battery_options(rdevice)
+            main_zone.options += self._get_battery_options(rdevice, device)
+
+        if rdevice.has("audio_sidetone"):
+            main_zone.options.append(self._get_sidetone_option(rdevice, device))
 
         if rdevice.has("macro_mode_led_effect") and rdevice.type == "keyboard":
             device.has_programmable_keys = True
@@ -425,6 +434,71 @@ class OpenRazerBackend(Backend):
                 self.debug("Could not read DPI stages from {0}: {1}".format(rdevice.name, e))
 
         return dpi
+
+    @staticmethod
+    def _is_headset_on(device):
+        """
+        OpenRazer reports 0% for a headset that is switched off, and also for the
+        dongle of one that is on its cable. An empty one is charging.
+        """
+        return device.battery.percentage > 0 or device.battery.is_charging
+
+    def _get_equaliser_object(self, rdevice, device):
+        """
+        Returns a Backend.DeviceItem.Equaliser object, or None if this headset is
+        missing below, as OpenRazer doesn't provide its limits.
+        """
+        # Presets as in Razer Synapse
+        kraken_v4 = {
+            "max": 12,
+            "presets": {
+                self._("Game"): [-4, -1, 1, 2, 3, 3, 3, 3, 3, 2],
+                self._("Movie"): [7, 5, 0, -1, -1, 1, 4, 6, 4, 2],
+                self._("Music"): [4, 3, 2, 1, 1, 1, 2, 2, 1, 0],
+            },
+        }
+
+        headsets = {
+            "056B": kraken_v4,  # Razer Kraken V4 (Wired)
+            "056C": kraken_v4,  # Razer Kraken V4 (Wireless)
+        }
+
+        class Equaliser(Backend.DeviceItem.Equaliser):
+            def __init__(self, rdevice, persistence):
+                super().__init__()
+                self._rdevice = rdevice
+                self._persistence = persistence
+                self.bands = ["31", "63", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"]
+                self.gains = [0] * len(self.bands)
+                self.custom = [int(gain) for gain in persistence.get("equaliser").split()]
+                if len(self.custom) != len(self.bands):
+                    self.custom = [0] * len(self.bands)
+
+            def _remember(self, gains):
+                """The headset has no room for custom gains besides the current ones."""
+                self.gains = gains
+                if gains not in self.presets.values() and gains != self.custom:
+                    self.custom = gains
+                    self._persistence.save("equaliser", " ".join(str(gain) for gain in gains))
+
+            def refresh(self):
+                self.available = OpenRazerBackend._is_headset_on(device)
+                if self.available:
+                    self._remember(list(self._rdevice.get_headphone_eq()))
+
+            def set(self, gains):
+                self._rdevice.set_headphone_eq(gains)
+                self._remember(gains)
+
+        if device.pid not in headsets:
+            return None
+
+        # OpenRazer adds "WIRED" if the same headset is on its cable instead of the dongle
+        serial = device.serial.removesuffix("WIRED")
+        equaliser = Equaliser(rdevice, OpenRazerPersistenceFallback("main", serial, self.persistence_fallback_path))
+        equaliser.max = headsets[device.pid]["max"]
+        equaliser.presets = {self._("Flat"): [0] * len(equaliser.bands), **headsets[device.pid]["presets"]}
+        return equaliser
 
     def _get_dpi_fixed_object(self, rdevice):
         """
@@ -1464,7 +1538,74 @@ class OpenRazerBackend(Backend):
         option.icon_disable = self.get_icon("options", "game_mode_off")
         return option
 
-    def _get_battery_options(self, rdevice):
+    def _get_headset_idle_time_option(self, rdevice, device):
+        """
+        Returns a Backend.MultipleChoiceOption object. Headsets switch themselves
+        off later than the slider for other devices goes, or not at all.
+        """
+        def _get_param(minutes):
+            param = Backend.Option.Parameter()
+            param.data = minutes
+            param.label = str(minutes) + " " + self._("minutes") if minutes else self._("Never")
+            return param
+
+        class IdleTimeOption(Backend.MultipleChoiceOption):
+            def __init__(self, rdevice):
+                super().__init__()
+                self._rdevice = rdevice
+                self.uid = "idle_time"
+                self.parameters = [_get_param(minutes) for minutes in (0, 15, 30, 45, 60)]
+
+            def refresh(self):
+                self.available = OpenRazerBackend._is_headset_on(device)
+                if not self.available:
+                    return
+
+                minutes = int(self._rdevice.get_idle_time() / 60)
+                if minutes not in [param.data for param in self.parameters]:
+                    self.parameters.append(_get_param(minutes))
+                for param in self.parameters:
+                    param.active = param.data == minutes
+
+            def apply(self, minutes):
+                self._rdevice.set_idle_time(int(minutes) * 60)
+
+        option = IdleTimeOption(rdevice)
+        option.label = self._("Sleep mode after")
+        option.icon = self.get_icon("options", "sleep")
+        if rdevice.has("audio_sidetone"):
+            option.hint = self._("The headset may stay on while sidetone is on.")
+        return option
+
+    def _get_sidetone_option(self, rdevice, device):
+        """
+        Returns a Backend.SliderOption object for how loud a headset plays the
+        voice of its user.
+        """
+        class SidetoneOption(Backend.SliderOption):
+            def __init__(self, rdevice):
+                super().__init__()
+                self._rdevice = rdevice
+                self.uid = "sidetone"
+                self.min = 0
+                self.max = 15
+
+            def refresh(self):
+                self.available = OpenRazerBackend._is_headset_on(device)
+                if self.available:
+                    self.value = self._rdevice.get_sidetone()
+
+            def apply(self, new_value):
+                self._rdevice.set_sidetone(int(new_value))
+                self.value = int(new_value)
+
+        option = SidetoneOption(rdevice)
+        option.label = self._("Sidetone")
+        option.icon = self.get_icon("devices", "microphone")
+        option.hint = self._("You hear your own voice only while a program uses the microphone.")
+        return option
+
+    def _get_battery_options(self, rdevice, device):
         """
         Returns a list of Backend.Option derivative objects for power saving features.
 
@@ -1473,8 +1614,11 @@ class OpenRazerBackend(Backend):
         options = []
         persistence = OpenRazerPersistenceFallback("main", rdevice.serial, self.persistence_fallback_path)
 
+        if rdevice.type == "headset" and rdevice.has("idle_time"):
+            options.append(self._get_headset_idle_time_option(rdevice, device))
+
         # This is the amount of time before the device enters "sleep mode"
-        if rdevice.has("get_idle_time") or rdevice.has("set_idle_time"):
+        elif rdevice.has("get_idle_time") or rdevice.has("set_idle_time"):
             class IdleTimeOptionSetOnly(Backend.SliderOption):
                 def __init__(self, rdevice, persistence):
                     # Device stores idle time in seconds. Present as minutes.
