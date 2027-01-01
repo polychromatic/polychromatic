@@ -473,7 +473,10 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
                     option.refresh()
 
     def test_blackshark_wireless_audio_options(self):
-        device = self.get_device("Razer BlackShark V2 HyperSpeed (Wireless)")
+        try:
+            device = self.get_device("Razer BlackShark V2 HyperSpeed (Wireless)")
+        except ValueError:
+            self.skipTest("BlackShark V2 HyperSpeed support not in OpenRazer yet")
         options = {option.uid: option for zone in device.zones if zone.zone_id == "main" for option in zone.options}
         for uid in ("equalizer_preset", "sidetone", "dnd", "dongle_led_mode"):
             self.assertIn(uid, options)
@@ -522,7 +525,10 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
         self.assertEqual([p.data for p in options["dongle_led_mode"].parameters if p.active], [3])
 
     def test_blackshark_wired_has_no_dongle_led_option(self):
-        device = self.get_device("Razer BlackShark V2 HyperSpeed (Wired)")
+        try:
+            device = self.get_device("Razer BlackShark V2 HyperSpeed (Wired)")
+        except ValueError:
+            self.skipTest("BlackShark V2 HyperSpeed support not in OpenRazer yet")
         uids = [option.uid for zone in device.zones if zone.zone_id == "main" for option in zone.options]
         self.assertIn("equalizer_preset", uids)
         self.assertIn("sidetone", uids)
