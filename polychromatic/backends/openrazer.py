@@ -1719,17 +1719,21 @@ class OpenRazerBackend(Backend):
                     super().__init__()
                     self._state = state
                     self.uid = "sidetone_level"
+                    # Daemon/wire range is 0..15; present it as 0-100% like Synapse.
                     self.min = 0
-                    self.max = 15
+                    self.max = 100
                     self.step = 1
-                    self.suffix = ""
-                    self.suffix_plural = ""
+                    self.suffix = "%"
+                    self.suffix_plural = "%"
 
                 def refresh(self):
-                    self.value = int(self._state.get("sidetone_level", 0))
+                    level = int(self._state.get("sidetone_level", 0))
+                    self.value = int(round(max(0, min(15, level)) * 100 / 15))
 
                 def apply(self, new_value):
-                    self._state.apply("sidetone_level", max(0, min(15, int(new_value))))
+                    percent = max(0, min(100, int(new_value)))
+                    level = int(round(percent * 15 / 100))
+                    self._state.apply("sidetone_level", level)
 
             option = SidetoneLevelOption(state)
             option.label = self._("Sidetone level")

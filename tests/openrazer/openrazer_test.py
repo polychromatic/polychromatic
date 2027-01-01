@@ -499,9 +499,12 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
         options["equalizer_band_9"].apply(0)
 
         # Sidetone, DND and receiver LED
-        options["sidetone_level"].apply(12)
+        options["sidetone_level"].apply(100)
         options["sidetone_level"].refresh()
-        self.assertEqual(options["sidetone_level"].value, 12)
+        self.assertEqual(options["sidetone_level"].value, 100)
+        options["sidetone_level"].apply(20)
+        options["sidetone_level"].refresh()
+        self.assertEqual(options["sidetone_level"].value, 20)
         options["sidetone_enabled"].apply(True)
         options["sidetone_enabled"].refresh()
         self.assertTrue(options["sidetone_enabled"].active)
