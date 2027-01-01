@@ -472,6 +472,80 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
                         option.apply(random.choices(option.parameters)[0].data)
                     option.refresh()
 
+    def test_blackshark_wireless_audio_options(self):
+        device = self.get_device("Razer BlackShark V2 HyperSpeed (Wireless)")
+        options = {option.uid: option for zone in device.zones if zone.zone_id == "main" for option in zone.options}
+        for uid in ("equalizer_enabled", "equalizer_preset", "sidetone_enabled", "sidetone_level",
+                    "do_not_disturb", "dongle_led_mode"):
+            self.assertIn(uid, options)
+        for index in range(10):
+            self.assertIn(f"equalizer_band_{index}", options)
+
+        # Preset selector
+        preset = options["equalizer_preset"]
+        self.assertEqual([p.data for p in preset.parameters], [0, 7, 8, 9, 255])
+        preset.apply(255)
+        preset.refresh()
+        self.assertEqual([p.data for p in preset.parameters if p.active], [255])
+
+        # Band sliders share the custom curve and round-trip
+        options["equalizer_band_0"].apply(-9)
+        options["equalizer_band_9"].apply(6)
+        options["equalizer_band_0"].refresh()
+        options["equalizer_band_9"].refresh()
+        self.assertEqual(options["equalizer_band_0"].value, -9)
+        self.assertEqual(options["equalizer_band_9"].value, 6)
+        options["equalizer_band_0"].apply(0)
+        options["equalizer_band_9"].apply(0)
+
+        # Sidetone, DND and receiver LED
+        options["sidetone_level"].apply(12)
+        options["sidetone_level"].refresh()
+        self.assertEqual(options["sidetone_level"].value, 12)
+        options["sidetone_enabled"].apply(True)
+        options["sidetone_enabled"].refresh()
+        self.assertTrue(options["sidetone_enabled"].active)
+        options["do_not_disturb"].apply(True)
+        options["do_not_disturb"].refresh()
+        self.assertTrue(options["do_not_disturb"].active)
+        options["dongle_led_mode"].apply(3)
+        options["dongle_led_mode"].refresh()
+        self.assertEqual([p.data for p in options["dongle_led_mode"].parameters if p.active], [3])
+
+        options["equalizer_enabled"].apply(False)
+        options["equalizer_enabled"].refresh()
+        self.assertFalse(options["equalizer_enabled"].active)
+
+    def test_blackshark_wired_has_no_dongle_led_option(self):
+        device = self.get_device("Razer BlackShark V2 HyperSpeed (Wired)")
+        uids = [option.uid for zone in device.zones if zone.zone_id == "main" for option in zone.options]
+        self.assertIn("equalizer_preset", uids)
+        self.assertIn("sidetone_level", uids)
+        self.assertNotIn("dongle_led_mode", uids)
+
+    def test_blackshark_audio_offline_refresh(self):
+        class OfflineHeadset():
+            name = "Offline BlackShark"
+
+            def has(self, capability):
+                return capability in ("equalizer", "sidetone", "do_not_disturb", "dongle_led_mode")
+
+            def __getattr__(self, name):
+                if name in ("equalizer_enabled", "equalizer_preset", "equalizer_bands",
+                            "sidetone_enabled", "sidetone_level", "do_not_disturb", "dongle_led_mode"):
+                    raise TimeoutError("Connection timed out")
+                raise AttributeError(name)
+
+        options = self.openrazer._get_headset_audio_options(OfflineHeadset())
+        self.assertEqual(len(options), 16)
+        # Refreshing a sleeping headset must not raise and must use defaults
+        for option in options:
+            option.refresh()
+        by_uid = {option.uid: option for option in options}
+        self.assertEqual(by_uid["equalizer_band_0"].value, 0)
+        self.assertEqual(by_uid["equalizer_preset"].parameters[0].active, True)
+        self.assertFalse(by_uid["equalizer_enabled"].active)
+
     def test_persistence_colour_bytes(self):
         rdevice = self.get_rdevice("Razer Mamba Tournament Edition")
         persistence = OpenRazerPersistence(rdevice.fx.misc.backlight)
