@@ -541,7 +541,7 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
                     raise TimeoutError("Connection timed out")
                 raise AttributeError(name)
 
-        options = self.openrazer._get_headset_audio_options(OfflineHeadset())
+        options = self.openrazer._get_blacksharkv2_audio_options(OfflineHeadset())
         self.assertEqual(len(options), 14)
         # Refreshing a sleeping headset must not raise and must use defaults
         for option in options:

@@ -298,7 +298,7 @@ class OpenRazerBackend(Backend):
             main_zone.options += self._get_battery_options(rdevice)
 
         if rdevice.has("equalizer") or rdevice.has("sidetone") or rdevice.has("do_not_disturb") or rdevice.has("dongle_led_mode"):
-            main_zone.options += self._get_headset_audio_options(rdevice)
+            main_zone.options += self._get_blacksharkv2_audio_options(rdevice)
 
         if rdevice.has("macro_mode_led_effect") and rdevice.type == "keyboard":
             device.has_programmable_keys = True
@@ -1547,7 +1547,7 @@ class OpenRazerBackend(Backend):
 
         return options
 
-    def _get_headset_audio_options(self, rdevice):
+    def _get_blacksharkv2_audio_options(self, rdevice):
         """
         Returns Backend.Option derivative objects for the onboard audio
         controls of BlackShark headsets with the OpenRazer
