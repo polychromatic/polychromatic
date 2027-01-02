@@ -503,15 +503,15 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
         options["equalizer_band_0"].apply(0)
         options["equalizer_band_9"].apply(0)
 
-        # Single sidetone slider: 100% enables at hardware level 10, 0% disables
+        # Single sidetone slider: 100% enables at hardware level 15, 0% disables
         sidetone = options["sidetone"]
         self.assertEqual((sidetone.min, sidetone.max, sidetone.step), (0, 100, 10))
         sidetone.apply(100)
         sidetone.refresh()
         self.assertEqual(sidetone.value, 100)
-        sidetone.apply(30)
+        sidetone.apply(40)
         sidetone.refresh()
-        self.assertEqual(sidetone.value, 30)
+        self.assertEqual(sidetone.value, 40)
         sidetone.apply(0)
         sidetone.refresh()
         self.assertEqual(sidetone.value, 0)

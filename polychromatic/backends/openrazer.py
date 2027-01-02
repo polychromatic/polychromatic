@@ -1680,9 +1680,8 @@ class OpenRazerBackend(Backend):
         if rdevice.has("sidetone"):
             class SidetoneOption(Backend.SliderOption):
                 # Same single 0-100% control as the BlackShark V2 Pro UI;
-                # 0% disables sidetone. The headset's hardware range is 0-15,
-                # but 100% maps to the Synapse/Pro maximum of 10 to avoid the
-                # overdrive/static heard at higher levels.
+                # 0% disables sidetone. Maps linearly to the hardware's 0-15
+                # range, matching Synapse (20% = level 3 in the captures).
                 def __init__(self, state):
                     super().__init__()
                     self._state = state
@@ -1698,14 +1697,14 @@ class OpenRazerBackend(Backend):
                         self.value = 0
                         return
                     level = int(self._state.get("sidetone_level", 0))
-                    self.value = max(0, min(100, int(round(level * 100 / 10))))
+                    self.value = max(0, min(100, int(round(level * 100 / 15))))
 
                 def apply(self, new_value):
                     percent = max(0, min(100, int(new_value)))
                     if percent <= 0:
                         self._state.apply("sidetone_enabled", False)
                         return
-                    level = max(1, min(10, int(round(percent * 10 / 100))))
+                    level = max(1, min(15, (percent * 15 + 50) // 100))
                     self._state.apply("sidetone_enabled", True)
                     self._state.apply("sidetone_level", level)
 
