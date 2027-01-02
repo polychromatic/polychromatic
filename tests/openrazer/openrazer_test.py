@@ -472,6 +472,91 @@ class OpenRazerMiddlemanTest(unittest.TestCase):
                         option.apply(random.choices(option.parameters)[0].data)
                     option.refresh()
 
+    def test_blackshark_wireless_audio_options(self):
+        try:
+            device = self.get_device("Razer BlackShark V2 HyperSpeed (Wireless)")
+        except ValueError:
+            self.skipTest("BlackShark V2 HyperSpeed support not in OpenRazer yet")
+        options = {option.uid: option for zone in device.zones if zone.zone_id == "main" for option in zone.options}
+        for uid in ("equalizer_preset", "sidetone", "dnd", "dongle_led_mode"):
+            self.assertIn(uid, options)
+        self.assertNotIn("equalizer_enabled", options)
+        self.assertNotIn("sidetone_enabled", options)
+        self.assertNotIn("sidetone_level", options)
+        for index in range(10):
+            self.assertIn(f"equalizer_band_{index}", options)
+
+        # Preset selector
+        preset = options["equalizer_preset"]
+        self.assertEqual([p.data for p in preset.parameters], [0, 7, 8, 9, 255])
+        preset.apply(255)
+        preset.refresh()
+        self.assertEqual([p.data for p in preset.parameters if p.active], [255])
+
+        # Band sliders share the custom curve and round-trip
+        options["equalizer_band_0"].apply(-9)
+        options["equalizer_band_9"].apply(6)
+        options["equalizer_band_0"].refresh()
+        options["equalizer_band_9"].refresh()
+        self.assertEqual(options["equalizer_band_0"].value, -9)
+        self.assertEqual(options["equalizer_band_9"].value, 6)
+        options["equalizer_band_0"].apply(0)
+        options["equalizer_band_9"].apply(0)
+
+        # Single sidetone slider: 100% enables at hardware level 15, 0% disables
+        sidetone = options["sidetone"]
+        self.assertEqual((sidetone.min, sidetone.max, sidetone.step), (0, 100, 10))
+        sidetone.apply(100)
+        sidetone.refresh()
+        self.assertEqual(sidetone.value, 100)
+        sidetone.apply(40)
+        sidetone.refresh()
+        self.assertEqual(sidetone.value, 40)
+        sidetone.apply(0)
+        sidetone.refresh()
+        self.assertEqual(sidetone.value, 0)
+
+        # DND and receiver LED
+        options["dnd"].apply(True)
+        options["dnd"].refresh()
+        self.assertTrue(options["dnd"].active)
+        options["dongle_led_mode"].apply(3)
+        options["dongle_led_mode"].refresh()
+        self.assertEqual([p.data for p in options["dongle_led_mode"].parameters if p.active], [3])
+
+    def test_blackshark_wired_has_no_dongle_led_option(self):
+        try:
+            device = self.get_device("Razer BlackShark V2 HyperSpeed (Wired)")
+        except ValueError:
+            self.skipTest("BlackShark V2 HyperSpeed support not in OpenRazer yet")
+        uids = [option.uid for zone in device.zones if zone.zone_id == "main" for option in zone.options]
+        self.assertIn("equalizer_preset", uids)
+        self.assertIn("sidetone", uids)
+        self.assertNotIn("dongle_led_mode", uids)
+
+    def test_blackshark_audio_offline_refresh(self):
+        class OfflineHeadset():
+            name = "Offline BlackShark"
+
+            def has(self, capability):
+                return capability in ("equalizer", "sidetone", "do_not_disturb", "dongle_led_mode")
+
+            def __getattr__(self, name):
+                if name in ("equalizer_enabled", "equalizer_preset", "equalizer_bands",
+                            "sidetone_enabled", "sidetone_level", "do_not_disturb", "dongle_led_mode"):
+                    raise TimeoutError("Connection timed out")
+                raise AttributeError(name)
+
+        options = self.openrazer._get_blacksharkv2_audio_options(OfflineHeadset())
+        self.assertEqual(len(options), 14)
+        # Refreshing a sleeping headset must not raise and must use defaults
+        for option in options:
+            option.refresh()
+        by_uid = {option.uid: option for option in options}
+        self.assertEqual(by_uid["equalizer_band_0"].value, 0)
+        self.assertEqual(by_uid["equalizer_preset"].parameters[0].active, True)
+        self.assertEqual(by_uid["sidetone"].value, 0)
+
     def test_persistence_colour_bytes(self):
         rdevice = self.get_rdevice("Razer Mamba Tournament Edition")
         persistence = OpenRazerPersistence(rdevice.fx.misc.backlight)

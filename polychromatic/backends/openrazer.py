@@ -297,6 +297,9 @@ class OpenRazerBackend(Backend):
         if rdevice.has("battery"):
             main_zone.options += self._get_battery_options(rdevice)
 
+        if rdevice.has("equalizer") or rdevice.has("sidetone") or rdevice.has("do_not_disturb") or rdevice.has("dongle_led_mode"):
+            main_zone.options += self._get_blacksharkv2_audio_options(rdevice)
+
         if rdevice.has("macro_mode_led_effect") and rdevice.type == "keyboard":
             device.has_programmable_keys = True
 
@@ -1541,6 +1544,228 @@ class OpenRazerBackend(Backend):
             low_power.label = self._("Enter low power at")
             low_power.icon = self.get_icon("options", "low_battery")
             options.append(low_power)
+
+        return options
+
+    def _get_blacksharkv2_audio_options(self, rdevice):
+        """
+        Returns Backend.Option derivative objects for the onboard audio
+        controls of BlackShark headsets with the OpenRazer
+        razer.device.audio.blacksharkv2 interface (e.g. BlackShark V2
+        HyperSpeed): equalizer preset and 10-band curve, sidetone, do not
+        disturb and the receiver LED mode.
+
+        Values are cached briefly and a sleeping/off headset is tolerated:
+        when a property read fails the controls keep their last values instead
+        of raising, so opening the device does not fail while it is off.
+        """
+        options = []
+        ttl = 2.0
+        offline_ttl = 5.0
+        backend = self
+
+        class HeadsetAudioState(object):
+            """Shared cache for the headset's audio attributes."""
+
+            def __init__(self, rdevice):
+                self._rdevice = rdevice
+                self._cache = {}
+                self._time = 0.0
+                self._offline_until = 0.0
+
+            def get(self, attr, default):
+                now = time.monotonic()
+                if now < self._offline_until:
+                    return self._cache.get(attr, default)
+                if attr in self._cache and now - self._time < ttl:
+                    return self._cache[attr]
+                try:
+                    value = getattr(self._rdevice, attr)
+                except Exception as e:
+                    backend.debug(f"{self._rdevice.name}: headset audio property '{attr}' unavailable: {e}")
+                    self._offline_until = now + offline_ttl
+                    return self._cache.get(attr, default)
+                if attr == "equalizer_bands":
+                    value = tuple(int(v) for v in value)
+                self._cache[attr] = value
+                self._time = now
+                return value
+
+            def apply(self, attr, value, extra=None):
+                setattr(self._rdevice, attr, value)
+                self._cache[attr] = value
+                if extra:
+                    self._cache.update(extra)
+                self._time = time.monotonic()
+                self._offline_until = 0.0
+
+        state = HeadsetAudioState(rdevice)
+
+        if rdevice.has("equalizer"):
+            presets = [
+                (0, self._("Flat")),
+                (7, self._("Game")),
+                (8, self._("Music")),
+                (9, self._("Movie")),
+                (255, self._("Custom")),
+            ]
+            parameters = []
+            for value, label in presets:
+                param = Backend.Option.Parameter()
+                param.data = value
+                param.label = label
+                param.icon = self.get_icon("options", "wave")
+                parameters.append(param)
+
+            class EqualizerPresetOption(Backend.MultipleChoiceOption):
+                def __init__(self, state, parameters):
+                    super().__init__()
+                    self._state = state
+                    self.parameters = parameters
+                    self.uid = "equalizer_preset"
+
+                def refresh(self):
+                    current = int(self._state.get("equalizer_preset", 0))
+                    for param in self.parameters:
+                        param.active = param.data == current
+
+                def apply(self, new_value):
+                    self._state.apply("equalizer_preset", int(new_value), {"equalizer_enabled": True})
+
+            option = EqualizerPresetOption(state, parameters)
+            option.label = self._("Equalizer Preset")
+            option.icon = self.get_icon("options", "wave")
+            options.append(option)
+
+            bands = [
+                "31 Hz", "63 Hz", "125 Hz", "250 Hz", "500 Hz",
+                "1 kHz", "2 kHz", "4 kHz", "8 kHz", "16 kHz",
+            ]
+
+            class EqualizerBandOption(Backend.SliderOption):
+                def __init__(self, state, index):
+                    super().__init__()
+                    self._state = state
+                    self._index = index
+                    self.uid = "equalizer_band_{0}".format(index)
+                    self.min = -9
+                    self.max = 6
+                    self.step = 1
+                    self.suffix = " dB"
+                    self.suffix_plural = " dB"
+
+                def refresh(self):
+                    curve = self._state.get("equalizer_bands", (0,) * 10)
+                    try:
+                        self.value = int(curve[self._index])
+                    except (TypeError, IndexError, ValueError):
+                        self.value = 0
+
+                def apply(self, new_value):
+                    curve = list(self._state.get("equalizer_bands", (0,) * 10))
+                    if len(curve) != 10:
+                        curve = [0] * 10
+                    curve[self._index] = max(-9, min(6, int(new_value)))
+                    self._state.apply("equalizer_bands", tuple(curve), {
+                        "equalizer_preset": 255,
+                        "equalizer_enabled": True,
+                    })
+
+            for index, band in enumerate(bands):
+                option = EqualizerBandOption(state, index)
+                option.label = self._("Equalizer") + " " + band
+                option.icon = self.get_icon("options", "wave")
+                options.append(option)
+
+        if rdevice.has("sidetone"):
+            class SidetoneOption(Backend.SliderOption):
+                # Same single 0-100% control as the BlackShark V2 Pro UI;
+                # 0% disables sidetone. Maps linearly to the hardware's 0-15
+                # range, matching Synapse (20% = level 3 in the captures).
+                def __init__(self, state):
+                    super().__init__()
+                    self._state = state
+                    self.uid = "sidetone"
+                    self.min = 0
+                    self.max = 100
+                    self.step = 10
+                    self.suffix = "%"
+                    self.suffix_plural = "%"
+
+                def refresh(self):
+                    if not self._state.get("sidetone_enabled", False):
+                        self.value = 0
+                        return
+                    level = int(self._state.get("sidetone_level", 0))
+                    self.value = max(0, min(100, int(round(level * 100 / 15))))
+
+                def apply(self, new_value):
+                    percent = max(0, min(100, int(new_value)))
+                    if percent <= 0:
+                        self._state.apply("sidetone_enabled", False)
+                        return
+                    level = max(1, min(15, (percent * 15 + 50) // 100))
+                    self._state.apply("sidetone_enabled", True)
+                    self._state.apply("sidetone_level", level)
+
+            option = SidetoneOption(state)
+            option.label = self._("Sidetone")
+            option.icon = self.get_icon("options", "reactive")
+            options.append(option)
+
+        if rdevice.has("do_not_disturb"):
+            class DndOption(Backend.ToggleOption):
+                def __init__(self, state):
+                    super().__init__()
+                    self._state = state
+                    self.uid = "dnd"
+
+                def refresh(self):
+                    self.active = bool(self._state.get("do_not_disturb", False))
+
+                def apply(self, enabled):
+                    self._state.apply("do_not_disturb", bool(enabled))
+
+            option = DndOption(state)
+            option.label = self._("Do Not Disturb")
+            option.label_toggle = self._("Enabled")
+            option.icon = self.get_icon("options", "sleep")
+            options.append(option)
+
+        if rdevice.has("dongle_led_mode"):
+            modes = [
+                (0, self._("Off")),
+                (1, self._("Connection status")),
+                (2, self._("Battery status")),
+                (3, self._("Low battery warning")),
+            ]
+            parameters = []
+            for value, label in modes:
+                param = Backend.Option.Parameter()
+                param.data = value
+                param.label = label
+                param.icon = self.get_icon("options", "brightness")
+                parameters.append(param)
+
+            class DongleLedOption(Backend.MultipleChoiceOption):
+                def __init__(self, state, parameters):
+                    super().__init__()
+                    self._state = state
+                    self.parameters = parameters
+                    self.uid = "dongle_led_mode"
+
+                def refresh(self):
+                    current = int(self._state.get("dongle_led_mode", 2))
+                    for param in self.parameters:
+                        param.active = param.data == current
+
+                def apply(self, new_value):
+                    self._state.apply("dongle_led_mode", max(0, min(3, int(new_value))))
+
+            option = DongleLedOption(state, parameters)
+            option.label = self._("Dongle LED")
+            option.icon = self.get_icon("options", "brightness")
+            options.append(option)
 
         return options
 
