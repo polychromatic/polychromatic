@@ -10,7 +10,8 @@ import shutil
 import subprocess
 import webbrowser
 
-from PyQt6.QtCore import QMargins, QSize, Qt, QTimer
+from PyQt6.QtCore import QMargins, QObject, QSize, Qt, QTimer, pyqtSlot
+from PyQt6.QtDBus import QDBusConnection
 from PyQt6.QtGui import QCursor, QIcon
 from PyQt6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog,
                              QDialogButtonBox, QHBoxLayout, QLabel, QMenu,
@@ -31,6 +32,22 @@ from . import shared
 ERROR_NO_DEVICE = 0
 ERROR_BACKEND_IMPORT = 1
 ERROR_NO_BACKEND = 2
+
+
+class HotplugReceiver(QObject):
+    """
+    Receives the OpenRazer daemon's signals for when a device is added or removed.
+    Qt can only deliver D-Bus signals to a slot that belongs to a QObject.
+    """
+    def __init__(self, callback):
+        super().__init__()
+        self.callback = callback
+        for signal in ["device_added", "device_removed"]:
+            QDBusConnection.sessionBus().connect("org.razer", "/org/razer", "razer.devices", signal, self.devices_changed)
+
+    @pyqtSlot()
+    def devices_changed(self):
+        self.callback()
 
 
 class DevicesTab(shared.TabData):
@@ -63,10 +80,41 @@ class DevicesTab(shared.TabData):
         self.battery_timer.timeout.connect(self._refresh_battery)
         self.battery_timer.start()
 
-    def set_tab(self):
+        # Reload the device list when the daemon adds or removes devices. These
+        # may arrive in quick succession, so wait for them to settle.
+        self.hotplug_timer = QTimer()
+        self.hotplug_timer.setInterval(250)
+        self.hotplug_timer.setSingleShot(True)
+        self.hotplug_timer.timeout.connect(self._reload_device_list)
+        self.hotplug_receiver = HotplugReceiver(self._devices_changed)
+
+    def _devices_changed(self):
+        """
+        The daemon added or removed a device, so the cached devices are stale.
+        """
+        self.middleman.invalidate_cache()
+        self.hotplug_timer.start()
+
+    def _reload_device_list(self):
+        """
+        Fetch the devices again. If this tab is open, update the sidebar and
+        reopen the selected item if it's still present.
+        """
+        try:
+            self.middleman.reload_device_cache()
+            if self.Contents.isVisible():
+                self.set_tab(self.SidebarTree.selectedItems())
+        except Exception as e:
+            self.dbg.stdout(f"Could not reload devices: {common.get_exception_as_string(e)}", self.dbg.error)
+        self.set_cursor_normal()
+
+    def set_tab(self, previous_items=()):
         """
         Device tab opened. Populate the device and task lists, and open the
         properties for the first device (if applicable)
+
+        Params:
+            previous_items  (list)  (Optional) Sidebar items to reopen instead, if still present
         """
         self.set_title(self._("Devices"))
 
@@ -156,15 +204,35 @@ class DevicesTab(shared.TabData):
         elif len(device_list) == 0:
             self._open_no_backend_found(ERROR_NO_DEVICE)
 
-        # Open the first device initially
+        # Open the first device initially, unless reopening a previous item
         if len(device_list) > 0:
-            first_item = devices_branch.child(0)
-            first_item.setSelected(True)
-            self.open_device(first_item.device_item)
+            open_item = devices_branch.child(0)
+            for previous in previous_items:
+                if previous.section == "apply-to-all" and len(device_list) > 1:
+                    open_item = previous
+                elif previous.section == "device":
+                    for index in range(len(device_list)):
+                        item = devices_branch.child(index)
+                        if item.device_item.serial == previous.device_item.serial:
+                            open_item = item
+
+            self.SidebarTree.clearSelection()
+            open_item.setSelected(True)
+            self._open_sidebar_item(open_item)
 
     def _sidebar_changed(self, item):
         """
-        User chooses an item on the sidebar. The "section" variable is appended
+        User chooses an item on the sidebar.
+        """
+        # The device may be gone. The pending reload will open the selected item.
+        if self.hotplug_timer.isActive():
+            return
+
+        self._open_sidebar_item(item)
+
+    def _open_sidebar_item(self, item):
+        """
+        Open the page for a sidebar item. The "section" variable is appended
         directly into the QTreeWidgetItem.
         """
         if item.section == "apply-to-all":
@@ -313,7 +381,7 @@ class DevicesTab(shared.TabData):
                     "label": self._("Retry"),
                     "icon_folder": "general",
                     "icon_name": "refresh",
-                    "action": lambda: self.open_device(device)
+                    "action": self._reload_device_list
                 },
                 {
                     "label": self._("Troubleshoot"),

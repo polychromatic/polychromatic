@@ -10,6 +10,7 @@ import internals
 import bulkapply
 import effects
 import fx
+import hotplug
 import middleman
 
 loader = unittest.TestLoader()
@@ -19,6 +20,7 @@ suite.addTests(loader.loadTestsFromModule(internals))
 suite.addTests(loader.loadTestsFromModule(bulkapply))
 suite.addTests(loader.loadTestsFromModule(effects))
 suite.addTests(loader.loadTestsFromModule(fx))
+suite.addTests(loader.loadTestsFromModule(hotplug))
 suite.addTests(loader.loadTestsFromModule(middleman))
 
 # Initialize runner
